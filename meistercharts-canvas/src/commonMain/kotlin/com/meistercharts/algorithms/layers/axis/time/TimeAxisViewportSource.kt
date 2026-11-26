@@ -13,12 +13,21 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package com.meistercharts.demo.descriptors.zeitstrahl
+package com.meistercharts.algorithms.layers.axis.time
+
+import com.meistercharts.time.TimeViewport
 
 /**
- * One tick of the deep time axis at [seconds] since 1970-01-01T00:00:00Z.
+ * Where a [TimeAxisLayer] takes its [TimeViewport] from
  */
-data class DeepTimeTick(
-  val seconds: Double,
-  val label: String,
-)
+sealed interface TimeAxisViewportSource {
+  /**
+   * Follows the content area time range and the zoom and translation of the chart state.
+   */
+  data object ContentAreaTimeRange : TimeAxisViewportSource
+
+  /**
+   * A viewport that its owner zooms and pans, for example through `TimeViewportInteractionLayer`.
+   */
+  data class Explicit(val viewport: TimeViewport) : TimeAxisViewportSource
+}

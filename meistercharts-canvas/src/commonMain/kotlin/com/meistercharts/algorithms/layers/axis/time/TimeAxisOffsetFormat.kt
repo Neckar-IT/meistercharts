@@ -13,13 +13,18 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package com.meistercharts.time
+package com.meistercharts.algorithms.layers.axis.time
 
-import it.neckar.datetime.minimal.TimeZone
+import com.meistercharts.axis.time.TimeTickDistance
+import it.neckar.open.annotations.AllocationCost
+import it.neckar.open.annotations.Allocates
+import it.neckar.open.i18n.I18nConfiguration
+import it.neckar.open.unit.si.ms
 
 /**
- * Computes the 'real' time-zone offset for a given timestamp and a given time-zone
+ * Formats the labels of the offset area of a time axis
  */
-expect class DefaultTimeZoneOffsetProvider() : TimeZoneOffsetProvider {
-  override fun timeZoneOffset(timestamp: Double, timeZone: TimeZone): Double
+fun interface TimeAxisOffsetFormat {
+  @Allocates(AllocationCost.Constant)
+  fun format(offsetTick: @ms Double, offsetTickDistance: TimeTickDistance, i18nConfiguration: I18nConfiguration): String
 }

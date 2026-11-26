@@ -13,21 +13,17 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package com.meistercharts.time
+package com.meistercharts.algorithms.layers.axis.time
+
+import com.meistercharts.axis.time.TimeTickDistance
+import it.neckar.open.i18n.I18nConfiguration
+import it.neckar.open.unit.si.ms
 
 /**
- * A time-zone-offset provider that returns cached values.
+ * Formats an offset label with [TimeTickDistance.formatAsOffset]
  */
-interface CachedTimeZoneOffsetProvider : TimeZoneOffsetProvider {
-  /**
-   * Returns the current cache size
-   */
-  val currentCacheSize: Int
-}
-
-/**
- * Creates a [CachedTimeZoneOffsetProvider] with this [TimeZoneOffsetProvider] being its delegate
- */
-fun TimeZoneOffsetProvider.cached(cacheSize: Int = 500): CachedTimeZoneOffsetProvider {
-  return DefaultCachedTimeZoneOffsetProvider(this, cacheSize)
+object TickDistanceOffsetFormat : TimeAxisOffsetFormat {
+  override fun format(offsetTick: @ms Double, offsetTickDistance: TimeTickDistance, i18nConfiguration: I18nConfiguration): String {
+    return offsetTickDistance.formatAsOffset(offsetTick, i18nConfiguration)
+  }
 }

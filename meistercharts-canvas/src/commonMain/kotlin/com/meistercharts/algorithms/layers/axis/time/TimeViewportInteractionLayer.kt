@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package com.meistercharts.demo.descriptors.zeitstrahl
+package com.meistercharts.algorithms.layers.axis.time
 
 import com.meistercharts.algorithms.layers.AbstractLayer
 import com.meistercharts.algorithms.layers.LayerPaintingContext
@@ -22,33 +22,41 @@ import com.meistercharts.canvas.ChartSupport
 import com.meistercharts.canvas.DirtyReason
 import com.meistercharts.canvas.events.CanvasMouseEventHandler
 import com.meistercharts.events.EventConsumption
+import com.meistercharts.time.TimeViewport
 import it.neckar.events.MouseDownEvent
 import it.neckar.events.MouseDragEvent
 import it.neckar.events.MouseMoveEvent
 import it.neckar.events.MouseUpEvent
 import it.neckar.events.MouseWheelEvent
+import it.neckar.open.unit.other.px
 import kotlin.math.pow
 
 /**
- * Keeps the width of [viewport] at the canvas width right of the tree column. The mouse wheel
+ * Zooms and pans [viewport], which covers the canvas and shows time right of [visibleStartX]. The mouse wheel
  * - zooms the time around the pointer,
- * - with Alt zooms the row height of [rowScale],
+ * - with Alt calls [onAltWheel] with the zoom factor of the notches,
  * - with Shift pans the time,
  * - with Ctrl stays with the browser, because a pinch on a trackpad arrives as Ctrl + wheel.
  *
  * Dragging pans the time.
  */
-class DeepTimeViewportInteractionLayer(
-  private val viewport: DeepTimeViewport,
-  private val rowScale: RowScale,
+class TimeViewportInteractionLayer(
+  private val viewport: TimeViewport,
+  private val visibleStartX: @px Double = 0.0,
+  private val onAltWheel: (factor: Double) -> Unit = {},
 ) : AbstractLayer() {
   override val type: LayerType = LayerType.Content
 
   /** The x of the last drag event, `null` while no button is down. */
   private var lastDragX: Double? = null
 
+  // In layout, so that every layer computes its painting variables with the width of this frame.
+  override fun layout(paintingContext: LayerPaintingContext) {
+    super.layout(paintingContext)
+    viewport.updateWindowWidth(paintingContext.gc.width, visibleStartX)
+  }
+
   override fun paint(paintingContext: LayerPaintingContext) {
-    viewport.updateWindowWidth(paintingContext.gc.width - ZeitstrahlPocLayout.TreeWidth)
   }
 
   override val mouseEventHandler: CanvasMouseEventHandler = object : CanvasMouseEventHandler {
@@ -57,9 +65,9 @@ class DeepTimeViewportInteractionLayer(
       val notches = event.delta / PixelsPerWheelNotch
       when {
         modifiers.control -> return EventConsumption.Ignored
-        modifiers.alt -> rowScale.zoomBy(ZoomFactorPerWheelNotch.pow(-notches))
+        modifiers.alt -> onAltWheel(ZoomFactorPerWheelNotch.pow(-notches))
         modifiers.shift -> viewport.panBy(-event.delta)
-        else -> viewport.zoomAround((event.coordinates.x - ZeitstrahlPocLayout.TreeWidth).coerceAtLeast(0.0), ZoomFactorPerWheelNotch.pow(notches))
+        else -> viewport.zoomAround(event.coordinates.x, ZoomFactorPerWheelNotch.pow(notches))
       }
       chartSupport.markAsDirty(DirtyReason.UserInteraction)
       return EventConsumption.Consumed
