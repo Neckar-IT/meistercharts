@@ -40,6 +40,7 @@ import it.neckar.open.app.clikt.BaseCommand
 import it.neckar.open.dispose.Disposable
 import it.neckar.open.file.replaceLeadingTilde
 import it.neckar.open.http.Url
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.time.JVMTimerCoroutineImplementation
 import it.neckar.open.time.timerImplementation
 import it.neckar.projects.common.Port
@@ -122,7 +123,7 @@ ______      _          _____
     installPlugins()
 
 
-    val json: Json = Json {}
+    val json: Json = JsonFormat.Wire
 
     val historyStorage: FileHistoryStorage = FileHistoryStorage(baseDir, json).also { historyStorage ->
       historyStorage.scheduleDownSampling()
@@ -149,8 +150,7 @@ ______      _          _____
     ) {
       anyHost()
     }
-    installJson {
-    }
+    installJson(JsonFormat.Wire)
     installStatusPages(logger)
     install(WebSockets)
 

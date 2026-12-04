@@ -27,7 +27,9 @@ import com.meistercharts.canvas.strokeStyle
 import com.meistercharts.font.FontDescriptorFragment
 import com.meistercharts.font.FontSize
 import com.meistercharts.font.FontWeight
+import it.neckar.datetime.minimal.TimeConstants
 import it.neckar.geometry.Direction
+import it.neckar.open.unit.si.ms
 import kotlin.math.roundToLong
 
 /**
@@ -57,12 +59,12 @@ class ZeitstrahlPocFrameLayer(
     gc.font(FontDescriptorFragment(size = FontSize(14.0), weight = FontWeight.Bold))
     gc.fill(SignalColors.ink)
     // At the ends of the range the time zone offset moves the center out of the dates of LocalDate.
-    val centerMillis = (viewport.centerSeconds * 1000.0).coerceIn(TimeTickDistance.MinSupportedMillis, TimeTickDistance.MaxSupportedMillis)
+    val centerMillis = viewport.centerMillis.coerceIn(TimeTickDistance.MinSupportedMillis, TimeTickDistance.MaxSupportedMillis)
     val centerLabel = CalendarOffsetFormat.format(centerMillis, axisVariables.offsetTickDistance, paintingContext.i18nConfiguration)
     gc.fillText(centerLabel, gc.width - 16.0, pathBottom / 2 - 8.0, Direction.CenterRight)
     gc.font(FontDescriptorFragment(size = FontSize(11.0), weight = FontWeight.Normal))
     gc.fill(SignalColors.muted)
-    gc.fillText("Fenster ${duration(viewport.visibleSeconds)} · Zoomstufe ${viewport.zoomLevel}", gc.width - 16.0, pathBottom / 2 + 9.0, Direction.CenterRight)
+    gc.fillText("Fenster ${duration(viewport.visibleMillis)} · Zoomstufe ${viewport.zoomLevel}", gc.width - 16.0, pathBottom / 2 + 9.0, Direction.CenterRight)
 
     gc.lineWidth = 1.0
     gc.strokeStyle(SignalColors.line)
@@ -84,13 +86,13 @@ class ZeitstrahlPocFrameLayer(
   }
 
   /** "3.190 Jahre", "45 Tage", "6 Stunden", "12 Sekunden" */
-  private fun duration(seconds: Double): String = when {
-    seconds >= 1e9 * SecondsPerYear -> "${oneDecimal(seconds / SecondsPerYear / 1e9)} Mrd. Jahre"
-    seconds >= 1e6 * SecondsPerYear -> "${oneDecimal(seconds / SecondsPerYear / 1e6)} Mio. Jahre"
-    seconds >= 2 * SecondsPerYear -> "${grouped((seconds / SecondsPerYear).roundToLong())} Jahre"
-    seconds >= 2 * SecondsPerDay -> "${grouped((seconds / SecondsPerDay).roundToLong())} Tage"
-    seconds >= 2 * SecondsPerHour -> "${(seconds / SecondsPerHour).roundToLong()} Stunden"
-    else -> "${oneDecimal(seconds)} Sekunden"
+  private fun duration(millis: @ms Double): String = when {
+    millis >= 1e9 * ZeitstrahlPocViewport.MillisPerMeanYear -> "${oneDecimal(millis / ZeitstrahlPocViewport.MillisPerMeanYear / 1e9)} Mrd. Jahre"
+    millis >= 1e6 * ZeitstrahlPocViewport.MillisPerMeanYear -> "${oneDecimal(millis / ZeitstrahlPocViewport.MillisPerMeanYear / 1e6)} Mio. Jahre"
+    millis >= 2 * ZeitstrahlPocViewport.MillisPerMeanYear -> "${grouped((millis / ZeitstrahlPocViewport.MillisPerMeanYear).roundToLong())} Jahre"
+    millis >= 2 * TimeConstants.MillisPerDay -> "${grouped((millis / TimeConstants.MillisPerDay).roundToLong())} Tage"
+    millis >= 2 * TimeConstants.MillisPerHour -> "${(millis / TimeConstants.MillisPerHour).roundToLong()} Stunden"
+    else -> "${oneDecimal(millis / TimeConstants.MillisPerSecond)} Sekunden"
   }
 
   /** "66.000.000" */
@@ -101,11 +103,5 @@ class ZeitstrahlPocFrameLayer(
     val tenths = (value * 10).roundToLong()
     val fraction = tenths % 10
     return if (fraction == 0L) grouped(tenths / 10) else "${grouped(tenths / 10)},$fraction"
-  }
-
-  private companion object {
-    const val SecondsPerHour: Double = 3_600.0
-    const val SecondsPerDay: Double = 24 * SecondsPerHour
-    const val SecondsPerYear: Double = ZeitstrahlPocViewport.SecondsPerYear
   }
 }

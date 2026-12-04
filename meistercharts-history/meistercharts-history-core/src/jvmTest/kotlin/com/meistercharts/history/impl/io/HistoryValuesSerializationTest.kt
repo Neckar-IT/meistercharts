@@ -21,6 +21,7 @@ import com.meistercharts.history.ReferenceEntryDataSeriesCount
 import com.meistercharts.history.TimestampIndex
 import com.meistercharts.history.impl.RecordingType
 import com.meistercharts.history.impl.historyValues
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.serialization.roundTrip
 import org.junit.jupiter.api.Test
 
@@ -65,7 +66,7 @@ class HistoryValuesSerializationTest {
       )
     }
 
-    roundTrip(historyValues) {
+    roundTrip(historyValues, encoder = JsonFormat.WithDefaultsPretty) {
       //language=JSON
       """
         {
@@ -133,7 +134,7 @@ class HistoryValuesSerializationTest {
       )
     }
 
-    roundTrip(historyValues) {
+    roundTrip(historyValues, encoder = JsonFormat.WithDefaultsPretty) {
       //language=JSON
       """
         {

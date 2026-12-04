@@ -15,13 +15,15 @@
  */
 package com.meistercharts.demo.descriptors.zeitstrahl
 
+import it.neckar.open.unit.si.ms
+
 /**
- * A time window of a [WindowLoader]; [key] names everything besides the window, such as the zoom level of a lane or the ID of a periodization.
+ * A time window of a [WindowLoader] in milliseconds since 1970-01-01T00:00:00Z; [key] names everything besides the window, such as the zoom level of a lane or the ID of a periodization.
  */
 data class WindowRequest<K>(
   val key: K,
-  val from: Double,
-  val to: Double,
+  val from: @ms Double,
+  val to: @ms Double,
 ) {
-  fun covers(key: K, from: Double, to: Double): Boolean = this.key == key && this.from <= from && to <= this.to
+  fun covers(key: K, from: @ms Double, to: @ms Double): Boolean = this.key == key && this.from <= from && to <= this.to
 }

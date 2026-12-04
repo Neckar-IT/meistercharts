@@ -15,6 +15,7 @@
  */
 package com.meistercharts.demo.descriptors.zeitstrahl
 
+import it.neckar.open.unit.si.ms
 
 /**
  * The rules of the period strip from `internal/personal/zeitstrahl/KONZEPT.md`, section "Epochen-Leiste", without drawing.
@@ -26,15 +27,15 @@ object PeriodStrip {
   private const val FirstHistoricalYear: Long = -9_999
 
   /** A window wider than this shows the ICS chart. */
-  private const val MaxHistoricalWindowSeconds: Double = 50_000 * ZeitstrahlPocViewport.SecondsPerYear
+  private const val MaxHistoricalWindowMillis: @ms Double = 50_000 * ZeitstrahlPocViewport.MillisPerMeanYear
 
   fun periodizationId(viewport: ZeitstrahlPocViewport): PeriodizationId {
-    val deepTime = ZeitstrahlPocViewport.yearAt(viewport.centerSeconds).value < FirstHistoricalYear || viewport.visibleSeconds > MaxHistoricalWindowSeconds
+    val deepTime = ZeitstrahlPocViewport.yearAt(viewport.centerMillis).value < FirstHistoricalYear || viewport.visibleMillis > MaxHistoricalWindowMillis
     return if (deepTime) PeriodizationId.Ics else PeriodizationId.EuropeHistory
   }
 
   fun layout(sections: List<ZeitstrahlPocSection>, viewport: ZeitstrahlPocViewport): PeriodStripLayout {
-    val candidates = sections.filter { it.end - it.start < viewport.zoomLevel.maxDurationSeconds }
+    val candidates = sections.filter { it.end - it.start < viewport.zoomLevel.maxDurationMillis }
     val visibleByLevel = candidates
       .filter { viewport.overlaps(it.start, it.end) }
       .groupBy { it.level }
@@ -43,7 +44,7 @@ object PeriodStrip {
       .keys.sorted().takeLast(ZeitstrahlPocLayout.StripRowCount)
     val coarsestRowLevel = rowLevels.minOrNull() ?: Int.MAX_VALUE
     val breadcrumbs = candidates
-      .filter { it.level < coarsestRowLevel && it.start <= viewport.centerSeconds && viewport.centerSeconds < it.end }
+      .filter { it.level < coarsestRowLevel && it.start <= viewport.centerMillis && viewport.centerMillis < it.end }
       .sortedBy { it.level }
     return PeriodStripLayout(rowLevels.map { level -> visibleByLevel.getValue(level).sortedBy { it.start } }, breadcrumbs)
   }

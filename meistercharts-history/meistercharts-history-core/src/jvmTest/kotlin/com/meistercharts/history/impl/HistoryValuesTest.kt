@@ -18,6 +18,7 @@ package com.meistercharts.history.impl
 import com.meistercharts.history.DecimalDataSeriesIndex
 import com.meistercharts.history.TimestampIndex
 import com.meistercharts.history.impl.HistoryChunk.Companion.Pending
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.serialization.roundTrip
 import assertk.*
 import assertk.assertions.*
@@ -40,7 +41,7 @@ class HistoryValuesTest {
 
     val historyValues = builder.build()
 
-    roundTrip(historyValues) {
+    roundTrip(historyValues, encoder = JsonFormat.WithDefaultsPretty) {
       //language=JSON
       """
         {

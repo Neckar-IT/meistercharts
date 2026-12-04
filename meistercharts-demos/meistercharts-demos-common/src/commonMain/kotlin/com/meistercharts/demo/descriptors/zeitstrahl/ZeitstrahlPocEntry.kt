@@ -15,18 +15,19 @@
  */
 package com.meistercharts.demo.descriptors.zeitstrahl
 
+import it.neckar.open.unit.si.ms
 import kotlinx.serialization.Serializable
 
 /**
- * One entry of a lane or one part of an entry as `zeitstrahl-poc-server` answers it; `start` and `end` in seconds since 1970-01-01T00:00:00Z.
+ * One entry of a lane or one part of an entry as `zeitstrahl-poc-server` answers it; `start` and `end` in milliseconds since 1970-01-01T00:00:00Z.
  */
 @Serializable
 data class ZeitstrahlPocEntry(
   val id: EntryId,
   val kind: ZeitstrahlPocEntryKind,
   val title: String,
-  val start: Double,
-  val end: Double,
+  val start: @ms Double,
+  val end: @ms Double,
   val importance: Importance,
   /** Every entry this entry is a part of, transitively. */
   val partOf: List<EntryId>,

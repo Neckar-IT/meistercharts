@@ -24,6 +24,7 @@ import it.neckar.logging.Logger
 import it.neckar.logging.LoggerFactory
 import it.neckar.logging.debug
 import it.neckar.logging.trace
+import it.neckar.open.kotlin.serializers.JsonFormat
 import kotlinx.serialization.json.Json
 import org.w3c.dom.HTMLElement
 import org.w3c.dom.HTMLScriptElement
@@ -35,7 +36,7 @@ class ChartConfigParsingSupport(
   /**
    * The JSON parser used to parse the JSON data
    */
-  json: Json = Json,
+  json: Json = JsonFormat.Wire,
 ) {
 
   val jsonScriptTagSupport: JsonScriptTagSupport = JsonScriptTagSupport(json)

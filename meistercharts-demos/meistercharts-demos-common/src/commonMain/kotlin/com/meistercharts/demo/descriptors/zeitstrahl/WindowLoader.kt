@@ -15,6 +15,7 @@
  */
 package com.meistercharts.demo.descriptors.zeitstrahl
 
+import it.neckar.open.unit.si.ms
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -45,7 +46,7 @@ class WindowLoader<K, T>(
   private var pendingJob: Job? = null
 
   /** Requests [from] to [to] plus half a window on each side, unless the loaded or pending request covers it. */
-  fun ensureLoaded(key: K, from: Double, to: Double) {
+  fun ensureLoaded(key: K, from: @ms Double, to: @ms Double) {
     if (loadedRequest?.covers(key, from, to) == true) {
       // A request still running for an earlier window must not replace these items, and its failure no longer matters.
       cancelPending()

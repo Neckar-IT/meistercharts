@@ -37,10 +37,10 @@ import it.neckar.ktor.client.createHttpClient
 import it.neckar.ktor.client.installClientIdHeader
 import it.neckar.ktor.client.installClientRoleHeader
 import it.neckar.open.http.Url
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.provider.MultiProvider
 import it.neckar.rest.ClientRole
 import kotlinx.coroutines.*
-import kotlinx.serialization.json.Json
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.uuid.Uuid
 
@@ -66,9 +66,7 @@ class TimelineChartRestDemoDescriptor : MeisterchartsDemoDescriptor<Nothing> {
     install(DefaultRequest) {
     }
     install(ContentNegotiation) {
-      this.json(
-        Json {}
-      )
+      this.json(JsonFormat.Wire)
     }
     install(HttpTimeout) {
       requestTimeoutMillis = 7000

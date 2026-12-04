@@ -19,7 +19,7 @@ import assertk.*
 import assertk.assertions.*
 import com.meistercharts.config.ChartConfigParsingSupport
 import it.neckar.commons.kotlin.js.render
-import it.neckar.open.kotlin.serializers.JsonPretty
+import it.neckar.open.kotlin.serializers.JsonFormat
 import kotlinx.browser.document
 import kotlinx.html.dom.append
 import kotlinx.html.js.script
@@ -36,7 +36,7 @@ class ParseJsonScripTagTest {
     val body = requireNotNull(document.body)
 
     val toSerialize = MyJsonObject("asdf", 1234)
-    val json = JsonPretty
+    val json = JsonFormat.WirePretty
 
     val id = "meistercharts-json-data"
 

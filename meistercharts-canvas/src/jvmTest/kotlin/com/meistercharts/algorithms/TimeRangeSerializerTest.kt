@@ -17,6 +17,7 @@ package com.meistercharts.algorithms
 
 import com.meistercharts.time.TimeRange
 import com.meistercharts.time.TimeRangeSerializer
+import it.neckar.open.kotlin.serializers.JsonFormat
 import org.junit.jupiter.api.Test
 import it.neckar.open.serialization.roundTrip
 
@@ -24,7 +25,7 @@ import it.neckar.open.serialization.roundTrip
 class TimeRangeSerializerTest {
   @Test
   fun testSerialization() {
-    roundTrip(TimeRange(10001.0, 400000.0), TimeRangeSerializer) {
+    roundTrip(TimeRange(10001.0, 400000.0), TimeRangeSerializer, encoder = JsonFormat.WithDefaultsPretty) {
       """
         {
           "start" : 10001.0,

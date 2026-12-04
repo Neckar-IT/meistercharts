@@ -23,6 +23,7 @@ import com.meistercharts.history.HistoryBucketDescriptor
 import com.meistercharts.history.SamplingPeriod
 import com.meistercharts.history.impl.HistoryChunk
 import com.meistercharts.history.impl.createSinusChunk
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.serialization.roundTrip
 import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
@@ -41,6 +42,7 @@ class HistoryStorageSerializerTest {
     //language=JSON
     roundTrip(
       descriptor,
+      encoder = JsonFormat.WithDefaultsPretty,
     ) {
       //language=JSON
       """
@@ -62,7 +64,8 @@ class HistoryStorageSerializerTest {
 
     //language=JSON
     roundTrip(
-      historyValues
+      historyValues,
+      encoder = JsonFormat.WithDefaultsPretty
     ) {
       //language=JSON
       """
@@ -98,7 +101,7 @@ class HistoryStorageSerializerTest {
 
     //language=JSON
     roundTrip(
-      chunk, HistoryChunk.serializer()
+      chunk, HistoryChunk.serializer(), encoder = JsonFormat.WithDefaultsPretty
     ) {
       //language=JSON
       """

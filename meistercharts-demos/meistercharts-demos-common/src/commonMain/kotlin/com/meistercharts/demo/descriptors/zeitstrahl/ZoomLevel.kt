@@ -15,11 +15,12 @@
  */
 package com.meistercharts.demo.descriptors.zeitstrahl
 
+import it.neckar.open.unit.si.ms
 import kotlin.jvm.JvmInline
 import kotlin.math.pow
 
 /**
- * `floor(log2(secondsPerPixel))`: 1 shows 2 s per pixel, 48 the whole universe on 1500 px; `zeitstrahl-poc-server` accepts the same range.
+ * `floor(log2(millisPerPixel))`: 11 shows 2,048 ms per pixel, 58 the whole universe on 1500 px; `zeitstrahl-poc-server` accepts the same range.
  */
 @JvmInline
 value class ZoomLevel(val value: Int) {
@@ -27,14 +28,14 @@ value class ZoomLevel(val value: Int) {
     require(value in MinValue..MaxValue) { "Zoom level <$value> lies outside $MinValue..$MaxValue" }
   }
 
-  /** An entry or section of 16 tiles of `2^(z+10)` seconds and more is hidden on this level. */
-  val maxDurationSeconds: Double
+  /** An entry or section of 16 tiles of `2^(z+10)` milliseconds and more is hidden on this level. */
+  val maxDurationMillis: @ms Double
     get() = 16 * 2.0.pow(value + 10)
 
   override fun toString(): String = value.toString()
 
   companion object {
-    const val MinValue: Int = 1
-    const val MaxValue: Int = 48
+    const val MinValue: Int = 11
+    const val MaxValue: Int = 58
   }
 }

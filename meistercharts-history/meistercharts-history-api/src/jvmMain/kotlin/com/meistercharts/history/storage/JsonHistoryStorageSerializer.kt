@@ -16,11 +16,9 @@
 package com.meistercharts.history.storage
 
 import com.meistercharts.history.HistoryBucket
-import it.neckar.open.kotlin.serializers.JsonInclusionStrategy
-import it.neckar.open.kotlin.serializers.defaultJsonConfiguration
+import it.neckar.open.kotlin.serializers.JsonFormat
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.modules.SerializersModule
 import java.io.InputStream
 import java.io.OutputStream
 import java.nio.charset.Charset
@@ -60,10 +58,5 @@ class JsonHistoryStorageSerializer(val jsonFormat: Json = createPrettyJsonFormat
  * Returns the pretty json format
  */
 fun createPrettyJsonFormat(): Json {
-  return Json {
-    serializersModule = SerializersModule {
-    }
-
-    defaultJsonConfiguration(inclusionStrategy = JsonInclusionStrategy.EncodeDefaultsIncludeNulls, prettyPrintEnabled = true)
-  }
+  return JsonFormat.WithDefaultsPretty
 }

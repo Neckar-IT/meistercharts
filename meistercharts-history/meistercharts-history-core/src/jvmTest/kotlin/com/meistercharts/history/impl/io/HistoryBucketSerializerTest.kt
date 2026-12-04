@@ -20,6 +20,7 @@ import com.meistercharts.history.HistoryBucketDescriptor
 import com.meistercharts.history.HistoryBucketRange
 import com.meistercharts.history.impl.createSimpleChunk
 import com.meistercharts.history.impl.createSinusChunk
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.serialization.roundTrip
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.condition.DisabledOnOs
@@ -34,7 +35,7 @@ class HistoryBucketSerializerTest {
     val descriptor = HistoryBucketDescriptor.forTimestamp(351351351.0, HistoryBucketRange.OneDay)
     val bucket = HistoryBucket(descriptor, createSinusChunk(descriptor))
 
-    roundTrip(bucket, HistoryBucket.serializer()) {
+    roundTrip(bucket, HistoryBucket.serializer(), encoder = JsonFormat.WithDefaultsPretty) {
       //language=JSON
       """
         {
@@ -102,7 +103,7 @@ class HistoryBucketSerializerTest {
     val descriptor = HistoryBucketDescriptor.forTimestamp(351351351.0, HistoryBucketRange.OneDay)
     val bucket = HistoryBucket(descriptor, createSimpleChunk(descriptor))
 
-    roundTrip(bucket, HistoryBucket.serializer()) {
+    roundTrip(bucket, HistoryBucket.serializer(), encoder = JsonFormat.WithDefaultsPretty) {
       //language=JSON
       """
         {

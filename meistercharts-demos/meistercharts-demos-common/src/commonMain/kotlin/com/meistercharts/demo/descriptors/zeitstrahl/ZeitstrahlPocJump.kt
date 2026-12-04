@@ -15,11 +15,13 @@
  */
 package com.meistercharts.demo.descriptors.zeitstrahl
 
+import it.neckar.open.unit.si.ms
+
 /**
  * A button of the demo that shows [from] to [to] across the window.
  */
 data class ZeitstrahlPocJump(
   val label: String,
-  val from: Double,
-  val to: Double,
+  val from: @ms Double,
+  val to: @ms Double,
 )

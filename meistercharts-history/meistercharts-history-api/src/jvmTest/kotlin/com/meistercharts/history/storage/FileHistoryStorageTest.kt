@@ -22,10 +22,10 @@ import assertk.assertions.*
 import com.meistercharts.time.TimeRange
 import com.meistercharts.history.HistoryBucketDescriptor
 import com.meistercharts.history.HistoryBucketRange
-import com.meistercharts.history.HistoryConfiguration
 import com.meistercharts.history.HistoryUpdateInfo
 import com.meistercharts.history.SamplingPeriod
 import com.meistercharts.history.impl.MockSinusHistoryStorage
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.test.utils.doesNotExist
 import it.neckar.open.test.utils.getAllChildrenNames
 import kotlinx.serialization.json.Json
@@ -41,9 +41,7 @@ class FileHistoryStorageTest {
 
   @Test
   fun testGetFile(@TempDir baseDirTemp: File) {
-    val json: Json = Json {
-      HistoryConfiguration
-    }
+    val json: Json = JsonFormat.Wire
     val storage = FileHistoryStorage(baseDirTemp,json)
     val range = HistoryBucketRange.HundredMillis
     val descriptor: HistoryBucketDescriptor = HistoryBucketDescriptor.forTimestamp(1.5927516E12, range)
@@ -54,9 +52,7 @@ class FileHistoryStorageTest {
 
   @Test
   fun testStoreWithoutCacheWithSamplingPeriod(@TempDir baseDirTemp: File) {
-    val json: Json = Json {
-      HistoryConfiguration
-    }
+    val json: Json = JsonFormat.Wire
     val storage = FileHistoryStorage(baseDirTemp,json)
     val range = HistoryBucketRange.OneMinute
     val descriptor: HistoryBucketDescriptor = HistoryBucketDescriptor.forTimestamp(1.5927516E12, range)
@@ -67,9 +63,7 @@ class FileHistoryStorageTest {
 
   @Test
   fun testStoreWithoutCacheWithUpdateInfo(@TempDir newTempDirectory: File){
-    val json: Json = Json {
-      HistoryConfiguration
-    }
+    val json: Json = JsonFormat.Wire
     val historyStorage = FileHistoryStorage(newTempDirectory,json)
     val range = HistoryBucketRange.HundredMillis
     val descriptor: HistoryBucketDescriptor = HistoryBucketDescriptor.forTimestamp(1.5927516E12, range)
@@ -82,9 +76,7 @@ class FileHistoryStorageTest {
 
   @Test
   fun testHistoryStorageLoad(@TempDir newTempDirectory: File){
-    val json: Json = Json {
-      HistoryConfiguration
-    }
+    val json: Json = JsonFormat.Wire
     val historyStorage = FileHistoryStorage(newTempDirectory,json)
     val range = HistoryBucketRange.HundredMillis
     val descriptor: HistoryBucketDescriptor = HistoryBucketDescriptor.forTimestamp(1.5927516E12, range)
@@ -104,9 +96,7 @@ class FileHistoryStorageTest {
 
   @Test
   fun testHistoryStorageStoreAndLoad(@TempDir newTempDirectory: File) {
-    val json: Json = Json {
-      HistoryConfiguration
-    }
+    val json: Json = JsonFormat.Wire
     val historyStorage = FileHistoryStorage(newTempDirectory,json)
     val descriptor: HistoryBucketDescriptor = HistoryBucketDescriptor.forTimestamp(100000.0, SamplingPeriod.EveryTenMillis)
     val mockBucket = MockSinusHistoryStorage().get(descriptor)
@@ -128,7 +118,7 @@ class FileHistoryStorageTest {
 
   @Test
   fun `consecutive 30-day buckets map to distinct files`(@TempDir baseDirTemp: File) {
-    val storage = FileHistoryStorage(baseDirTemp, Json { HistoryConfiguration })
+    val storage = FileHistoryStorage(baseDirTemp, JsonFormat.Wire)
     val range = HistoryBucketRange.ThirtyDays
 
     //30-day buckets are epoch-aligned, not calendar-aligned. The previous scheme named the file
@@ -143,7 +133,7 @@ class FileHistoryStorageTest {
 
   @Test
   fun `consecutive year-range buckets map to distinct files`(@TempDir baseDirTemp: File) {
-    val storage = FileHistoryStorage(baseDirTemp, Json { HistoryConfiguration })
+    val storage = FileHistoryStorage(baseDirTemp, JsonFormat.Wire)
 
     //OneYear buckets are 360-day, epoch-aligned, NOT calendar-aligned. Naming the file after the
     //calendar year makes two consecutive buckets that start in the same calendar year collide.
@@ -158,9 +148,7 @@ class FileHistoryStorageTest {
 
   @Test
   fun testGetUpdates(@TempDir newTempDirectory: File){
-    val json: Json = Json {
-      HistoryConfiguration
-    }
+    val json: Json = JsonFormat.Wire
     val historyStorage = FileHistoryStorage(newTempDirectory,json)
     val range = HistoryBucketRange.HundredMillis
     val descriptor: HistoryBucketDescriptor = HistoryBucketDescriptor.forTimestamp(1.5927516E12, range)

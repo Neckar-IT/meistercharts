@@ -21,7 +21,6 @@ import com.meistercharts.data.rest.MeisterchartsDataEndpoints
 import com.meistercharts.history.HistoryBucket
 import com.meistercharts.history.HistoryBucketDescriptor
 import com.meistercharts.history.HistoryBucketRange
-import com.meistercharts.history.HistoryConfiguration
 import com.meistercharts.history.HistoryUpdateInfo
 import com.meistercharts.history.impl.MockSinusHistoryStorage
 import com.meistercharts.history.rest.HistoryBucketList
@@ -29,6 +28,7 @@ import com.meistercharts.history.storage.FileHistoryStorage
 import com.meistercharts.time.TimeRange
 import io.ktor.http.*
 import io.ktor.server.testing.*
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.rest.test.*
 import it.neckar.ktor.client.getJson
 import it.neckar.ktor.client.putJson
@@ -50,9 +50,7 @@ class DataServerRoutingITTest {
   @BeforeEach
   fun setup(@TempDir newTempDirectory: File) {
     val baseDir = newTempDirectory
-    val json: Json = Json {
-      HistoryConfiguration
-    }
+    val json: Json = JsonFormat.Wire
     historyStorage = FileHistoryStorage(baseDir, json)
 
     val range = HistoryBucketRange.HundredMillis

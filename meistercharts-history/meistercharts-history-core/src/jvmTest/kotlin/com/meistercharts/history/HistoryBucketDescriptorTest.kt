@@ -22,6 +22,7 @@ import com.meistercharts.time.TimeRange
 import it.neckar.datetime.minimal.TimeConstants
 import it.neckar.open.formatting.formatUtc
 import it.neckar.open.i18n.TextKey
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.serialization.roundTrip
 import it.neckar.open.test.utils.DisableLogging
 import it.neckar.open.test.utils.WithVirtualTime
@@ -73,7 +74,7 @@ class HistoryBucketDescriptorTest {
     assertThat(bucketDescriptor.start).isEqualTo(2640000.0)
     assertThat(bucketDescriptor.end).isEqualTo(2700000.0)
 
-    val deserialized = roundTrip(bucketDescriptor){
+    val deserialized = roundTrip(bucketDescriptor, encoder = JsonFormat.WithDefaultsPretty){
       """
         {
           "index" : 44.0,

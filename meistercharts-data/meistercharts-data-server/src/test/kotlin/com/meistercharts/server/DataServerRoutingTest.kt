@@ -34,13 +34,13 @@ import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot
 import io.mockk.verify
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.rest.test.*
 import it.neckar.ktor.client.getJson
 import it.neckar.ktor.client.putJson
 import it.neckar.ktor.status.installStatusPages
 import it.neckar.open.http.Url
 import it.neckar.open.test.utils.DisableLogging
-import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.jupiter.api.Test
@@ -185,7 +185,7 @@ class DataServerRoutingTest {
    * client sees.
    */
   private suspend fun HttpResponse.errorMessage(): String {
-    return Json.parseToJsonElement(bodyAsText()).jsonObject.getValue("fallbackMessage").jsonPrimitive.content
+    return JsonFormat.Wire.parseToJsonElement(bodyAsText()).jsonObject.getValue("fallbackMessage").jsonPrimitive.content
   }
 }
 

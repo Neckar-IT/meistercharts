@@ -32,6 +32,7 @@ import it.neckar.open.collections.emptyDoubleArray
 import it.neckar.open.collections.emptyIntArray
 import it.neckar.open.formatting.formatUtc
 import it.neckar.open.i18n.TextKey
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.serialization.roundTrip
 import it.neckar.open.test.utils.DisableLogging
 import it.neckar.open.test.utils.isEqualComparingLinesTrim
@@ -74,7 +75,7 @@ class HistoryChunkOnlyReferenceEntriesTest {
 
   @Test
   fun testSerialization() {
-    roundTrip(chunk) {
+    roundTrip(chunk, encoder = JsonFormat.WithDefaultsPretty) {
       //language=JSON
       """
         {

@@ -15,16 +15,17 @@
  */
 package com.meistercharts.demo.descriptors.zeitstrahl
 
+import it.neckar.open.unit.si.ms
 import kotlinx.serialization.Serializable
 
 /**
- * One section of a periodization; `level` 0 is the coarsest.
+ * One section of a periodization; `level` 0 is the coarsest; `start` and `end` in milliseconds since 1970-01-01T00:00:00Z.
  */
 @Serializable
 data class ZeitstrahlPocSection(
   val id: EntryId,
   val title: String,
   val level: Int,
-  val start: Double,
-  val end: Double,
+  val start: @ms Double,
+  val end: @ms Double,
 )

@@ -18,6 +18,7 @@ package com.meistercharts.history
 import assertk.*
 import assertk.assertions.*
 import it.neckar.open.i18n.TextKey
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.serialization.roundTrip
 import it.neckar.open.test.utils.DisableLogging
 import org.junit.jupiter.api.Test
@@ -26,7 +27,7 @@ import org.junit.jupiter.api.Test
 class ReferenceEntriesDataMapTest {
   @Test
   fun testEmptySerialization() {
-    roundTrip(ReferenceEntriesDataMap.Empty, ReferenceEntriesDataMap.serializer()) {
+    roundTrip(ReferenceEntriesDataMap.Empty, ReferenceEntriesDataMap.serializer(), encoder = JsonFormat.WithDefaultsPretty) {
       //language=JSON
       """{
            "type" : "Empty"
@@ -38,7 +39,7 @@ class ReferenceEntriesDataMapTest {
   fun testGenerated() {
     assertThat(ReferenceEntriesDataMap.generated.get(ReferenceEntryId(17))).isNotNull()
 
-    roundTrip(ReferenceEntriesDataMap.generated, ReferenceEntriesDataMap.serializer()) {
+    roundTrip(ReferenceEntriesDataMap.generated, ReferenceEntriesDataMap.serializer(), encoder = JsonFormat.WithDefaultsPretty) {
       //language=JSON
       """{
            "type" : "Generated"
@@ -48,7 +49,7 @@ class ReferenceEntriesDataMapTest {
 
   @Test
   fun testSerializationDefaultEmpty() {
-    roundTrip(DefaultReferenceEntriesDataMap(emptyMap()), ReferenceEntriesDataMap.serializer()) {
+    roundTrip(DefaultReferenceEntriesDataMap(emptyMap()), ReferenceEntriesDataMap.serializer(), encoder = JsonFormat.WithDefaultsPretty) {
       //language=JSON
       """
         {
@@ -64,7 +65,7 @@ class ReferenceEntriesDataMapTest {
     val entriesDataMapBuilder = DefaultReferenceEntriesDataMap.Builder()
     entriesDataMapBuilder.store(ReferenceEntryData(id = ReferenceEntryId(17), label = TextKey.simple("daLabel"), start = 1000.0, end = 2000.0, payload = UnparsedJson("{}")))
 
-    roundTrip(entriesDataMapBuilder.build(), ReferenceEntriesDataMap.serializer()) {
+    roundTrip(entriesDataMapBuilder.build(), ReferenceEntriesDataMap.serializer(), encoder = JsonFormat.WithDefaultsPretty) {
       //language=JSON
       """
         {

@@ -19,15 +19,17 @@ import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.get
 import io.ktor.client.request.parameter
+import it.neckar.open.unit.si.ms
 
 /**
- * Reads lanes, the parts of an entry and periodization sections from `zeitstrahl-poc-server` (`internal/personal/zeitstrahl/zeitstrahl-poc-server`).
+ * Reads lanes, the parts of an entry and periodization sections from `zeitstrahl-poc-server` (`internal/personal/zeitstrahl/zeitstrahl-poc-server`);
+ * `from` and `to` are milliseconds since 1970-01-01T00:00:00Z.
  */
 class ZeitstrahlPocClient(
   private val httpClient: HttpClient,
   private val baseUrl: String,
 ) {
-  suspend fun getLaneEntries(lane: ZeitstrahlPocLane, from: Double, to: Double, zoomLevel: ZoomLevel, limit: LaneLimit): List<ZeitstrahlPocEntry> {
+  suspend fun getLaneEntries(lane: ZeitstrahlPocLane, from: @ms Double, to: @ms Double, zoomLevel: ZoomLevel, limit: LaneLimit): List<ZeitstrahlPocEntry> {
     return httpClient.get("$baseUrl/api/lanes/${lane.node}/entries") {
       parameter("from", from)
       parameter("to", to)
@@ -37,7 +39,7 @@ class ZeitstrahlPocClient(
   }
 
   /** The direct parts of [entry] overlapping [from] to [to], most important first. */
-  suspend fun getParts(entry: EntryId, from: Double, to: Double, limit: LaneLimit): List<ZeitstrahlPocEntry> {
+  suspend fun getParts(entry: EntryId, from: @ms Double, to: @ms Double, limit: LaneLimit): List<ZeitstrahlPocEntry> {
     return httpClient.get("$baseUrl/api/entries/$entry/parts") {
       parameter("from", from)
       parameter("to", to)
@@ -45,7 +47,7 @@ class ZeitstrahlPocClient(
     }.body<List<ZeitstrahlPocEntry>>()
   }
 
-  suspend fun getSections(periodizationId: PeriodizationId, from: Double, to: Double): List<ZeitstrahlPocSection> {
+  suspend fun getSections(periodizationId: PeriodizationId, from: @ms Double, to: @ms Double): List<ZeitstrahlPocSection> {
     return httpClient.get("$baseUrl/api/periodizations/$periodizationId/sections") {
       parameter("from", from)
       parameter("to", to)

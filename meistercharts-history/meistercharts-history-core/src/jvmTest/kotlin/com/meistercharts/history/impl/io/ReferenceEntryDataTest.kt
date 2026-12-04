@@ -19,13 +19,14 @@ import com.meistercharts.history.ReferenceEntryData
 import com.meistercharts.history.ReferenceEntryId
 import com.meistercharts.history.UnparsedJson
 import it.neckar.open.i18n.TextKey
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.serialization.roundTrip
 import org.junit.jupiter.api.Test
 
 class ReferenceEntryDataTest {
   @Test
   fun testAllSerialization() {
-    roundTrip(ReferenceEntryData(ReferenceEntryId(351583), TextKey.simple("The label"), start = 11111.0, end = 22222.0, payload = UnparsedJson("{the unparsed json}"))) {
+    roundTrip(ReferenceEntryData(ReferenceEntryId(351583), TextKey.simple("The label"), start = 11111.0, end = 22222.0, payload = UnparsedJson("{the unparsed json}")), encoder = JsonFormat.WithDefaultsPretty) {
       //language=JSON
       """
         {
@@ -44,7 +45,7 @@ class ReferenceEntryDataTest {
 
   @Test
   fun testSerializationOnlyMandatory() {
-    roundTrip(ReferenceEntryData(ReferenceEntryId(351583), TextKey.simple("The label"))) {
+    roundTrip(ReferenceEntryData(ReferenceEntryId(351583), TextKey.simple("The label")), encoder = JsonFormat.WithDefaultsPretty) {
       //language=JSON
       """
         {

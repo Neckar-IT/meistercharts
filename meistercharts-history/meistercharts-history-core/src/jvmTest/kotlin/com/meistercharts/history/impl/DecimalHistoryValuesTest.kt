@@ -16,6 +16,7 @@
 package com.meistercharts.history.impl
 
 import it.neckar.open.collections.DoubleArray2
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.serialization.roundTrip
 import it.neckar.open.test.utils.DisableLogging
 import org.junit.jupiter.api.Test
@@ -29,7 +30,8 @@ class DecimalHistoryValuesTest {
         values = DoubleArray2(2, 3) { it * 4.4 },
         minValues = DoubleArray2(2, 3) { it * 8.9 },
         maxValues = DoubleArray2(2, 3) { it * 9.9 },
-      )
+      ),
+      encoder = JsonFormat.WithDefaultsPretty
     ) {
       //language=JSON
       """
@@ -49,7 +51,8 @@ class DecimalHistoryValuesTest {
         values = DoubleArray2(2, 3) { it * 4.4 },
         minValues = null,
         maxValues = null,
-      )
+      ),
+      encoder = JsonFormat.WithDefaultsPretty
     ) {
       """
       {

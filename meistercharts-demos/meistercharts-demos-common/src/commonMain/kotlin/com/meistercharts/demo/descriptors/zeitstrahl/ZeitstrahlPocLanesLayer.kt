@@ -103,7 +103,7 @@ class ZeitstrahlPocLanesLayer(
   private fun buildLevel(entries: List<ZeitstrahlPocEntry>, depth: Int, openNodes: MutableSet<EntryId>): List<TreeEntry> = entries.map { entry ->
     // A cycle in `partOf` would open the same node again and again.
     val open = entry.isNode && decisions.update(entry.id, shareOf(entry)) && depth < MaxDepth
-    if (!open) {
+    if (open.not()) {
       return@map TreeEntry(entry, false, emptyList())
     }
     openNodes.add(entry.id)
@@ -192,10 +192,10 @@ class ZeitstrahlPocLanesLayer(
     gc.fillRoundedRect(left, top, right - left, bottom - top, leftRadius, rightRadius, rightRadius, leftRadius)
     gc.strokeStyle(SignalColors.frameEdge(node.depth))
     gc.lineWidth = 1.5
-    if (!continuesLeft) {
+    if (continuesLeft.not()) {
       gc.strokeLine(left, top + FrameRadius, left, bottom - FrameRadius)
     }
-    if (!continuesRight) {
+    if (continuesRight.not()) {
       gc.strokeLine(right, top + FrameRadius, right, bottom - FrameRadius)
     }
   }
@@ -271,7 +271,7 @@ class ZeitstrahlPocLanesLayer(
     gc.fill(if (label.inside) colors.text else SignalColors.ink)
     gc.fillText(label.text, label.x, centerY, Direction.CenterLeft, maxWidth = label.textWidth)
     if (chip != null) {
-      paintChip(gc, chip, label.x + label.textWidth + 8.0, centerY, outlined = !label.inside)
+      paintChip(gc, chip, label.x + label.textWidth + 8.0, centerY, outlined = label.inside.not())
     }
   }
 
@@ -405,7 +405,7 @@ class ZeitstrahlPocLanesLayer(
    * with the same node, the lane of the deeper category, as `Politik` before `Fauna`.
    */
   private fun paintPath(gc: CanvasRenderingContext, trees: List<LaneTree>) {
-    val (tree, chain) = trees.map { it to TreeRows.openChainAt(it.entries, viewport.centerSeconds) }
+    val (tree, chain) = trees.map { it to TreeRows.openChainAt(it.entries, viewport.centerMillis) }
       .filter { it.second.isNotEmpty() }
       .minWithOrNull(compareBy<Pair<LaneTree, List<ZeitstrahlPocEntry>>> { (_, chain) -> chain.last().end - chain.last().start }.thenByDescending { (tree, _) -> tree.lane.node.depth })
       ?: return
@@ -418,7 +418,7 @@ class ZeitstrahlPocLanesLayer(
       gc.fill(if (last) SignalColors.period else SignalColors.inkSoft)
       gc.fillText(segment, x, centerY, Direction.CenterLeft)
       x += gc.calculateTextWidth(segment) + 10.0
-      if (!last) {
+      if (last.not()) {
         gc.font(FontDescriptorFragment(size = FontSize(17.0), weight = FontWeight.Normal))
         gc.fill(SignalColors.tickMark)
         gc.fillText("/", x, centerY, Direction.CenterLeft)

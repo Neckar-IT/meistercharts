@@ -17,6 +17,7 @@ package com.meistercharts.server.di
 
 import com.google.inject.AbstractModule
 import com.google.inject.Provides
+import it.neckar.open.kotlin.serializers.JsonFormat
 import jakarta.inject.Singleton
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.modules.SerializersModule
@@ -26,7 +27,7 @@ class ModelDataSerializerModule : AbstractModule() {
   @Provides
   @Singleton
   fun provideJson(): Json {
-    return Json {
+    return Json(from = JsonFormat.Wire) {
       serializersModule = SerializersModule {
         //polymorphic(WebSocketModelMessage::class) {
         //  WebSocketCompleteModelMessage::class with WebSocketCompleteModelMessage.serializer()

@@ -28,7 +28,7 @@ class TreeRowsTest {
 
   private fun event(id: String, at: Double) = entry(id, ZeitstrahlPocEntryKind.Event, at, at + 1.0)
 
-  /** Each entry occupies its span in seconds, so entries far apart share a row. */
+  /** Each entry occupies its span in milliseconds, so entries far apart share a row. */
   private fun layout(entries: List<TreeEntry>): LaneRows = TreeRows.layout(entries) { it.start..(it.end + 1.0) }
 
   private fun closed(entry: ZeitstrahlPocEntry) = TreeEntry(entry, false, emptyList())

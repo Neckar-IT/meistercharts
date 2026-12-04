@@ -17,6 +17,7 @@ package com.meistercharts.time
 
 import assertk.*
 import assertk.assertions.*
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.serialization.roundTrip
 import org.junit.jupiter.api.Test
 
@@ -26,7 +27,7 @@ import org.junit.jupiter.api.Test
 class TimeRangesTest {
   @Test
   fun testSerialization() {
-    roundTrip(TimeRanges(listOf(TimeRange(10001.0, 400000.0)) )) {
+    roundTrip(TimeRanges(listOf(TimeRange(10001.0, 400000.0)) ), encoder = JsonFormat.WithDefaultsPretty) {
       """
   {
     "timeRanges" : [ {

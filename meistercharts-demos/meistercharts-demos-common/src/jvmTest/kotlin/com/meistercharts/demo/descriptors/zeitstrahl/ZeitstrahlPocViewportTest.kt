@@ -18,6 +18,8 @@ package com.meistercharts.demo.descriptors.zeitstrahl
 import assertk.assertThat
 import assertk.assertions.isCloseTo
 import assertk.assertions.isEqualTo
+import com.meistercharts.time.TimeViewport
+import it.neckar.datetime.minimal.LocalDate
 import org.junit.jupiter.api.Test
 
 class ZeitstrahlPocViewportTest {
@@ -25,39 +27,64 @@ class ZeitstrahlPocViewportTest {
 
   @Test
   fun `x counts from the left of the lanes region`() {
-    val viewport = ZeitstrahlPocViewport(presentSeconds = 1.8e9)
+    val viewport = ZeitstrahlPocViewport(presentMillis = 1.8e12)
     viewport.timeViewport.updateWindowWidth(canvasWidth, ZeitstrahlPocLayout.TreeWidth)
-    viewport.showWindow(0.0, 1500.0)
+    viewport.showWindow(0.0, 1_500_000.0)
 
     assertThat(viewport.windowWidth).isEqualTo(1500.0)
     assertThat(viewport.xOf(0.0)).isCloseTo(0.0, 1e-9)
-    assertThat(viewport.xOf(1500.0)).isCloseTo(1500.0, 1e-9)
-    assertThat(viewport.secondsAt(750.0)).isCloseTo(750.0, 1e-9)
-    assertThat(viewport.centerSeconds).isCloseTo(750.0, 1e-9)
+    assertThat(viewport.xOf(1_500_000.0)).isCloseTo(1500.0, 1e-9)
+    assertThat(viewport.millisAt(750.0)).isCloseTo(750_000.0, 1e-6)
+    assertThat(viewport.centerMillis).isCloseTo(750_000.0, 1e-6)
     assertThat(viewport.timeViewport.time2windowX(0.0)).isCloseTo(ZeitstrahlPocLayout.TreeWidth, 1e-9)
   }
 
   @Test
+  fun `the zoom level is the binary logarithm of the milliseconds per pixel within 11 to 58`() {
+    val viewport = ZeitstrahlPocViewport(presentMillis = 1.8e12)
+    viewport.timeViewport.updateWindowWidth(canvasWidth, ZeitstrahlPocLayout.TreeWidth)
+
+    // 2^30 ms per pixel
+    viewport.showWindow(0.0, 1500.0 * 1_073_741_824.0)
+    assertThat(viewport.zoomLevel).isEqualTo(ZoomLevel(30))
+
+    // 1,000 ms per pixel lies below the finest level
+    viewport.showWindow(0.0, 1_500_000.0)
+    assertThat(viewport.zoomLevel).isEqualTo(ZoomLevel(ZoomLevel.MinValue))
+
+    // The Big Bang to the present on 1500 px: 2.9e17 ms per pixel, the coarsest level
+    viewport.showWindow(TimeViewport.BigBangMillis, 1.8e12)
+    assertThat(viewport.zoomLevel).isEqualTo(ZoomLevel(58))
+
+    // The whole range of LocalDate: 6.3e17 ms per pixel lies beyond the coarsest level
+    viewport.showWindow(LocalDate.MinMillis, LocalDate.MaxMillis)
+    assertThat(viewport.zoomLevel).isEqualTo(ZoomLevel(ZoomLevel.MaxValue))
+
+    assertThat(ZoomLevel.MinValue).isEqualTo(11)
+    assertThat(ZoomLevel.MaxValue).isEqualTo(58)
+  }
+
+  @Test
   fun `the window before the first width applies once the width is known`() {
-    val viewport = ZeitstrahlPocViewport(presentSeconds = 1.8e9)
+    val viewport = ZeitstrahlPocViewport(presentMillis = 1.8e12)
     viewport.applyPendingWindow()
     assertThat(viewport.windowWidth).isEqualTo(0.0)
 
     viewport.timeViewport.updateWindowWidth(canvasWidth, ZeitstrahlPocLayout.TreeWidth)
     viewport.applyPendingWindow()
 
-    assertThat(viewport.visibleFrom).isCloseTo(ZeitstrahlPocViewport.BigBangSeconds, 1e6)
-    assertThat(viewport.visibleTo).isCloseTo(1.8e9, 1e6)
+    assertThat(viewport.visibleFrom).isCloseTo(TimeViewport.BigBangMillis, 1e9)
+    assertThat(viewport.visibleTo).isCloseTo(1.8e12, 1e9)
   }
 
   @Test
   fun `a window set before the first width replaces the initial window`() {
-    val viewport = ZeitstrahlPocViewport(presentSeconds = 1.8e9)
-    viewport.showWindow(1000.0, 2000.0)
+    val viewport = ZeitstrahlPocViewport(presentMillis = 1.8e12)
+    viewport.showWindow(1_000_000.0, 2_000_000.0)
     viewport.timeViewport.updateWindowWidth(canvasWidth, ZeitstrahlPocLayout.TreeWidth)
     viewport.applyPendingWindow()
 
-    assertThat(viewport.visibleFrom).isCloseTo(1000.0, 1e-6)
-    assertThat(viewport.visibleTo).isCloseTo(2000.0, 1e-6)
+    assertThat(viewport.visibleFrom).isCloseTo(1_000_000.0, 1e-3)
+    assertThat(viewport.visibleTo).isCloseTo(2_000_000.0, 1e-3)
   }
 }

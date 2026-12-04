@@ -16,6 +16,7 @@
 package com.meistercharts.history.impl
 
 import it.neckar.open.collections.IntArray2
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.serialization.roundTrip
 import it.neckar.open.test.utils.DisableLogging
 import org.junit.jupiter.api.Test
@@ -26,7 +27,7 @@ class EnumHistoryValuesTest {
   fun testIt() {
     val enumHistoryValues = EnumHistoryValues(IntArray2(3, 4) { 17 * it }, null)
 
-    roundTrip(enumHistoryValues) {
+    roundTrip(enumHistoryValues, encoder = JsonFormat.WithDefaultsPretty) {
       //language=JSON
       """
         {

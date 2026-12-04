@@ -18,6 +18,7 @@ package com.meistercharts.algorithms.layout
 import assertk.*
 import assertk.assertions.*
 import com.meistercharts.model.Insets
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.serialization.roundTrip
 import org.junit.jupiter.api.Test
 
@@ -25,7 +26,7 @@ import org.junit.jupiter.api.Test
 class InsetsTest {
   @Test
   fun testSerializer() {
-    roundTrip(Insets(1.0, 2.0, 3.0, 4.0), Insets.serializer()) {
+    roundTrip(Insets(1.0, 2.0, 3.0, 4.0), Insets.serializer(), encoder = JsonFormat.WithDefaultsPretty) {
       //language=JSON
       """
         {

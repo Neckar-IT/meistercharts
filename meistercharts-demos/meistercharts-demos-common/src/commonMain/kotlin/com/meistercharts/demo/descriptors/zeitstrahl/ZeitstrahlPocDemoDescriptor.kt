@@ -32,10 +32,12 @@ import com.meistercharts.demo.VariabilityType
 import com.meistercharts.demo.button
 import com.meistercharts.demo.section
 import com.meistercharts.model.Insets
+import com.meistercharts.time.TimeViewport
 import io.ktor.client.plugins.HttpTimeout
 import it.neckar.ktor.client.createHttpClient
 import it.neckar.open.provider.MultiProvider
 import it.neckar.open.time.nowMillis
+import it.neckar.open.unit.si.ms
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
@@ -56,7 +58,7 @@ class ZeitstrahlPocDemoDescriptor : MeisterchartsDemoDescriptor<Nothing> {
 
   override fun prepareDemo(configuration: PredefinedConfiguration<Nothing>?): MeisterchartsDemo {
     return MeisterchartsDemo(this) {
-      val viewport = ZeitstrahlPocViewport(presentSeconds = nowMillis() / 1000.0)
+      val viewport = ZeitstrahlPocViewport(presentMillis = nowMillis())
       val rowScale = RowScale()
 
       meistercharts {
@@ -122,12 +124,12 @@ class ZeitstrahlPocDemoDescriptor : MeisterchartsDemoDescriptor<Nothing> {
 
   /** The examples of `KONZEPT.md` and further windows down to one second. */
   private fun jumps(viewport: ZeitstrahlPocViewport): List<ZeitstrahlPocJump> {
-    fun day(year: Long, month: Int, day: Int): Double = ZeitstrahlPocViewport.secondsOf(year, month, day)
-    fun millionYearsAgo(millionYears: Double): Double = ZeitstrahlPocViewport.secondsOfYearsBeforePresent(millionYears * 1e6)
+    fun day(year: Long, month: Int, day: Int): @ms Double = ZeitstrahlPocViewport.millisOf(year, month, day)
+    fun millionYearsAgo(millionYears: Double): @ms Double = ZeitstrahlPocViewport.millisOfYearsBeforePresent(millionYears * 1e6)
     return listOf(
-      ZeitstrahlPocJump("Urknall bis heute", ZeitstrahlPocViewport.BigBangSeconds, viewport.presentSeconds),
+      ZeitstrahlPocJump("Urknall bis heute", TimeViewport.BigBangMillis, viewport.presentMillis),
       ZeitstrahlPocJump("Kreide-Paläogen-Grenze", millionYearsAgo(73.0), millionYearsAgo(57.0)),
-      ZeitstrahlPocJump("Letzte 10.000 Jahre", millionYearsAgo(0.01), viewport.presentSeconds),
+      ZeitstrahlPocJump("Letzte 10.000 Jahre", millionYearsAgo(0.01), viewport.presentMillis),
       ZeitstrahlPocJump("Antike", day(-800, 1, 1), day(500, 1, 1)),
       ZeitstrahlPocJump("Dreißigjähriger Krieg", day(1600, 1, 1), day(1670, 1, 1)),
       ZeitstrahlPocJump("Französische Revolution", day(1785, 1, 1), day(1800, 1, 1)),

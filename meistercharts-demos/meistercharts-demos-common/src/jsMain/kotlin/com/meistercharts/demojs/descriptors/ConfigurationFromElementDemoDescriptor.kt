@@ -28,7 +28,7 @@ import com.meistercharts.demo.PredefinedConfiguration
 import com.meistercharts.demo.VariabilityType
 import com.meistercharts.js.MeisterChartClasses
 import com.meistercharts.js.MeisterchartJS
-import it.neckar.open.kotlin.serializers.JsonPretty
+import it.neckar.open.kotlin.serializers.JsonFormat
 import kotlinx.html.dom.append
 import kotlinx.html.js.script
 import kotlinx.html.unsafe
@@ -44,7 +44,7 @@ class ConfigurationFromElementDemoDescriptor : MeisterchartsDemoDescriptor<Nothi
   override val quality: DemoQuality = DemoQuality.High
   override val variabilityType: VariabilityType = VariabilityType.Stable
 
-  private val json = JsonPretty
+  private val json = JsonFormat.WirePretty
 
   override fun prepareDemo(configuration: PredefinedConfiguration<Nothing>?): MeisterchartsDemo {
     return MeisterchartsDemo(this) {

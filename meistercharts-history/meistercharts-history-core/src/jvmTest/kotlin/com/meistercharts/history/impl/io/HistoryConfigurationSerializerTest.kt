@@ -19,6 +19,7 @@ import com.meistercharts.history.DataSeriesId
 import com.meistercharts.history.HistoryEnum
 import com.meistercharts.history.HistoryUnit
 import com.meistercharts.history.historyConfiguration
+import it.neckar.open.kotlin.serializers.JsonFormat
 import it.neckar.open.serialization.roundTrip
 import it.neckar.open.i18n.TextKey
 import org.junit.jupiter.api.Test
@@ -33,7 +34,8 @@ class HistoryConfigurationSerializerTest {
       historyConfiguration {
         decimalDataSeries(DataSeriesId(17), TextKey.simple("hello"), HistoryUnit.None)
         decimalDataSeries(DataSeriesId(18), TextKey.simple("Val2"), HistoryUnit("da Unit"))
-      }
+      },
+      encoder = JsonFormat.WithDefaultsPretty
     ) {
       //language=JSON
       """
@@ -69,7 +71,7 @@ class HistoryConfigurationSerializerTest {
     roundTrip(historyConfiguration {
       referenceEntryDataSeries(DataSeriesId(17), TextKey.simple("hello"), HistoryEnum.Active)
       referenceEntryDataSeries(DataSeriesId(18), TextKey.simple("Val2"), HistoryEnum.Active)
-    }) {
+    },encoder = JsonFormat.WithDefaultsPretty) {
       //language=JSON
       """
         {
@@ -134,7 +136,7 @@ class HistoryConfigurationSerializerTest {
     roundTrip(historyConfiguration {
       enumDataSeries(DataSeriesId(17), TextKey.simple("hello"), HistoryEnum.Active)
       enumDataSeries(DataSeriesId(18), TextKey.simple("Val2"), HistoryEnum.Boolean)
-    }) {
+    },encoder = JsonFormat.WithDefaultsPretty) {
       //language=JSON
       """
         {

@@ -15,6 +15,8 @@
  */
 package com.meistercharts.demo.descriptors.zeitstrahl
 
+import it.neckar.open.unit.si.ms
+
 /**
  * Assigns the rows of a lane and the indentation of the tree.
  */
@@ -72,12 +74,12 @@ object TreeRows {
   }
 
   /**
-   * The open nodes whose span holds [seconds], outermost first. Of two open siblings there, the chain whose innermost node is
+   * The open nodes whose span holds [millis], outermost first. Of two open siblings there, the chain whose innermost node is
    * the shortest wins: the period the window zoomed into.
    */
-  fun openChainAt(entries: List<TreeEntry>, seconds: Double): List<ZeitstrahlPocEntry> {
-    return entries.filter { it.open && it.entry.start <= seconds && seconds <= it.entry.end }
-      .map { node -> listOf(node.entry) + openChainAt(node.parts, seconds) }
+  fun openChainAt(entries: List<TreeEntry>, millis: @ms Double): List<ZeitstrahlPocEntry> {
+    return entries.filter { it.open && it.entry.start <= millis && millis <= it.entry.end }
+      .map { node -> listOf(node.entry) + openChainAt(node.parts, millis) }
       .minByOrNull { chain -> chain.last().end - chain.last().start }
       .orEmpty()
   }

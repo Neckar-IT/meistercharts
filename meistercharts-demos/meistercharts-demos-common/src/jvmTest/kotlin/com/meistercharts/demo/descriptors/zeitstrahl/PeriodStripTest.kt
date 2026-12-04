@@ -21,7 +21,7 @@ import assertk.assertions.isEqualTo
 import org.junit.jupiter.api.Test
 
 class PeriodStripTest {
-  private fun millionYearsAgo(millionYears: Double): Double = ZeitstrahlPocViewport.secondsOfYearsBeforePresent(millionYears * 1e6)
+  private fun millionYearsAgo(millionYears: Double): Double = ZeitstrahlPocViewport.millisOfYearsBeforePresent(millionYears * 1e6)
 
   private fun section(title: String, level: Int, from: Double, to: Double): ZeitstrahlPocSection = ZeitstrahlPocSection(EntryId(title), title, level, millionYearsAgo(from), millionYearsAgo(to))
 
@@ -41,10 +41,10 @@ class PeriodStripTest {
     section("Thanetium", 4, 59.2, 56.0),
   )
 
-  /** A lanes region of 1500 px showing [fromSeconds] to [toSeconds]. */
-  private fun viewportOf(fromSeconds: Double, toSeconds: Double): ZeitstrahlPocViewport = ZeitstrahlPocViewport(presentSeconds = 1.8e9).apply {
+  /** A lanes region of 1500 px showing [fromMillis] to [toMillis]. */
+  private fun viewportOf(fromMillis: Double, toMillis: Double): ZeitstrahlPocViewport = ZeitstrahlPocViewport(presentMillis = 1.8e12).apply {
     timeViewport.updateWindowWidth(1500.0 + ZeitstrahlPocLayout.TreeWidth, ZeitstrahlPocLayout.TreeWidth)
-    showWindow(fromSeconds, toSeconds)
+    showWindow(fromMillis, toMillis)
   }
 
   private fun layoutFor(from: Double, to: Double, sections: List<ZeitstrahlPocSection> = ics): PeriodStripLayout {
@@ -85,7 +85,7 @@ class PeriodStripTest {
   @Test
   fun `the strip shows ics before 10,000 BC and for windows over 50,000 years, else europe-history`() {
     fun periodizationIdFor(fromYear: Long, toYear: Long): PeriodizationId =
-      PeriodStrip.periodizationId(viewportOf(ZeitstrahlPocViewport.secondsOf(fromYear, 1, 1), ZeitstrahlPocViewport.secondsOf(toYear, 1, 1)))
+      PeriodStrip.periodizationId(viewportOf(ZeitstrahlPocViewport.millisOf(fromYear, 1, 1), ZeitstrahlPocViewport.millisOf(toYear, 1, 1)))
 
     assertThat(periodizationIdFor(-12_000, -11_000)).isEqualTo(PeriodizationId.Ics)
     assertThat(periodizationIdFor(-28_000, 30_000)).isEqualTo(PeriodizationId.Ics)

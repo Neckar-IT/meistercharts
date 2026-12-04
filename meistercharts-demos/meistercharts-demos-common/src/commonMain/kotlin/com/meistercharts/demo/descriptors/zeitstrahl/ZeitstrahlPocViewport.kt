@@ -22,89 +22,85 @@ import it.neckar.datetime.minimal.LocalDate
 import it.neckar.datetime.minimal.Month
 import it.neckar.datetime.minimal.TimeConstants
 import it.neckar.datetime.minimal.Year
+import it.neckar.open.unit.si.ms
 import kotlin.math.floor
 import kotlin.math.log2
 
 /**
- * The lanes region right of [ZeitstrahlPocLayout.TreeWidth] of [timeViewport], in seconds like `zeitstrahl-poc-server`.
+ * The lanes region right of [ZeitstrahlPocLayout.TreeWidth] of [timeViewport], in milliseconds like `TimeViewport` and `zeitstrahl-poc-server`.
  *
  * [timeViewport] covers the whole canvas, so `TimeAxisLayer` paints canvas x; every x here counts from the left of the lanes region.
  */
 class ZeitstrahlPocViewport(
-  /** Seconds since 1970-01-01T00:00:00Z of the present. */
-  val presentSeconds: Double,
+  /** Milliseconds since 1970-01-01T00:00:00Z of the present. */
+  val presentMillis: @ms Double,
 ) {
   val timeViewport: TimeViewport = TimeViewport()
 
   /** The window [showWindow] got before the first width, applied by [applyPendingWindow]. */
-  private var pendingWindow: Pair<Double, Double>? = BigBangSeconds to presentSeconds
+  private var pendingWindow: Pair<Double, Double>? = TimeViewport.BigBangMillis to presentMillis
 
   val windowWidth: Double
     get() = timeViewport.visibleWidth
 
-  val secondsPerPixel: Double
-    get() = timeViewport.millisPerPixel / MillisPerSecond
+  val millisPerPixel: @ms Double
+    get() = timeViewport.millisPerPixel
 
   /** The time at the center of the lanes region. */
-  val centerSeconds: Double
-    get() = secondsAt(windowWidth / 2)
+  val centerMillis: @ms Double
+    get() = millisAt(windowWidth / 2)
 
-  /** The zoom level of the detail levels and of the lane query; the widest span of `TimeViewport` reaches 49 to 51 and stays at the coarsest level. */
+  /** The zoom level of the detail levels and of the lane query; the widest span of `TimeViewport` lies beyond 58 and stays at the coarsest level. */
   val zoomLevel: ZoomLevel
-    get() = ZoomLevel(floor(log2(secondsPerPixel)).toInt().coerceIn(ZoomLevel.MinValue, ZoomLevel.MaxValue))
+    get() = ZoomLevel(floor(log2(millisPerPixel)).toInt().coerceIn(ZoomLevel.MinValue, ZoomLevel.MaxValue))
 
-  val visibleFrom: Double
-    get() = timeViewport.visibleFrom / MillisPerSecond
+  val visibleFrom: @ms Double
+    get() = timeViewport.visibleFrom
 
-  val visibleTo: Double
-    get() = timeViewport.visibleTo / MillisPerSecond
+  val visibleTo: @ms Double
+    get() = timeViewport.visibleTo
 
-  val visibleSeconds: Double
-    get() = secondsPerPixel * windowWidth
+  val visibleMillis: @ms Double
+    get() = millisPerPixel * windowWidth
 
-  fun xOf(seconds: Double): Double = timeViewport.time2windowX(seconds * MillisPerSecond) - timeViewport.visibleStartX
+  fun xOf(millis: @ms Double): Double = timeViewport.time2windowX(millis) - timeViewport.visibleStartX
 
-  fun secondsAt(x: Double): Double = timeViewport.window2timeX(x + timeViewport.visibleStartX) / MillisPerSecond
+  fun millisAt(x: Double): @ms Double = timeViewport.window2timeX(x + timeViewport.visibleStartX)
 
   /** Half-open: a span that ends where the window starts lies outside, like the neighbour section of a periodization. */
-  fun overlaps(start: Double, end: Double): Boolean = end > visibleFrom && start < visibleTo
+  fun overlaps(start: @ms Double, end: @ms Double): Boolean = end > visibleFrom && start < visibleTo
 
   /** The pixels of [start] to [end] inside the window. */
-  fun visibleXRange(start: Double, end: Double): ClosedFloatingPointRange<Double> = maxOf(xOf(start), 0.0)..minOf(xOf(end), windowWidth)
+  fun visibleXRange(start: @ms Double, end: @ms Double): ClosedFloatingPointRange<Double> = maxOf(xOf(start), 0.0)..minOf(xOf(end), windowWidth)
 
-  /** Shows [fromSeconds] to [toSeconds] across the lanes region, once the width is known. */
-  fun showWindow(fromSeconds: Double, toSeconds: Double) {
-    pendingWindow = fromSeconds to toSeconds
+  /** Shows [fromMillis] to [toMillis] across the lanes region, once the width is known. */
+  fun showWindow(fromMillis: @ms Double, toMillis: @ms Double) {
+    pendingWindow = fromMillis to toMillis
     applyPendingWindow()
   }
 
   /** Applies the window of [showWindow] as soon as the lanes region has a width. */
   fun applyPendingWindow() {
-    val (fromSeconds, toSeconds) = pendingWindow ?: return
+    val (fromMillis, toMillis) = pendingWindow ?: return
     if (windowWidth <= 0.0) {
       return
     }
-    timeViewport.showWindow(fromSeconds * MillisPerSecond, toSeconds * MillisPerSecond)
+    timeViewport.showWindow(fromMillis, toMillis)
     pendingWindow = null
   }
 
   companion object {
-    private const val MillisPerSecond: Double = TimeConstants.MillisPerSecond
-
-    /** 13.787 billion years before 1970 */
-    const val BigBangSeconds: Double = TimeViewport.BigBangMillis / MillisPerSecond
-
-    private val beforePresentReferenceSeconds: Double = secondsOf(YearNumbering.Calendar.BeforePresentReferenceYear, 1, 1)
+    private val beforePresentReferenceMillis: @ms Double = millisOf(YearNumbering.Calendar.BeforePresentReferenceYear, 1, 1)
 
     /** The mean year of the gregorian calendar. */
-    const val SecondsPerYear: Double = 365.2425 * 86_400.0
+    const val MillisPerMeanYear: @ms Double = 365.2425 * TimeConstants.MillisPerDay
 
     /** The start of a day of the proleptic gregorian calendar in astronomical year counting. */
-    fun secondsOf(year: Long, month: Int, day: Int): Double = LocalDate(Year(year), Month(month), DayOfMonth(day)).toEpochDay() * 86_400.0
+    fun millisOf(year: Long, month: Int, day: Int): @ms Double = LocalDate(Year(year), Month(month), DayOfMonth(day)).toEpochDay() * TimeConstants.MillisPerDay
 
-    fun secondsOfYearsBeforePresent(years: Double): Double = beforePresentReferenceSeconds - years * SecondsPerYear
+    fun millisOfYearsBeforePresent(years: Double): @ms Double = beforePresentReferenceMillis - years * MillisPerMeanYear
 
-    /** The astronomical year at [seconds]. */
-    fun yearAt(seconds: Double): Year = LocalDate.fromMillis(seconds * MillisPerSecond, offset = 0.0).year
+    /** The astronomical year at [millis]. */
+    fun yearAt(millis: @ms Double): Year = LocalDate.fromMillis(millis, offset = 0.0).year
   }
 }
