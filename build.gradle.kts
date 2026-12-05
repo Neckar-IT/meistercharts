@@ -5,6 +5,8 @@ import it.neckar.gradle.Plugins
 import it.neckar.open.generated.GeneratedFileCommentSyntax
 import it.neckar.open.generated.GeneratedFileMarker
 import it.neckar.projects.Projects
+import it.neckar.projects.RepositoryPath
+import it.neckar.projects.apply
 import it.neckar.projects.common.AbsoluteUrl
 import it.neckar.projects.common.GitBranchName
 import it.neckar.projects.common.GitTagPrefix
@@ -83,7 +85,7 @@ allprojects {
   /**
    * Used for license formatting - Spotless ensures headers are at correct position (file start)
    */
-  apply(plugin = Plugins.Spotless)
+  pluginManager.apply(Plugins.Spotless)
 
   extensions.configure<SpotlessExtension> {
     kotlin {
@@ -119,7 +121,7 @@ tasks.register("generateFiddleExamplesUrl") {
 delivery {
   tagPrefix = GitTagPrefix("meistercharts")
   versionScheme = VersionScheme.Semver
-  versionProperty = "meistercharts.version"
+  versionProperty = RepositoryPath("meistercharts.version")
   componentLabels = listOf(GitlabComponentLabel("Component::MeisterCharts"))
 
   registry("npm", RegistryCoordinate.NpmPackage(NpmPackageName("@meistercharts/meistercharts"))) {
