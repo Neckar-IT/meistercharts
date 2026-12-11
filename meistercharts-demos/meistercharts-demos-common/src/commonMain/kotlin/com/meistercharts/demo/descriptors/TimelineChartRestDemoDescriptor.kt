@@ -42,6 +42,7 @@ import it.neckar.open.provider.MultiProvider
 import it.neckar.rest.ClientRole
 import kotlinx.coroutines.*
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 import kotlin.uuid.Uuid
 
 /**
@@ -69,7 +70,6 @@ class TimelineChartRestDemoDescriptor : MeisterchartsDemoDescriptor<Nothing> {
       this.json(JsonFormat.Wire)
     }
     install(HttpTimeout) {
-      requestTimeoutMillis = 7000
       connectTimeoutMillis = 5000
       socketTimeoutMillis = 5000
     }
@@ -82,7 +82,7 @@ class TimelineChartRestDemoDescriptor : MeisterchartsDemoDescriptor<Nothing> {
   override fun prepareDemo(configuration: PredefinedConfiguration<Nothing>?): MeisterchartsDemo {
     return MeisterchartsDemo(this) {
       meistercharts {
-        val historyStorage = RestHistoryStorageAccess(DataClient(createHttpClient("TimelineChartRestDemoDescriptor") {
+        val historyStorage = RestHistoryStorageAccess(DataClient(createHttpClient("TimelineChartRestDemoDescriptor", requestTimeout = 7.seconds) {
           setupClient()
         }, Url.localhostHttp(8088)))
 

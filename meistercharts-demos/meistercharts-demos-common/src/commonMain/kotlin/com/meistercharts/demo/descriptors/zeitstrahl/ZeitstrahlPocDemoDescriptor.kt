@@ -33,7 +33,6 @@ import com.meistercharts.demo.button
 import com.meistercharts.demo.section
 import com.meistercharts.model.Insets
 import com.meistercharts.time.TimeViewport
-import io.ktor.client.plugins.HttpTimeout
 import it.neckar.ktor.client.createHttpClient
 import it.neckar.open.provider.MultiProvider
 import it.neckar.open.time.nowMillis
@@ -42,6 +41,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlin.math.min
+import kotlin.time.Duration.Companion.seconds
 import kotlin.uuid.Uuid
 
 /**
@@ -64,12 +64,8 @@ class ZeitstrahlPocDemoDescriptor : MeisterchartsDemoDescriptor<Nothing> {
       meistercharts {
         disableZoomAndTranslation()
 
-        val httpClient = createHttpClient("ZeitstrahlPocDemo") {
-          // The concept allows 50 ms per lane request; 5 s marks a hanging server as failure.
-          install(HttpTimeout) {
-            requestTimeoutMillis = 5_000
-          }
-        }
+        // The concept allows 50 ms per lane request; 5 s marks a hanging server as failure.
+        val httpClient = createHttpClient("ZeitstrahlPocDemo", requestTimeout = 5.seconds)
         val coroutineScope = CoroutineScope(SupervisorJob())
         onDispose {
           coroutineScope.cancel()

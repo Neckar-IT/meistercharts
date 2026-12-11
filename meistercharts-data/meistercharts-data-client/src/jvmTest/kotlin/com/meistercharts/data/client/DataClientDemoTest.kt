@@ -33,6 +33,7 @@ import org.junit.jupiter.api.Test
 import org.slf4j.Logger
 import java.time.OffsetDateTime
 import java.time.ZoneOffset
+import kotlin.time.Duration.Companion.seconds
 
 /** contains a demo for the data client in the form of tests, which are disabled by default,
  * because the Data Server must run for the tests to be successful.*/
@@ -46,7 +47,7 @@ class DataClientDemoTest {
     val range = HistoryBucketRange.HundredMillis
     val descriptor: HistoryBucketDescriptor = HistoryBucketDescriptor.forTimestamp(1.5927516E12, range)
     val mockBucket = MockSinusHistoryStorage().get(descriptor)
-    val client = DataClient(createHttpClient("test") {
+    val client = DataClient(createHttpClient("test", requestTimeout = 5.seconds) {
       setupTestClient(jwtConfiguration = null)
     }, serverUrl)
     runBlocking {
@@ -61,7 +62,7 @@ class DataClientDemoTest {
 
     val range = HistoryBucketRange.HundredMillis
     val descriptor: HistoryBucketDescriptor = HistoryBucketDescriptor.forTimestamp(1.5927516E12, range)
-    val client = DataClient(createHttpClient("test") {
+    val client = DataClient(createHttpClient("test", requestTimeout = 5.seconds) {
       setupTestClient(jwtConfiguration = null)
     }, serverUrl)
 
@@ -79,7 +80,7 @@ class DataClientDemoTest {
 
     val range = HistoryBucketRange.HundredMillis
     val descriptor: HistoryBucketDescriptor = HistoryBucketDescriptor.forTimestamp(1.5927516E12, range)
-    val client = DataClient(createHttpClient("test") {
+    val client = DataClient(createHttpClient("test", requestTimeout = 5.seconds) {
       setupTestClient(jwtConfiguration = null)
     }, serverUrl)
 
@@ -96,7 +97,7 @@ class DataClientDemoTest {
     val offsetNow = OffsetDateTime.now(ZoneOffset.UTC)
     val range = HistoryBucketRange.OneMinute
 
-    val client = DataClient(createHttpClient("test") {
+    val client = DataClient(createHttpClient("test", requestTimeout = 5.seconds) {
       setupTestClient(jwtConfiguration = null)
     }, serverUrl)
 
@@ -120,7 +121,7 @@ class DataClientDemoTest {
     val offsetNow = OffsetDateTime.now(ZoneOffset.UTC)
     val range = HistoryBucketRange.OneMinute
 
-    val client = DataClient(createHttpClient("test") {
+    val client = DataClient(createHttpClient("test", requestTimeout = 5.seconds) {
       setupTestClient(jwtConfiguration = null)
     }, serverUrl)
 
@@ -144,7 +145,7 @@ class DataClientDemoTest {
     val offsetNow = OffsetDateTime.now(ZoneOffset.UTC)
     val range = HistoryBucketRange.OneMinute
 
-    val client = DataClient(createHttpClient("test") {
+    val client = DataClient(createHttpClient("test", requestTimeout = 5.seconds) {
       setupTestClient(jwtConfiguration = null)
     }, serverUrl)
 
@@ -169,7 +170,7 @@ class DataClientDemoTest {
     val offsetNow = OffsetDateTime.now(ZoneOffset.UTC)
     val range = HistoryBucketRange.OneMinute
 
-    val client = DataClient(createHttpClient("test") {
+    val client = DataClient(createHttpClient("test", requestTimeout = 5.seconds) {
       setupTestClient(jwtConfiguration = null)
     }, serverUrl)
 
