@@ -40,7 +40,7 @@ class DefaultKeyEventBrokerTest {
 
     assertThat(lastEvent).isNull()
     KeyDownEvent(1.0, "asdf", KeyStroke(KeyCode('A'))).also {
-      broker.notifyDown(it)
+      val _ = broker.notifyDown(it)
       assertThat(lastEvent).isEqualTo(it)
     }
   }
@@ -75,19 +75,19 @@ class DefaultKeyEventBrokerTest {
 
     assertThat(lastEvent).isNull()
     KeyDownEvent(1.0, "asdf", KeyStroke(KeyCode('A'))).also { it: KeyDownEvent ->
-      broker.notifyDown(it)
+      val _ = broker.notifyDown(it)
       assertThat(lastEvent).isEqualTo(it)
     }
 
     lastEvent = null
     KeyUpEvent(1.0, "asdf", KeyStroke(KeyCode('A'))).also { it: KeyUpEvent ->
-      broker.notifyUp(it)
+      val _ = broker.notifyUp(it)
       assertThat(lastEvent).isEqualTo(it)
     }
 
     lastEvent = null
     KeyTypeEvent(1.0, "asdf", KeyStroke(KeyCode('A'))).also { it: KeyTypeEvent ->
-      broker.notifyTyped(it)
+      val _ = broker.notifyTyped(it)
       assertThat(lastEvent).isEqualTo(it)
     }
   }

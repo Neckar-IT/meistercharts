@@ -33,7 +33,7 @@ class TimeConversionsTest{
   @Test
   fun testStringConversion(): Unit {
     val year = 2001
-    assertThat(year.toString()).equals("2001")
+    assertThat(year.toString()).isEqualTo("2001")
   }
 
   @Test

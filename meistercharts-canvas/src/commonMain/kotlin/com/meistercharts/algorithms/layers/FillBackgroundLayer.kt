@@ -82,6 +82,7 @@ class FillBackgroundLayer(
 /**
  * Adds a [FillBackgroundLayer] to the layers that uses the canvas-background color provided by the theme
  */
+@IgnorableReturnValue
 fun Layers.addFillCanvasBackground(backgroundColor: () -> Color = Theme.canvasBackgroundColor.provider()): FillBackgroundLayer {
   return FillBackgroundLayer {
     background = backgroundColor

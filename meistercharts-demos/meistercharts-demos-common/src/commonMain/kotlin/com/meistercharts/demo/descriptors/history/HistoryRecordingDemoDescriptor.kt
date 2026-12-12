@@ -142,7 +142,7 @@ class HistoryRecordingDemoDescriptor : MeisterchartsDemoDescriptor<HistoryRecord
         val downSamplingService = DownSamplingService(historyStorage)
           .also { onDispose(it) }
 
-        downSamplingService.scheduleDownSampling()
+        val _ = downSamplingService.scheduleDownSampling()
 
         //Provides the manually configured sampling period
         val samplingPeriodCalculator: SamplingPeriodCalculator = MaxDistanceSamplingPeriodCalculator().withMinimum(recordingSamplingPeriod)
@@ -206,7 +206,7 @@ class HistoryRecordingDemoDescriptor : MeisterchartsDemoDescriptor<HistoryRecord
 
           historyStorage.observe { updateInfo ->
             historyUpdateVisualizationLayer.lastUpdateInfo = updateInfo
-            tileInvalidator.historyHasBeenUpdated(updateInfo, cachedTileProvider.canvasTiles(), chartSupport)
+            val _ = tileInvalidator.historyHasBeenUpdated(updateInfo, cachedTileProvider.canvasTiles(), chartSupport)
 
             this@MeisterchartsDemo.markAsDirty()
           }

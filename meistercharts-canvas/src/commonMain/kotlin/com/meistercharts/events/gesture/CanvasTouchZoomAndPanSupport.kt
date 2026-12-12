@@ -173,7 +173,7 @@ class CanvasTouchZoomAndPanSupport {
             //Check for pinch and pan
             event.ifTwoTouches {
               //Begin the gesture
-              storeCoordinates(event.targetTouches[0], event.targetTouches[1])
+              val _ = storeCoordinates(event.targetTouches[0], event.targetTouches[1])
               return EventConsumption.Consumed
             }
 
@@ -242,7 +242,7 @@ class CanvasTouchZoomAndPanSupport {
 
             //Releasing the third finger, also results in the start of a two finger gesture
             event.ifTwoTouches {
-              storeCoordinates(event.targetTouches[0], event.targetTouches[1])
+              val _ = storeCoordinates(event.targetTouches[0], event.targetTouches[1])
               return EventConsumption.Consumed
             }
 

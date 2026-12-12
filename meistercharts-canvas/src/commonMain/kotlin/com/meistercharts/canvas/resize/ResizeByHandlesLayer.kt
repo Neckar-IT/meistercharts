@@ -355,6 +355,7 @@ interface HandleBoundsProvider {
 /**
  * Adds a layer that supports the resize handles
  */
+@IgnorableReturnValue
 fun Layers.addResizeByHandlesLayer(): ResizeByHandlesLayer {
   return ResizeByHandlesLayer().also {
     addLayer(it)

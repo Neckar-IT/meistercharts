@@ -34,6 +34,7 @@ import it.neckar.open.kotlin.lang.asProvider
 /**
  * Adds the version number layer - permanently visible
  */
+@IgnorableReturnValue
 fun Layers.addVersionNumber(anchorDirection: Direction = Direction.TopRight): TextLayer {
   return versionNumberLayer(anchorDirection).also {
     addLayer(it)

@@ -82,6 +82,7 @@ class PasspartoutLayer(
 /**
  * Adds a [PasspartoutLayer] with the given [insets] and of the given [color]
  */
+@IgnorableReturnValue
 fun Layers.addPasspartout(@px @Zoomed insets: Insets, color: ColorProvider): PasspartoutLayer {
   PasspartoutLayer {
     this.insets = { insets }

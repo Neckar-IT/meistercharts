@@ -87,6 +87,7 @@ class DemoConfigurationJS(private val table: HTMLTableElement) : DemoConfigurati
     table.singleColumnRow(document.checkBox(property, name))
   }
 
+  @IgnorableReturnValue
   override fun button(name: String, action: () -> Unit): DemoButton {
     val htmlButton = document.button(name, action)
     table.singleColumnRow(htmlButton)

@@ -72,6 +72,7 @@ class FillBackgroundCheckerLayer(
 /**
  * Adds a background layer with checkers
  */
+@IgnorableReturnValue
 fun Layers.addBackgroundChecker(): FillBackgroundCheckerLayer {
   return FillBackgroundCheckerLayer().also {
     addLayer(it)

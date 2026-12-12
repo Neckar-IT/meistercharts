@@ -205,6 +205,7 @@ class TextLayer(
 /**
  * Adds a text layer with a text that is resolved
  */
+@IgnorableReturnValue
 fun Layers.addTextColored(textKey: TextKey, color: ColorProvider = Color.blueviolet): TextLayer {
   return addTextColored(listOf(textKey), color)
 }
@@ -212,6 +213,7 @@ fun Layers.addTextColored(textKey: TextKey, color: ColorProvider = Color.bluevio
 /**
  * Adds a text layer with texts that are resolved
  */
+@IgnorableReturnValue
 fun Layers.addTextColored(textKeys: List<TextKey>, color: ColorProvider = Color.blueviolet): TextLayer {
   return addText(textKeys, additionalConfiguration = { textColor = color })
 }
@@ -219,6 +221,7 @@ fun Layers.addTextColored(textKeys: List<TextKey>, color: ColorProvider = Color.
 /**
  * Adds a text layer with a text that is not resolved
  */
+@IgnorableReturnValue
 fun Layers.addTextUnresolvedColored(text: String, color: ColorProvider): TextLayer {
   return addTextUnresolvedColored(listOf(text), color)
 }
@@ -226,6 +229,7 @@ fun Layers.addTextUnresolvedColored(text: String, color: ColorProvider): TextLay
 /**
  * Adds a message layer with texts that are not resolved
  */
+@IgnorableReturnValue
 fun Layers.addTextUnresolvedColored(texts: List<String>, color: ColorProvider): TextLayer {
   return addTextUnresolved(texts, additionalConfiguration = { textColor = color })
 }
@@ -233,10 +237,12 @@ fun Layers.addTextUnresolvedColored(texts: List<String>, color: ColorProvider): 
 /**
  * Adds a text layer with a text that is resolved
  */
+@IgnorableReturnValue
 fun Layers.addText(textKey: TextKey, additionalConfiguration: TextLayer.Configuration.() -> Unit): TextLayer {
   return addText(listOf(textKey), additionalConfiguration)
 }
 
+@IgnorableReturnValue
 fun Layers.addText(text: String, additionalConfiguration: TextLayer.Configuration.() -> Unit): TextLayer {
   return addText(listOf(TextKey.simple(text)), additionalConfiguration)
 }
@@ -244,6 +250,7 @@ fun Layers.addText(text: String, additionalConfiguration: TextLayer.Configuratio
 /**
  * Adds a text layer with texts that are resolved
  */
+@IgnorableReturnValue
 fun Layers.addText(textKeys: List<TextKey>, additionalConfiguration: TextLayer.Configuration.() -> Unit): TextLayer {
   return addText(textKeys.asLinesProvider(), additionalConfiguration)
 }
@@ -251,6 +258,7 @@ fun Layers.addText(textKeys: List<TextKey>, additionalConfiguration: TextLayer.C
 /**
  * Adds a message layer with a fixed string that is not resolved.
  */
+@IgnorableReturnValue
 fun Layers.addTextUnresolved(texts: String, additionalConfiguration: TextLayer.Configuration.() -> Unit = {}): TextLayer {
   return addTextUnresolved(listOf(texts), additionalConfiguration)
 }
@@ -258,6 +266,7 @@ fun Layers.addTextUnresolved(texts: String, additionalConfiguration: TextLayer.C
 /**
  * Adds a message layer with fixed strings that are not resolved.
  */
+@IgnorableReturnValue
 fun Layers.addTextUnresolved(lines: List<String>, additionalConfiguration: TextLayer.Configuration.() -> Unit): TextLayer {
   return addText({ _, _ -> lines }, additionalConfiguration)
 }
@@ -266,6 +275,7 @@ fun Layers.addTextUnresolved(lines: List<String>, additionalConfiguration: TextL
 /**
  * Adds a message layer
  */
+@IgnorableReturnValue
 fun Layers.addText(
   linesProvider: LinesProvider,
   additionalConfiguration: TextLayer.Configuration.() -> Unit = {},
@@ -279,6 +289,7 @@ fun Layers.addText(
 /**
  * Adds a text layer containing multiple lines
  */
+@IgnorableReturnValue
 fun Layers.addTexts(
   linesProvider: LinesProvider,
 ): TextLayer {
@@ -291,6 +302,7 @@ fun Layers.addTexts(
 /**
  * Adds a single line text layer
  */
+@IgnorableReturnValue
 fun Layers.addText(
   textprovider: TextProvider,
 ): TextLayer {

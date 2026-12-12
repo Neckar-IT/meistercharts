@@ -111,6 +111,7 @@ class WhatsAtDebugLayer : AbstractLayer() {
   }
 }
 
+@IgnorableReturnValue
 fun Layers.addWhatsAtDebugLayer(): WhatsAtDebugLayer {
   return WhatsAtDebugLayer().also {
     addLayer(it)

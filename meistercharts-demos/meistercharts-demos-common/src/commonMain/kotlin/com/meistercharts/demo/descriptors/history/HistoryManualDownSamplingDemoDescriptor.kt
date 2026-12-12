@@ -175,7 +175,7 @@ class HistoryManualDownSamplingDemoDescriptor : MeisterchartsDemoDescriptor<Noth
           val tileInvalidator: HistoryTileInvalidator = DefaultHistoryTileInvalidator()
           historyStorage.observe { updateInfo ->
             historyUpdateVisualizationLayer.lastUpdateInfo = updateInfo
-            tileInvalidator.historyHasBeenUpdated(updateInfo, cachedTileProvider.canvasTiles(), chartSupport)
+            val _ = tileInvalidator.historyHasBeenUpdated(updateInfo, cachedTileProvider.canvasTiles(), chartSupport)
             this@MeisterchartsDemo.markAsDirty()
           }
 

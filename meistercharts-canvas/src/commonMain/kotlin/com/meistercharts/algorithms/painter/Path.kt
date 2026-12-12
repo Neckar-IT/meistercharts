@@ -300,7 +300,7 @@ class Path : PathActions, SupportsPathActions {
   fun removeLastActions(count: Int) {
     repeat(count) {
       val lastActionType = actionTypeAt(actionCount - 1)
-      actionTypeOrdinals.removeAt(actionTypeOrdinals.size - 1)
+      val _ = actionTypeOrdinals.removeAt(actionTypeOrdinals.size - 1)
       coordinates.resize(coordinates.size - lastActionType.coordinatePairCount)
     }
   }

@@ -96,6 +96,7 @@ interface DemoConfiguration {
   /**
    * Creates a button
    */
+  @IgnorableReturnValue
   fun button(
     name: String,
     action: () -> Unit,

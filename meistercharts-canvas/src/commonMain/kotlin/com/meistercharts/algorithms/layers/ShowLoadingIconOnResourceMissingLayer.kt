@@ -52,6 +52,7 @@ class ShowLoadingIconOnResourceMissingLayer(
 /**
  * Adds a layer that paints an icon if resources are missing
  */
+@IgnorableReturnValue
 fun Layers.addShowLoadingOnMissingResources(additionalConfiguration: ShowLoadingIconOnResourceMissingLayer.Configuration.() -> Unit = {}): ShowLoadingIconOnResourceMissingLayer {
   return ShowLoadingIconOnResourceMissingLayer(additionalConfiguration).also {
     addLayer(it)

@@ -97,8 +97,6 @@ class BalloonTooltipLayerDemoDescriptor : MeisterchartsDemoDescriptor<Nothing> {
               })
           ) {}
 
-          tooltipsLayer.tooltipPainter.style.noseSide
-
           layers.addClearBackground()
           layers.addBackgroundChecker()
           layers.addLayer(markerLayer)

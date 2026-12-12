@@ -111,7 +111,7 @@ actual object AllocationRecordingEngine {
 
   private fun stopRecording() {
     stream?.let { runningStream ->
-      runCatching { runningStream.close() }
+      val _ = runCatching { runningStream.close() }
     }
     stream = null
     aggregate.clear()

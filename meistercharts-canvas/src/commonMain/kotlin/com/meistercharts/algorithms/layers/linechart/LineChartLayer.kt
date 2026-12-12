@@ -124,6 +124,7 @@ open class LineChartLayer(
 /**
  * Adds a [LineChartLayer] with the given [model]
  */
+@IgnorableReturnValue
 fun Layers.addLineChart(model: LinesChartModel): LineChartLayer {
   val layer = LineChartLayer(LineChartLayer.Configuration(model))
   addLayer(layer)

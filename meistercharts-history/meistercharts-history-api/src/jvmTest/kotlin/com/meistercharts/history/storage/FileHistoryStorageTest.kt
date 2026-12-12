@@ -87,8 +87,8 @@ class FileHistoryStorageTest {
     val bucket = historyStorage.get(descriptor)
 
     if (bucket != null) {
-      assertThat(mockBucket.chunk.values.decimalHistoryValues.values).equals(bucket.chunk.values.decimalHistoryValues.values)
-      assertThat(mockBucket.chunk.values.enumHistoryValues.values).equals(bucket.chunk.values.enumHistoryValues.values)
+      assertThat(mockBucket.chunk.values.decimalHistoryValues.values).isEqualTo(bucket.chunk.values.decimalHistoryValues.values)
+      assertThat(mockBucket.chunk.values.enumHistoryValues.values).isEqualTo(bucket.chunk.values.enumHistoryValues.values)
     }
     assertThat(bucket).isNotNull()
     assertThat(bucket?.start).isEqualTo(descriptor.start)

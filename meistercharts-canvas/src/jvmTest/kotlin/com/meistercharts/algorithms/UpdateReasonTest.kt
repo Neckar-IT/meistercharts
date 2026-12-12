@@ -29,7 +29,7 @@ class UpdateReasonTest {
   fun `each value of UpdateReason should have a unique value`() {
     val valueProperties = UpdateReason.Companion::class.memberProperties.filter {
       it.returnType.classifier == UpdateReason::class
-    }
+    }.sortedBy { it.name }
 
     assertThat(valueProperties.size).isGreaterThan(5)
 
@@ -51,7 +51,7 @@ class UpdateReasonTest {
 
     val valueProperties = UpdateReason.Companion::class.memberProperties.filter {
       it.returnType.classifier == UpdateReason::class
-    }
+    }.sortedBy { it.name }
 
     try {
       assertThat(UpdateReason.entries).hasSize(valueProperties.size)
@@ -84,7 +84,7 @@ class UpdateReasonTest {
   fun testLabels() {
     val valueProperties = UpdateReason.Companion::class.memberProperties.filter {
       it.returnType.classifier == UpdateReason::class
-    }
+    }.sortedBy { it.name }
 
     try {
       assertThat(UpdateReason.entryLabels).hasSize(valueProperties.size)

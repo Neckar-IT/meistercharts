@@ -182,6 +182,7 @@ private class MapTileProvider(
 /**
  * Adds a background layer of the given color
  */
+@IgnorableReturnValue
 fun Layers.addSlippyMap(slippyMapProvider: SlippyMapProvider, configuration: SlippyMapLayer.Configuration.() -> Unit = {}): SlippyMapLayer {
   val slippyMapLayer = SlippyMapLayer(SlippyMapLayer.Configuration(chartId, slippyMapProvider), configuration)
   addLayer(slippyMapLayer)

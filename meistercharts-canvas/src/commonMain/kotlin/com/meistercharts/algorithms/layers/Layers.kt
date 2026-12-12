@@ -180,6 +180,7 @@ class Layers(val chartId: ChartId) {
    * Removes the first occurrence of the given [Layer] from this collection.
    * @return the true if the layer has been removed, false otherwise
    */
+  @IgnorableReturnValue
   fun removeLayer(layer: Layer): Boolean {
     layersListLayout.remove(layer)
     return this.layersListPainting.remove(layer).also {
@@ -193,6 +194,7 @@ class Layers(val chartId: ChartId) {
   /**
    * Removes all layers that match the given predicate
    */
+  @IgnorableReturnValue
   fun removeAll(predicate: (Layer) -> Boolean): @PaintingOrder List<Layer> {
     val layersToRemove = this.layersListPainting.filter(predicate)
     this.layersListPainting.removeAll(layersToRemove)
@@ -234,6 +236,7 @@ class Layers(val chartId: ChartId) {
   /**
    * Adds [newLayer] to this [Layers] before the first layers that is not of type [LayerType.Background].
    */
+  @IgnorableReturnValue
   fun addAboveBackground(newLayer: Layer): @PaintingOrder Int {
     val insertionIndex = layers.indexOfLast { it.type == LayerType.Background } + 1
     addLayerAt(newLayer, insertionIndex)

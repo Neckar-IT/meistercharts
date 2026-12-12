@@ -32,6 +32,7 @@ class ClearBackgroundLayer : AbstractLayer() {
 /**
  * Adds a clear background layer
  */
+@IgnorableReturnValue
 fun Layers.addClearBackground(): ClearBackgroundLayer {
   return ClearBackgroundLayer().also {
     addLayer(it)

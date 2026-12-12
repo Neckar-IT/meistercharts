@@ -47,7 +47,7 @@ class DefaultMouseEventBrokerTest {
 
     assertThat(lastEvent).isNull()
     MouseClickEvent(1.0, Coordinates.none, MouseButton.Primary).also {
-      broker.notifyClick(it)
+      val _ = broker.notifyClick(it)
       assertThat(lastEvent).isEqualTo(it)
     }
   }
@@ -108,43 +108,43 @@ class DefaultMouseEventBrokerTest {
 
     lastEvent = null
     MouseClickEvent(1.0, Coordinates.none, MouseButton.Primary).also {
-      broker.notifyClick(it)
+      val _ = broker.notifyClick(it)
       assertThat(lastEvent).isEqualTo(it)
     }
 
     lastEvent = null
     MouseDoubleClickEvent(1.0, Coordinates.none, MouseButton.Primary).also {
-      broker.notifyDoubleClick(it)
+      val _ = broker.notifyDoubleClick(it)
       assertThat(lastEvent).isEqualTo(it)
     }
 
     lastEvent = null
     MouseMoveEvent(1.0, Coordinates.none).also {
-      broker.notifyMove(it)
+      val _ = broker.notifyMove(it)
       assertThat(lastEvent).isEqualTo(it)
     }
 
     lastEvent = null
     MouseWheelEvent(1.0, Coordinates.none, 4.0, ModifierCombination.None).also {
-      broker.notifyWheel(it)
+      val _ = broker.notifyWheel(it)
       assertThat(lastEvent).isEqualTo(it)
     }
 
     lastEvent = null
     MouseDragEvent(1.0, Coordinates.none, MouseButton.Primary).also {
-      broker.notifyDrag(it)
+      val _ = broker.notifyDrag(it)
       assertThat(lastEvent).isEqualTo(it)
     }
 
     lastEvent = null
     MouseDownEvent(1.0, Coordinates.none, MouseButton.Primary).also {
-      broker.notifyDown(it)
+      val _ = broker.notifyDown(it)
       assertThat(lastEvent).isEqualTo(it)
     }
 
     lastEvent = null
     MouseUpEvent(1.0, Coordinates.none, MouseButton.Primary).also {
-      broker.notifyUp(it)
+      val _ = broker.notifyUp(it)
       assertThat(lastEvent).isEqualTo(it)
     }
   }

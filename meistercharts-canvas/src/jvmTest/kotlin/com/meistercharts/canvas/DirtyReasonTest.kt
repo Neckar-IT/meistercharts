@@ -28,7 +28,7 @@ class DirtyReasonTest {
   fun `each value of DirtyReason should have a unique value`() {
     val valueProperties = DirtyReason.Companion::class.memberProperties.filter {
       it.returnType.classifier == DirtyReason::class
-    }
+    }.sortedBy { it.name }
 
     assertThat(valueProperties.size).isGreaterThan(5)
 
@@ -50,7 +50,7 @@ class DirtyReasonTest {
 
     val valueProperties = DirtyReason.Companion::class.memberProperties.filter {
       it.returnType.classifier == DirtyReason::class
-    }
+    }.sortedBy { it.name }
 
     try {
       assertThat(DirtyReason.entries).hasSize(valueProperties.size)
@@ -83,7 +83,7 @@ class DirtyReasonTest {
   fun testLabels() {
     val valueProperties = DirtyReason.Companion::class.memberProperties.filter {
       it.returnType.classifier == DirtyReason::class
-    }
+    }.sortedBy { it.name }
 
     try {
       assertThat(DirtyReason.entryLabels).hasSize(valueProperties.size)

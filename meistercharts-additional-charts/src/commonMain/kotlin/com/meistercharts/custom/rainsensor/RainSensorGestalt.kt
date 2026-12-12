@@ -254,7 +254,7 @@ class RainSensorGestalt(
 
       configure {
         //Collect the data
-        chartSupport.timerSupport.repeat(500.milliseconds) {
+        val _ = chartSupport.timerSupport.repeat(500.milliseconds) {
           configuration.storeCurrentWindowAnglePercentage()
           chartSupport.markAsDirty(DirtyReason.DataUpdated)
         }

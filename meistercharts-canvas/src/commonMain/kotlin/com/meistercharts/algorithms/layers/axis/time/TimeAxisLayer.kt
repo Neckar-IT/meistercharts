@@ -627,6 +627,7 @@ object RelativeToNowTickFormat : RelativeTickFormat {
 /**
  * Adds a time axis layer
  */
+@IgnorableReturnValue
 fun Layers.addTimeAxis(contentAreaTimeRange: TimeRange, additionalConfiguration: TimeAxisLayer.Configuration.() -> Unit = {}): TimeAxisLayer {
   return TimeAxisLayer(TimeAxisLayer.Configuration(contentAreaTimeRange), additionalConfiguration).also {
     addLayer(it)

@@ -182,6 +182,7 @@ class MouseWheelWithoutModifierMessageLayer(
 /**
  * Shows the layer that warns if wheel is used without modifiers
  */
+@IgnorableReturnValue
 fun Layers.addMouseWheelWithoutModifierHint(
   lines: List<TextKey> = MouseWheelWithoutModifierMessageLayer.defaultTextKeys,
   additionalConfiguration: MouseWheelWithoutModifierMessageLayer.Configuration.() -> Unit = {},
