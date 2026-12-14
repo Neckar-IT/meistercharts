@@ -47,7 +47,7 @@ object MeisterChartsVersion {
    * MeisterCharts version line, not the monorepo one ([VersionInformation.isSnapshot]).
    *
    * True in every build that is not a release: `meistercharts.version` is bumped for the release
-   * only and the bump is never merged back, and `verifyMeisterchartsVersionIsDevelopment` fails a
+   * only and the bump is never merged back, and `checkMeisterchartsVersionIsDevelopment` fails a
    * merge request that carries a non-SNAPSHOT version.
    */
   val isSnapshot: Boolean = version.isSnapshot()

@@ -1,4 +1,4 @@
-// Read by the export of internal/open/meistercharts alone. verifyStandaloneIncludes keeps the includes equal to the MeisterCharts
+// Read by the export of internal/open/meistercharts alone. checkStandaloneIncludes keeps the includes equal to the MeisterCharts
 // modules of the root settings.gradle.kts, minus those the root build.gradle.kts leaves out.
 
 import org.gradle.util.GradleVersion

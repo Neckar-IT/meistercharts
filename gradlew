@@ -91,7 +91,7 @@ APP_HOME=$( cd -P "${APP_HOME:-./}" > /dev/null && printf '%s\n' "$PWD" ) || exi
 # shellcheck shell=sh
 # Neckar IT build guard and run supervision, see tools/build-guard/README.md.
 # Sourced rather than called, so it can re-execute the build inside the slice and add --max-workers.
-# Inserted by the `wrapper` task from tools/build-guard/gradlew-hook.sh; `verifyGradleWrapper` checks it.
+# Inserted by the `wrapper` task from tools/build-guard/gradlew-hook.sh; `checkGradleWrapper` checks it.
 if [ -r "$APP_HOME/tools/build-guard/build-guard.sh" ]; then
     . "$APP_HOME/tools/build-guard/build-guard.sh"
 fi
