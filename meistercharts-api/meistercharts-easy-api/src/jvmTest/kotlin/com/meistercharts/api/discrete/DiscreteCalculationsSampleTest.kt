@@ -89,10 +89,6 @@ class DiscreteCalculationsSampleTest {
       assertThat(delta).isLessThanOrEqualTo(SamplingPeriod.EveryHundredMillis.distance)
     }
 
-    if (false) {
-      println(chunk.dump())
-    }
-
     assertThat(chunk.recordingType).isEqualTo(RecordingType.Measured)
 
     assertThat(chunk.firstTimestamp.formatUtc()).isEqualTo("2023-04-04T08:56:05.461Z")

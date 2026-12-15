@@ -28,17 +28,11 @@ import it.neckar.events.PointerDownEvent
 import it.neckar.events.PointerId
 import it.neckar.events.PointerMoveEvent
 import it.neckar.events.PointerUpEvent
-import assertk.*
-import assertk.assertions.*
-import com.meistercharts.zoom.Offset
-
-import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 
 /**
  * A class to test [PinchGestureSupport]
  */
-@Disabled
 class PinchGestureSupportTest {
 
   @Test
@@ -82,7 +76,7 @@ class PinchGestureSupportTest {
     pointerEvents.notifyDown(PointerDownEvent(1.0, Pointer(PointerId(2), Coordinates(50.0, 80.0))))
     expendedGestureStates.add(GestureState.Possible)
 
-    pointerEvents.notifyMove(PointerMoveEvent(1.0, Pointer(PointerId(1), Coordinates(50.0, 80.0))))
+    pointerEvents.notifyMove(PointerMoveEvent(1.0, Pointer(PointerId(1), Coordinates(30.0, 60.0))))
     expendedGestureStates.add(GestureState.Began)
     expendedGestureStates.add(GestureState.Changed)
 

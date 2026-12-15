@@ -18,8 +18,6 @@ package com.meistercharts.history
 import assertk.*
 import assertk.assertions.*
 import com.meistercharts.history.impl.EmptyHistoryStorage
-import io.mockk.mockk
-import io.mockk.verifyOrder
 import it.neckar.open.test.utils.DisableLogging
 import org.junit.jupiter.api.Test
 
@@ -29,11 +27,11 @@ class QueryInfoHistoryStorageTest {
   fun testCallbacks() {
     val historyStorage = EmptyHistoryStorage().withQueryMonitor()
 
-    val onQueryCallbackDistinct = mockk<OnQueryCallback>(relaxed = true)
-    val onQueryCallbackNew = mockk<OnQueryCallback>(relaxed = true)
+    val distinctQueries = mutableListOf<HistoryBucketDescriptor>()
+    val newDescriptorQueries = mutableListOf<HistoryBucketDescriptor>()
 
-    historyStorage.onQuery(onQueryCallbackDistinct)
-    historyStorage.onQueryForNewDescriptor(onQueryCallbackNew)
+    historyStorage.onQuery { distinctQueries.add(it) }
+    historyStorage.onQueryForNewDescriptor { newDescriptorQueries.add(it) }
 
     assertThat(historyStorage.query(10.0, 30.0, SamplingPeriod.Every30Days)).isEmpty()
     assertThat(historyStorage.query(10.0, 30.0, SamplingPeriod.Every30Days)).isEmpty()
@@ -42,15 +40,10 @@ class QueryInfoHistoryStorageTest {
     assertThat(historyStorage.query(10.0, 30.0, SamplingPeriod.Every24Hours)).isEmpty()
     assertThat(historyStorage.query(10.0, 30.0, SamplingPeriod.Every30Days)).isEmpty()
 
-    verifyOrder {
-      onQueryCallbackDistinct(HistoryBucketDescriptor.forStart(0.0, SamplingPeriod.Every30Days.toHistoryBucketRange()))
-      onQueryCallbackDistinct(HistoryBucketDescriptor.forStart(0.0, SamplingPeriod.Every24Hours.toHistoryBucketRange()))
-      onQueryCallbackDistinct(HistoryBucketDescriptor.forStart(0.0, SamplingPeriod.Every30Days.toHistoryBucketRange()))
-    }
+    val every30Days = HistoryBucketDescriptor.forStart(0.0, SamplingPeriod.Every30Days.toHistoryBucketRange())
+    val every24Hours = HistoryBucketDescriptor.forStart(0.0, SamplingPeriod.Every24Hours.toHistoryBucketRange())
 
-    verifyOrder {
-      onQueryCallbackNew(HistoryBucketDescriptor.forStart(0.0, SamplingPeriod.Every30Days.toHistoryBucketRange()))
-      onQueryCallbackNew(HistoryBucketDescriptor.forStart(0.0, SamplingPeriod.Every24Hours.toHistoryBucketRange()))
-    }
+    assertThat(distinctQueries).containsExactly(every30Days, every24Hours, every30Days)
+    assertThat(newDescriptorQueries).containsExactly(every30Days, every24Hours)
   }
 }

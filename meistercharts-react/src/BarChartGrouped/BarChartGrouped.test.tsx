@@ -49,7 +49,8 @@ const config: BarChartGroupedConfiguration = {
 const user = userEvent.setup();
 
 /**
- * Tests for the BarChartGrouped component
+ * Tests for the BarChartGrouped component.
+ * The reconfiguration, className and style tests stand for every chart built on LegacyChartWrapper.
  */
 
 describe("BarChartGrouped", () => {

@@ -29,16 +29,6 @@ import org.junit.jupiter.api.Test
  */
 class LayerSupportApiTest {
   @Test
-  internal fun name() {
-    val mockCanvas = MockCanvas()
-
-    val layerSupport = ChartSupport(mockCanvas)
-
-    layerSupport.markAsDirty(DirtyReason.Unknown)
-    layerSupport.disabled = true
-  }
-
-  @Test
   fun testEnsurePaintNotCalled() {
     val mockLayer = mockk<Layer> {
       every {

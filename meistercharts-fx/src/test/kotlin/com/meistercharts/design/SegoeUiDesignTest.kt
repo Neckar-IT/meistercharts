@@ -19,8 +19,6 @@ import assertk.*
 import assertk.assertions.*
 import com.meistercharts.fx.font.toFont
 import it.neckar.open.javafx.test.JavaFxTest
-import javafx.scene.text.Font
-import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.condition.EnabledOnOs
 import org.junit.jupiter.api.condition.OS
@@ -35,22 +33,5 @@ class SegoeUiDesignTest {
     assertThat(font).isNotNull()
 
     assertThat(font.family).isEqualTo("Segoe UI")
-  }
-
-  @Disabled
-  @Test
-  fun testListFonts() {
-    println("Font Families")
-    println("------------------------")
-    Font.getFamilies().forEach {
-      println("\t$it")
-    }
-
-    println("Font Names")
-    println("------------------------")
-    Font.getFontNames().forEach {
-      println("\t$it")
-    }
-
   }
 }

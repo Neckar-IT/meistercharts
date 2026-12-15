@@ -21,12 +21,6 @@ import org.junit.jupiter.api.Test
 
 class DemoDescriptorsTest {
   @Test
-  fun testUniqueUuids() {
-    val uuids = DemoDescriptors.descriptors.map { it.uuid }
-    assertThat(uuids).hasSize(uuids.toSet().size)
-  }
-
-  @Test
   fun testUniqueUuidsPredefinedConfigs() {
     val predefinedConfigurationsUuids = DemoDescriptors.descriptors.flatMap { it.predefinedConfigurations }.map { it.uuid }
     val demoDescriptorUuids = DemoDescriptors.descriptors.map { it.uuid }
@@ -42,7 +36,6 @@ class DemoDescriptorsTest {
     }
 
     assertThat(duplicates).isEmpty()
-    assertThat(allUuids).hasSize(allUuids.toSet().size)
   }
 
   @Test

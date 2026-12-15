@@ -19,47 +19,14 @@ import assertk.*
 import assertk.assertions.*
 import com.meistercharts.model.ZIndex
 import it.neckar.open.collections.fastForEachIndexed
-import it.neckar.open.kotlin.lang.fastFor
-import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
-import kotlin.system.measureTimeMillis
 
 class ZIndexSortingBufferTest {
-  @Disabled
-  @Test
-  fun testMemory() {
-    val zIndices = doubleArrayOf(7.0, 2.0, 3.0, 1.0)
-    val buffer = ZIndexSortingBuffer()
-    buffer.prepare(4)
-
-    zIndices.fastForEachIndexed { index, value ->
-      buffer[index].index = index
-      buffer[index].zIndex = ZIndex(value)
-    }
-
-    assertThat(buffer.size).isEqualTo(4)
-    assertThat(buffer[0].index).isEqualTo(0)
-    assertThat(buffer[0].zIndex).isEqualToZIndex(7.0)
-
-    Thread.sleep(10_000)
-
-    measureTimeMillis {
-      1_000_000_000.fastFor {
-        buffer.sortByZIndex() //507 ms
-        //buffer.values.sortWith(ZIndexSortingBuffer.Entry.byZIndex) //138
-      }
-    }.also {
-      println("Took $it ms")
-    }
-  }
-
   @Test
   fun testJvm() {
     val zIndices = doubleArrayOf(7.0, 2.0, 3.0, 1.0)
 
     val buffer = ZIndexSortingBuffer()
-
-    assertThat(buffer.size).isEqualTo(0)
 
     assertThat(buffer.size).isEqualTo(0)
     buffer.prepare(4)

@@ -11,41 +11,8 @@
     <ID>ForbiddenMethodCall:DataSeriesIndexProviderBoxingJvmTest.kt:DataSeriesIndexProviderBoxingJvmTest$println("No boxing/unboxing!!!")</ID>
     <ID>ForbiddenMethodCall:DecimalDataSeriesIndexProviderBoxingTest.kt:DecimalDataSeriesIndexProviderBoxingTest$println("CHECK: ###############")</ID>
     <ID>ForbiddenMethodCall:DecimalDataSeriesIndexProviderBoxingTest.kt:DecimalDataSeriesIndexProviderBoxingTest$println("No boxing/unboxing!!!")</ID>
-    <ID>ForbiddenMethodCall:DownSamplingCalculationsTest.kt:DownSamplingCalculationsTest$println("#################")</ID>
-    <ID>ForbiddenMethodCall:DownSamplingCalculationsTest.kt:DownSamplingCalculationsTest$println(it.chunk.dump())</ID>
-    <ID>ForbiddenMethodCall:DownSamplingReferenceEntriesTest.kt:DownSamplingReferenceEntriesTest$println(bucket.chunk.dump())</ID>
-    <ID>ForbiddenMethodCall:DownSamplingReferenceEntryCalculatorTest.kt:DownSamplingReferenceEntryCalculatorTest$println(historyChunk.dump())</ID>
-    <ID>ForbiddenMethodCall:DownSamplingSimpleRefEntriesTest.kt:DownSamplingSimpleRefEntriesTest$println(downSampled.chunk.dump())</ID>
-    <ID>ForbiddenMethodCall:DownSamplingTest.kt:DownSamplingTest$println("${it.name}\t-\t${it.samplingPeriod.name}")</ID>
-    <ID>ForbiddenMethodCall:DownSamplingTest.kt:DownSamplingTest$println("/bucket0-------------------")</ID>
-    <ID>ForbiddenMethodCall:DownSamplingTest.kt:DownSamplingTest$println("/downSampled-------------------")</ID>
-    <ID>ForbiddenMethodCall:DownSamplingTest.kt:DownSamplingTest$println("\t Down sampling size: ${it.downSamplingFactor()}")</ID>
-    <ID>ForbiddenMethodCall:DownSamplingTest.kt:DownSamplingTest$println("bucket0-------------------")</ID>
-    <ID>ForbiddenMethodCall:DownSamplingTest.kt:DownSamplingTest$println("downSampled-------------------")</ID>
-    <ID>ForbiddenMethodCall:DownSamplingTest.kt:DownSamplingTest$println(bucket0.chunk.dump())</ID>
-    <ID>ForbiddenMethodCall:DownSamplingTest.kt:DownSamplingTest$println(downSampled.chunk.dump())</ID>
-    <ID>ForbiddenMethodCall:HistoryAutoScaleTest.kt:HistoryAutoScaleTest$println(downSampledBucket.chunk.toString())</ID>
-    <ID>ForbiddenMethodCall:HistoryBucketDescriptorPerformanceDemo.kt:HistoryBucketDescriptorPerformanceDemo$println("Took $it ms")</ID>
-    <ID>ForbiddenMethodCall:HistoryBucketDescriptorTest.kt:HistoryBucketDescriptorTest$println("--------")</ID>
-    <ID>ForbiddenMethodCall:HistoryBucketDescriptorTest.kt:HistoryBucketDescriptorTest$println("--------------- $samplingPeriod --> ${samplingPeriod.toHistoryBucketRange()}")</ID>
-    <ID>ForbiddenMethodCall:HistoryBucketDescriptorTest.kt:HistoryBucketDescriptorTest$println("end: ${descriptor.end.formatUtc()}")</ID>
-    <ID>ForbiddenMethodCall:HistoryBucketDescriptorTest.kt:HistoryBucketDescriptorTest$println("start: ${descriptor.start.formatUtc()}")</ID>
-    <ID>ForbiddenMethodCall:HistoryBucketDescriptorTest.kt:HistoryBucketDescriptorTest$println()</ID>
-    <ID>ForbiddenMethodCall:HistoryBucketDescriptorTest.kt:HistoryBucketDescriptorTest$println(TimeConstants.ReferenceTimestamp.formatUtc())</ID>
-    <ID>ForbiddenMethodCall:HistoryBucketRangeTest.kt:HistoryBucketRangeTest$println("Level: $level -- $duration ms")</ID>
-    <ID>ForbiddenMethodCall:HistoryChunkGeneratorTest.kt:HistoryChunkGeneratorTest$println(chunk.dump())</ID>
     <ID>ForbiddenPrintCall:DataSeriesIndexProviderBoxingJvmTest.kt:DataSeriesIndexProviderBoxingJvmTest$println</ID>
     <ID>ForbiddenPrintCall:DecimalDataSeriesIndexProviderBoxingTest.kt:DecimalDataSeriesIndexProviderBoxingTest$println</ID>
-    <ID>ForbiddenPrintCall:DownSamplingCalculationsTest.kt:DownSamplingCalculationsTest$println</ID>
-    <ID>ForbiddenPrintCall:DownSamplingReferenceEntriesTest.kt:DownSamplingReferenceEntriesTest$println</ID>
-    <ID>ForbiddenPrintCall:DownSamplingReferenceEntryCalculatorTest.kt:DownSamplingReferenceEntryCalculatorTest$println</ID>
-    <ID>ForbiddenPrintCall:DownSamplingSimpleRefEntriesTest.kt:DownSamplingSimpleRefEntriesTest$println</ID>
-    <ID>ForbiddenPrintCall:DownSamplingTest.kt:DownSamplingTest$println</ID>
-    <ID>ForbiddenPrintCall:HistoryAutoScaleTest.kt:HistoryAutoScaleTest$println</ID>
-    <ID>ForbiddenPrintCall:HistoryBucketDescriptorPerformanceDemo.kt:HistoryBucketDescriptorPerformanceDemo$println</ID>
-    <ID>ForbiddenPrintCall:HistoryBucketDescriptorTest.kt:HistoryBucketDescriptorTest$println</ID>
-    <ID>ForbiddenPrintCall:HistoryBucketRangeTest.kt:HistoryBucketRangeTest$println</ID>
-    <ID>ForbiddenPrintCall:HistoryChunkGeneratorTest.kt:HistoryChunkGeneratorTest$println</ID>
     <ID>NoNameShadowing:DownSamplingDirtyRangesCollectorTest.kt:DownSamplingDirtyRangesCollectorTest${ assertThat(it.firstStart).isEqualTo(now) assertThat(it.lastEnd).isEqualTo(now + 50.0) }</ID>
     <ID>NoNameShadowing:DownSamplingDirtyRangesCollectorTest.kt:DownSamplingDirtyRangesCollectorTest${ assertThat(it.firstStart).isEqualTo(now) assertThat(it.lastEnd).isEqualTo(now) }</ID>
     <ID>NoNameShadowing:DownSamplingServiceTest.kt:DownSamplingServiceTest${ assertThat(it.timeRanges.firstStart).isEqualTo(102.0) assertThat(it.timeRanges.lastEnd).isEqualTo(480.0) }</ID>

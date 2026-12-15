@@ -19,24 +19,23 @@ package com.meistercharts.time
 
 import assertk.*
 import assertk.assertions.*
+import com.meistercharts.fx.TimerImplementationFX
 import it.neckar.open.javafx.FxUtils
 import it.neckar.open.javafx.JavaFxTimer
 import it.neckar.open.javafx.test.JavaFxTest
-import it.neckar.open.javafx.test.assertFxThread
-import it.neckar.open.javafx.test.assertNotFxThread
-import it.neckar.open.test.utils.isFalse
-import it.neckar.open.test.utils.isTrue
 import it.neckar.open.time.delay
-import com.meistercharts.fx.TimerImplementationFX
 import it.neckar.open.time.timerImplementation
+import javafx.application.Platform
 import org.junit.jupiter.api.BeforeEach
-import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.time.Duration.Companion.milliseconds
 
-@Disabled
+/**
+ * The callbacks only record into atomics; every assertion runs on the test thread,
+ * because a failing assertion on the FX thread cannot fail the test.
+ */
 @JavaFxTest
 class TimerFXTest {
   @BeforeEach
@@ -45,89 +44,59 @@ class TimerFXTest {
   }
 
   @Test
-  internal fun testStart2() {
-    var result = 0
-    delay(10.milliseconds) { result = 5 }
+  fun `delay runs the callback once on the FX thread`() {
+    val calls = AtomicInteger()
+    val ranOnFxThread = AtomicBoolean()
 
-    FxUtils.waitFor { result == 5 }
-  }
-
-  @Test
-  internal fun testCancel2() {
-    var result = 0
-    val disposable = delay(5.milliseconds) {
-      result = 5
+    delay(10.milliseconds) {
+      ranOnFxThread.set(Platform.isFxApplicationThread())
+      calls.incrementAndGet()
     }
 
-    FxUtils.waitFor {
-      result == 5
-    }
-
-    disposable.dispose()
-    val lastResult = result
-
-    //Wait for a given time to ensure the result is no longer increased
+    FxUtils.waitFor { calls.get() > 0 }
     Thread.sleep(100)
-    assertThat(result).isEqualTo(lastResult)
+    JavaFxTimer.waitForPaintPulse()
+
+    assertThat(calls.get()).isEqualTo(1)
+    assertThat(ranOnFxThread.get()).isTrue()
   }
 
   @Test
-  internal fun testIt() {
-    assertNotFxThread()
+  fun `a disposed delay never runs`() {
+    val called = AtomicBoolean()
 
-    val condition = AtomicBoolean()
+    delay(500.milliseconds) { called.set(true) }.dispose()
 
-    delay(100.milliseconds) {
-      assertThat(condition).isFalse()
-      condition.set(true)
-      assertThat(condition).isTrue()
-
-      assertFxThread()
-    }
-
-    FxUtils.waitFor {
-      condition.get()
-    }
-    assertThat(condition).isTrue()
+    Thread.sleep(700)
+    JavaFxTimer.waitForPaintPulse()
+    assertThat(called.get()).isFalse()
   }
 
   @Test
-  internal fun testRepeat() {
-    val counter = AtomicInteger()
+  fun `repeat runs on the FX thread until disposed`() {
+    val calls = AtomicInteger()
+    val ranOffFxThread = AtomicBoolean()
 
     val disposable = it.neckar.open.time.repeat(16.milliseconds) {
-      assertFxThread()
-      counter.incrementAndGet()
-    }
-
-    try {
-      FxUtils.waitFor {
-        counter.get() > 4
+      if (!Platform.isFxApplicationThread()) {
+        ranOffFxThread.set(true)
       }
-
+      calls.incrementAndGet()
+    }
+    try {
+      FxUtils.waitFor { calls.get() > 4 }
     } finally {
       disposable.dispose()
     }
+    JavaFxTimer.waitForPaintPulse()
+    JavaFxTimer.waitForPaintPulse()
+    val callsAfterDispose = calls.get()
 
-    JavaFxTimer.waitForPaintPulse() //ensure repeat has been finished
+    Thread.sleep(100)
+    JavaFxTimer.waitForPaintPulse()
+    JavaFxTimer.waitForPaintPulse()
 
-    counter.set(0)
-    JavaFxTimer.waitForPaintPulse() //ensure repeat has been finished
-
-    assertThat(counter.get()).isEqualTo(0)
-  }
-
-  @Test
-  internal fun testCancel() {
-    assertNotFxThread()
-
-    val condition = AtomicBoolean()
-
-    delay(1.milliseconds) {
-      fail("must not be called")
-    }.dispose() //cancel immediately
-
-    JavaFxTimer.waitForPaintPulse() //ensure repeat has been finished
-    assertThat(condition).isFalse()
+    assertThat(calls.get()).isEqualTo(callsAfterDispose)
+    assertThat(ranOffFxThread.get()).isFalse()
   }
 }

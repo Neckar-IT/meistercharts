@@ -21,109 +21,16 @@ import com.meistercharts.state.DefaultChartState
 import com.meistercharts.tile.MainIndex
 import com.meistercharts.tile.SubIndex
 import com.meistercharts.tile.TileIndex
-import com.meistercharts.annotations.ContentArea
 import com.meistercharts.calc.TileChartCalculator
 import it.neckar.geometry.Size
 import com.meistercharts.time.TimeRange
 import it.neckar.open.formatting.formatUtc
-import it.neckar.open.kotlin.lang.floor
 import it.neckar.datetime.minimal.TimeConstants
-import it.neckar.open.time.toDoubleMillis
 import it.neckar.open.unit.si.ms
-import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
-import java.time.Instant
-import java.time.ZoneId
-import java.time.ZonedDateTime
 import kotlin.time.Duration.Companion.milliseconds
 
 class TimeCalculationPrecisionTest {
-  @Disabled
-  @Test
-  fun testSample() {
-    /**
-     * Zeitpunkt an Origin
-     */
-    val referenceTimestamp: @ms Double = 0.0
-
-    /**
-     * Millis, welche bei Zoom 1.0 1000 Pixeln entsprechen bei Zoom 1.0
-     *
-     * Einheit: Millis/1000 Pixel
-     */
-    @ms val contentAreaDuration = 60_000.0 //Umrechnungsfaktor zwischen kalkulatorischen Pixeln und Zeit
-    //@ms val contentAreaDuration = 1000.0 * 60 * 60 * 24 //Umrechnungsfaktor zwischen kalkulatorischen Pixeln und Zeit
-    //@ms val contentAreaDuration = 1000.0 * 60 * 60 * 24 * 365 //Umrechnungsfaktor zwischen kalkulatorischen Pixeln und Zeit
-
-    @ms val myTime = ZonedDateTime.of(2023, 5, 14, 16, 55, 7, 0, ZoneId.systemDefault()).toDoubleMillis()
-    @ms val deltaTimeToReference = myTime - referenceTimestamp
-
-    @ContentArea val distanceInPixelsFromOrigin = deltaTimeToReference / contentAreaDuration * 1000.0
-    println("distanceInPixelsFromOrigin: $distanceInPixelsFromOrigin")
-
-    //Ergibt sich aus physical Pixels + Zoom-Factor usw.
-    //@ContentArea val tileSize = 17.34
-    @ContentArea val tileSize = 400.0
-
-    val naiveTileIndex = (distanceInPixelsFromOrigin / tileSize).floor().toInt()
-    println("naiveTileIndex: $naiveTileIndex") //Int.MAX_VALUE!
-
-    @ContentArea val quadrantSize = 1_000.0
-    val quadrantIndex: Int = (distanceInPixelsFromOrigin / quadrantSize).floor().toInt()
-
-    println("quadrantIndex: $quadrantIndex")
-    val tileIndex: Int = ((distanceInPixelsFromOrigin % quadrantSize) / tileSize).floor().toInt()
-    println("tileIndex: $tileIndex")
-
-    println("----------")
-    println("reverse: ${tileIndex * tileSize + quadrantIndex * quadrantSize}")
-
-    @ContentArea val minSupportedTileSize = quadrantSize / Int.MAX_VALUE
-    println("minSupportedTileSize: $minSupportedTileSize ContentArea px")
-
-    @ms val minSupportedTileTime = minSupportedTileSize * contentAreaDuration / 1000
-    println("minSupportedTileTime: $minSupportedTileTime ms")
-    println("Hz: ${1000.0 / minSupportedTileTime} Hz")
-
-
-    @ms val timePerQuadrant = quadrantSize * contentAreaDuration / 1000.0
-    println("timePerQuadrant: $timePerQuadrant ${timePerQuadrant.milliseconds}")
-
-    println("Oldest Time: ${Instant.ofEpochMilli((referenceTimestamp + Int.MIN_VALUE * timePerQuadrant).toLong())}")
-    println("Newest Time: ${Instant.ofEpochMilli((referenceTimestamp + Int.MAX_VALUE * timePerQuadrant).toLong())}")
-
-
-
-
-    return
-
-    /**
-     * Das ist der Abstand in "kalkulatorischen Pixeln" (bei Zoom 1.0) vom Referenz-Zeitpunkt
-     */
-    //val contentAreaCoordinateX = 100_000_351_350.0 //
-    //
-    //val tileWidth = 0.0004 //je höher der Zoom, desto kleiner!
-    //
-    //run {
-    //  val div = contentAreaCoordinateX / tileWidth
-    //  println("naive tile index: $div ${div.toInt()}")
-    //}
-    //
-    //
-    //val quadrantSize = 1_000_000.0
-    //val quadrantIndexAsDouble = contentAreaCoordinateX / (quadrantSize / tileWidth)
-    //val quadrantIndex = quadrantIndexAsDouble.floor()
-    //println("quad index: $quadrantIndexAsDouble")
-    //println("quad index as int: ${quadrantIndex.floor()}")
-    //
-    //val quadrantOrigin = quadrantIndex * quadrantSize
-    //val distanceInQuadrant = contentAreaCoordinateX - quadrantOrigin
-    //
-    //val index = distanceInQuadrant / tileWidth
-    //
-    //println("index: $index")
-  }
-
   @Test
   fun testMaxValues() {
     assertThat(TimeConstants.ReferenceTimestamp.formatUtc()).isEqualTo("2024-01-01T00:00:00.000Z")

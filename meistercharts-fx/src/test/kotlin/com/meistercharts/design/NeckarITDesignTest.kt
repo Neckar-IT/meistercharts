@@ -28,13 +28,7 @@ class NeckarITDesignTest {
   @Test
   fun testColors() {
     NeckarITDesign.colors().forEach {
-      assertThat(it, it.toString()).isNotNull()
-      try {
-        val javaFx = it.toJavaFx()
-        assertThat(javaFx).isNotNull()
-      } catch (ignored: Exception) {
-        fail("Could not convert $it")
-      }
+      assertThat(it.toJavaFx(), it.toString()).isNotNull()
     }
   }
 }

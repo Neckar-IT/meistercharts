@@ -112,10 +112,6 @@ class DownSamplingReferenceEntryCalculatorTest {
 
       val historyChunk = bucket.chunk
 
-      if (false) {
-        println(historyChunk.dump())
-      }
-
       assertThat(bucket.start.formatUtc()).isEqualTo("2024-01-01T00:00:00.000Z")
       assertThat(bucket.end.formatUtc()).isEqualTo("2024-01-01T00:01:00.000Z")
       assertThat(historyChunk.getReferenceEntryId(ReferenceEntryDataSeriesIndex.zero, TimestampIndex(0))).isEqualToReferenceEntryId(25912)

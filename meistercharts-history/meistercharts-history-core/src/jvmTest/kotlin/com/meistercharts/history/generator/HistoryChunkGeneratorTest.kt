@@ -82,10 +82,6 @@ class HistoryChunkGeneratorTest {
       assertThat(chunk.lastTimestamp.formatUtc()).isEqualTo("2020-05-21T15:00:41.400Z")
 
       assertThat(chunk.getEnumValue(EnumDataSeriesIndex.zero, TimestampIndex.zero)).isEqualTo(HistoryEnumSet.first)
-
-      if (false) {
-        println(chunk.dump())
-      }
     }
   }
 

@@ -138,9 +138,6 @@ class DownSamplingReferenceEntriesTest {
 
     historyStorage.get(HistoryBucketDescriptor.forTimestamp(start, samplingPeriodAbove.toHistoryBucketRange())).let { bucket ->
       requireNotNull(bucket)
-      if (false) {
-        println(bucket.chunk.dump())
-      }
 
       assertThat(bucket.samplingPeriod).isEqualTo(SamplingPeriod.EverySecond)
 
@@ -172,9 +169,6 @@ class DownSamplingReferenceEntriesTest {
 
     historyStorage.get(HistoryBucketDescriptor.forTimestamp(start, samplingPeriodAbove.above()!!.toHistoryBucketRange())).let { bucket ->
       requireNotNull(bucket)
-      if (false) {
-        println(bucket.chunk.dump())
-      }
 
       assertThat(bucket.samplingPeriod).isEqualTo(SamplingPeriod.EveryTenSeconds)
 
@@ -205,9 +199,6 @@ class DownSamplingReferenceEntriesTest {
     //Next Layer (1 min)
     historyStorage.get(HistoryBucketDescriptor.forTimestamp(start, samplingPeriodAbove.above()?.above()!!.toHistoryBucketRange())).let { bucket ->
       requireNotNull(bucket)
-      if (false) {
-        println(bucket.chunk.dump())
-      }
 
       assertThat(bucket.samplingPeriod).isEqualTo(SamplingPeriod.EveryMinute)
       assertThat(bucket.chunk.firstTimestamp.formatUtc()).isEqualTo("2026-05-03T00:00:30.000Z")

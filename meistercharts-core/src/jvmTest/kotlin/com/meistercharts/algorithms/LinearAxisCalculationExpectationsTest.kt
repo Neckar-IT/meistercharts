@@ -20,41 +20,9 @@ import assertk.assertions.*
 import com.meistercharts.axis.AxisEndConfiguration
 import com.meistercharts.axis.IntermediateValuesMode
 import com.meistercharts.axis.LinearAxisTickCalculator
-import it.neckar.open.collections.fastForEach
-import it.neckar.open.formatting.format
-import it.neckar.open.kotlin.lang.fastFor
-import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 
 class LinearAxisCalculationExpectationsTest {
-  @Disabled
-  @Test
-  fun testIteration() {
-    AxisEndConfiguration.entries.fastForEach { axisEndConfiguration ->
-      IntermediateValuesMode.entries.fastForEach { intermediateValuesMode ->
-
-        println("------------------------------------------------------")
-        println("$axisEndConfiguration - $intermediateValuesMode")
-
-        12.fastFor { maxTickCount ->
-          println("max $maxTickCount ticks")
-
-          LinearAxisTickCalculator.calculateTickValues(
-            1.0,
-            4.0,
-            axisEndConfiguration,
-            maxTickCount = maxTickCount,
-            minTickDistance = 0.0,
-            intermediateValuesMode = intermediateValuesMode
-          ).let {
-            println(it.joinToString(" ") { it.format(2) })
-          }
-        }
-
-      }
-    }
-  }
-
   @Test
   fun testMore() {
     LinearAxisTickCalculator.calculateTickValues(0.0, 10.0, AxisEndConfiguration.Default, 99, 0.0, intermediateValuesMode = IntermediateValuesMode.Only10).let {

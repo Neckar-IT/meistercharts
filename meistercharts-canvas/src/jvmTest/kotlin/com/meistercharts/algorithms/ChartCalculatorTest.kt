@@ -101,6 +101,10 @@ internal class ChartCalculatorTest {
     assertRoundTrip(0.5, 0.5, AxisOrientationY.OriginAtTop)
     assertRoundTrip(1.0, 1.0, AxisOrientationY.OriginAtTop)
     assertRoundTrip(1.1, 1.1, AxisOrientationY.OriginAtTop)
+    assertRoundTrip(-3.0, -3.0, AxisOrientationY.OriginAtTop)
+    assertRoundTrip(-7.0, -7.0, AxisOrientationY.OriginAtTop)
+    assertRoundTrip(3.0, 3.0, AxisOrientationY.OriginAtTop)
+    assertRoundTrip(7.0, 7.0, AxisOrientationY.OriginAtTop)
 
     //Inverted 0 --> -1.0
     assertRoundTrip(-0.1, 1.1, AxisOrientationY.OriginAtBottom)
@@ -108,29 +112,11 @@ internal class ChartCalculatorTest {
     assertRoundTrip(0.5, 0.5, AxisOrientationY.OriginAtBottom)
     assertRoundTrip(1.0, 0.0, AxisOrientationY.OriginAtBottom)
     assertRoundTrip(1.1, -0.1, AxisOrientationY.OriginAtBottom)
-  }
-
-  @Test
-  fun testConversionWithAxisOrientation2() {
-    assertRoundTrip(-0.1, -0.1, AxisOrientationY.OriginAtTop)
-    assertRoundTrip(-3.0, -3.0, AxisOrientationY.OriginAtTop)
-    assertRoundTrip(-7.0, -7.0, AxisOrientationY.OriginAtTop)
-
-    assertRoundTrip(1.0, 1.0, AxisOrientationY.OriginAtTop)
-    assertRoundTrip(1.1, 1.1, AxisOrientationY.OriginAtTop)
-    assertRoundTrip(3.0, 3.0, AxisOrientationY.OriginAtTop)
-    assertRoundTrip(7.0, 7.0, AxisOrientationY.OriginAtTop)
-
-    assertRoundTrip(-0.1, 1.1, AxisOrientationY.OriginAtBottom)
     assertRoundTrip(-3.0, 4.0, AxisOrientationY.OriginAtBottom)
     assertRoundTrip(-7.0, 8.0, AxisOrientationY.OriginAtBottom)
-
-    assertRoundTrip(1.0, 0.0, AxisOrientationY.OriginAtBottom)
-    assertRoundTrip(1.1, -0.1, AxisOrientationY.OriginAtBottom)
     assertRoundTrip(3.0, -2.0, AxisOrientationY.OriginAtBottom)
     assertRoundTrip(7.0, -6.0, AxisOrientationY.OriginAtBottom)
   }
-
 
   fun assertRoundTrip(@Domain domainRelativeValue: Double, @DomainRelative expectedContentAreaRelative: Double, axisOrientation: AxisOrientationY) {
     val contentAreaRelative = InternalCalculations.domainRelative2contentAreaRelative(domainRelativeValue, axisOrientation)

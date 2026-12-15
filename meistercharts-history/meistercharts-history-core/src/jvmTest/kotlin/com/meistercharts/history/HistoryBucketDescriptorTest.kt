@@ -19,7 +19,6 @@ import assertk.*
 import assertk.assertions.*
 import com.meistercharts.history.impl.historyChunk
 import com.meistercharts.time.TimeRange
-import it.neckar.datetime.minimal.TimeConstants
 import it.neckar.open.formatting.formatUtc
 import it.neckar.open.i18n.TextKey
 import it.neckar.open.kotlin.serializers.JsonFormat
@@ -29,44 +28,12 @@ import it.neckar.open.test.utils.WithVirtualTime
 import it.neckar.open.time.millis2Instant
 import it.neckar.open.time.toDoubleMillis
 import it.neckar.open.unit.si.ms
-import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 
 /**
  */
 @DisableLogging
 class HistoryBucketDescriptorTest {
-  @Disabled
-  @Test
-  fun testPringValues() {
-    println(TimeConstants.ReferenceTimestamp.formatUtc())
-
-    SamplingPeriod.entries.forEach { samplingPeriod ->
-      println("--------------- $samplingPeriod --> ${samplingPeriod.toHistoryBucketRange()}")
-
-      val descriptor = HistoryBucketDescriptor.forTimestamp(TimeConstants.ReferenceTimestamp, samplingPeriod)
-
-      println("start: ${descriptor.start.formatUtc()}")
-      println("end: ${descriptor.end.formatUtc()}")
-      println()
-    }
-
-    println("--------")
-    println("--------")
-    println("--------")
-    println()
-
-    SamplingPeriod.entries.forEach { samplingPeriod ->
-      println("--------------- $samplingPeriod --> ${samplingPeriod.toHistoryBucketRange()}")
-
-      val descriptor = HistoryBucketDescriptor.forTimestamp(0.0, samplingPeriod)
-
-      println("start: ${descriptor.start.formatUtc()}")
-      println("end: ${descriptor.end.formatUtc()}")
-      println()
-    }
-  }
-
   @Test
   fun name() {
     val bucketDescriptor = HistoryBucketDescriptor(44.0, HistoryBucketRange.OneMinute)

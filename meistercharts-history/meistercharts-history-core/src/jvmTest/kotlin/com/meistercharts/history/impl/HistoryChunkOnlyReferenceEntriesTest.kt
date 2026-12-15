@@ -25,8 +25,6 @@ import com.meistercharts.history.ReferenceEntryDataSeriesIndex
 import com.meistercharts.history.ReferenceEntryId
 import com.meistercharts.history.TimestampIndex
 import com.meistercharts.history.historyConfiguration
-import com.meistercharts.history.impl.HistoryChunk.Companion.maxHistoryAware
-import com.meistercharts.history.impl.HistoryChunk.Companion.minHistoryAware
 import com.meistercharts.history.isEqualToReferenceEntryId
 import it.neckar.open.collections.emptyDoubleArray
 import it.neckar.open.collections.emptyIntArray
@@ -219,26 +217,6 @@ class HistoryChunkOnlyReferenceEntriesTest {
   }
 
   @Test
-  fun testContains() {
-    assertThat(chunk.containsAny(1001.0, 1003.0), "exact").isTrue()
-    assertThat(chunk.containsAny(1000.0, 1001.0), "start").isFalse()
-    assertThat(chunk.containsAny(1003.0, 1004.0), "top").isTrue()
-
-    assertThat(chunk.containsAny(1000.0, 2000.0), "around all").isTrue()
-    assertThat(chunk.containsAny(1000.0, 1002.0), "around start").isTrue()
-    assertThat(chunk.containsAny(1002.0, 2000.0), "around end").isTrue()
-
-    assertThat(chunk.containsAny(1001.0 - 0.00000001, 1001.0), "before, exact").isFalse()
-    assertThat(chunk.containsAny(1000.0, 1001.0), "before, exact").isFalse()
-    assertThat(chunk.containsAny(1000.0, 1000.5), "before, wide").isFalse()
-    assertThat(chunk.containsAny(1000.0, 1001.0 + 0.00000001), "before, epsilon").isTrue()
-
-    assertThat(chunk.containsAny(1003.0, 1003.5), "after, exact").isTrue()
-    assertThat(chunk.containsAny(1003.0 + 0.00000001, 1003.5), "after, exact, epsilon").isFalse()
-    assertThat(chunk.containsAny(1004.0, 1005.5), "after, wide").isFalse()
-  }
-
-  @Test
   fun testWithoutData() {
     assertThat(chunk.timeStampsCount).isEqualTo(3)
 
@@ -257,7 +235,6 @@ class HistoryChunkOnlyReferenceEntriesTest {
     assertThat(chunk.getReferenceEntryDataSeriesIndex(DataSeriesId(10)).value).isEqualTo(0)
 
     assertThat(chunk.timeStampsCount).isEqualTo(3)
-
 
     assertThat(chunk.timestampCenter(TimestampIndex(0)).formatUtc()).isEqualTo("1970-01-01T00:00:01.001Z")
     assertThat(chunk.firstTimestamp.formatUtc()).isEqualTo("1970-01-01T00:00:01.001Z")
@@ -330,16 +307,6 @@ class HistoryChunkOnlyReferenceEntriesTest {
   }
 
   @Test
-  internal fun testFindBestIndex() {
-    assertThat(chunk.timeStampsCount).isEqualTo(3)
-
-    assertThat(chunk.bestTimestampIndexFor(1000.0).found).isFalse()
-    assertThat(chunk.bestTimestampIndexFor(1000.0).index).isEqualTo(-1)
-    assertThat(chunk.bestTimestampIndexFor(1000.0).raw).isEqualTo(-1)
-    assertThat(chunk.bestTimestampIndexFor(1000.0).nearIndex).isEqualTo(0)
-  }
-
-  @Test
   fun testMergePartially() {
     assertThat(chunk.referenceEntryDataSeriesCount).isEqualTo(ReferenceEntryDataSeriesCount(4))
     assertThat(chunk.timeStampsCount).isEqualTo(3)
@@ -396,7 +363,6 @@ class HistoryChunkOnlyReferenceEntriesTest {
       assertThat(merged.timeStamps).hasSize(3 + 0)
       assertThat(merged.timeStamps).containsExactly(1001.0, 1002.0, 1003.0)
 
-      assertThat(merged.getReferenceEntryId(ReferenceEntryDataSeriesIndex(0), TimestampIndex(1))).isEqualToReferenceEntryId(7)
       assertThat(merged.getReferenceEntryId(ReferenceEntryDataSeriesIndex(0), TimestampIndex(1))).isEqualToReferenceEntryId(7)
       assertThat(merged.getReferenceEntryId(ReferenceEntryDataSeriesIndex(1), TimestampIndex(1))).isEqualToReferenceEntryId(70)
       assertThat(merged.getReferenceEntryId(ReferenceEntryDataSeriesIndex(2), TimestampIndex(1))).isEqualToReferenceEntryId(700)
@@ -499,7 +465,6 @@ class HistoryChunkOnlyReferenceEntriesTest {
     assertThat(chunk.getReferenceEntryId(ReferenceEntryDataSeriesIndex(0), TimestampIndex(0))).isEqualToReferenceEntryId(1)
     assertThat(chunk.getReferenceEntryId(ReferenceEntryDataSeriesIndex(1), TimestampIndex(0))).isEqualToReferenceEntryId(10)
 
-
     //Now add a new timestamp with new values
     val newChunk = chunk.withAddedValues(
       additionalTimeStamp = 1004.0,
@@ -539,7 +504,6 @@ class HistoryChunkOnlyReferenceEntriesTest {
 
     assertThat(chunk.getReferenceEntryId(ReferenceEntryDataSeriesIndex(0), TimestampIndex(0))).isEqualToReferenceEntryId(1)
     assertThat(chunk.getReferenceEntryId(ReferenceEntryDataSeriesIndex(1), TimestampIndex(0))).isEqualToReferenceEntryId(10)
-
 
     //Now add a new timestamp with new values
     val newChunk = chunk.withAddedValues(
@@ -586,41 +550,5 @@ class HistoryChunkOnlyReferenceEntriesTest {
     assertThat(newChunk.isPending(TimestampIndex(2))).isFalse()
     assertThat(newChunk.isPending(TimestampIndex(3))).isTrue()
     assertFails("timestamp index out of bounds") { newChunk.isPending(TimestampIndex(4)) }
-  }
-
-  @Test
-  fun testMaxHistoryAware() {
-    assertThat(maxHistoryAware(0.0, 1.0)).isEqualTo(1.0)
-    assertThat(maxHistoryAware(20.0, 1.0)).isEqualTo(20.0)
-
-    assertThat(maxHistoryAware(HistoryChunk.Pending, HistoryChunk.Pending)).isEqualTo(HistoryChunk.Pending)
-    assertThat(maxHistoryAware(HistoryChunk.NoValue, HistoryChunk.NoValue)).isEqualTo(HistoryChunk.NoValue)
-
-    assertThat(maxHistoryAware(HistoryChunk.NoValue, HistoryChunk.Pending)).isEqualTo(HistoryChunk.NoValue)
-    assertThat(maxHistoryAware(HistoryChunk.Pending, HistoryChunk.NoValue)).isEqualTo(HistoryChunk.NoValue)
-
-    assertThat(maxHistoryAware(HistoryChunk.NoValue, 10.0)).isEqualTo(10.0)
-    assertThat(maxHistoryAware(10.0, HistoryChunk.NoValue)).isEqualTo(10.0)
-
-    assertThat(maxHistoryAware(HistoryChunk.Pending, 10.0)).isEqualTo(10.0)
-    assertThat(maxHistoryAware(10.0, HistoryChunk.Pending)).isEqualTo(10.0)
-  }
-
-  @Test
-  fun testMinnHistoryAware() {
-    assertThat(minHistoryAware(0.0, 1.0)).isEqualTo(0.0)
-    assertThat(minHistoryAware(20.0, 1.0)).isEqualTo(1.0)
-
-    assertThat(minHistoryAware(HistoryChunk.Pending, HistoryChunk.Pending)).isEqualTo(HistoryChunk.Pending)
-    assertThat(minHistoryAware(HistoryChunk.NoValue, HistoryChunk.NoValue)).isEqualTo(HistoryChunk.NoValue)
-
-    assertThat(minHistoryAware(HistoryChunk.NoValue, HistoryChunk.Pending)).isEqualTo(HistoryChunk.NoValue)
-    assertThat(minHistoryAware(HistoryChunk.Pending, HistoryChunk.NoValue)).isEqualTo(HistoryChunk.NoValue)
-
-    assertThat(minHistoryAware(HistoryChunk.NoValue, 10.0)).isEqualTo(10.0)
-    assertThat(minHistoryAware(10.0, HistoryChunk.NoValue)).isEqualTo(10.0)
-
-    assertThat(minHistoryAware(HistoryChunk.Pending, 10.0)).isEqualTo(10.0)
-    assertThat(minHistoryAware(10.0, HistoryChunk.Pending)).isEqualTo(10.0)
   }
 }

@@ -269,13 +269,6 @@ class DownSamplingCalculationsTest {
     val response = historyStorage.query(50_099.9, 50_100.0, samplingPeriod)
     assertThat(response).hasSize(2)
 
-    if (false) {
-      response.fastForEach {
-        println("#################")
-        println(it.chunk.dump())
-      }
-    }
-
     //Ensure the data has been added!
     response.first().let {
       assertThat(it.chunk.recordingType).isEqualTo(RecordingType.Measured)

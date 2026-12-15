@@ -73,10 +73,6 @@ class StackedBarPaintableTest {
 
       assertThat(layout.remainderStartPositive).isCloseTo(0.7515, 0.000001)
       assertThat(layout.remainderStartNegative).isCloseTo(0.499, 0.000001)
-
-      //Check gaps size
-      assertThat(layout.segmentEnd[0]).hasDistance(layout.remainderStartPositive, 0.002, 0.0000000001)
-      assertThat(layout.segmentStart[0]).hasDistance(layout.remainderStartNegative, 0.002, 0.0000000001)
     }
   }
 

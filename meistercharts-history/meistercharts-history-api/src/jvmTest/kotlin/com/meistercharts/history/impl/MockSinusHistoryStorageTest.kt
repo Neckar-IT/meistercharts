@@ -35,8 +35,6 @@ class MockSinusHistoryStorageTest {
     val bucket = storage.get(HistoryBucketDescriptor.Companion.forTimestamp(millis, SamplingPeriod.EveryTenSeconds))
 
     val chunk = bucket.chunk
-    val historyValues = chunk.values
-
 
     for (dataSeriesIndex in 0 until chunk.decimalDataSeriesCount.value) {
       val (min, max) = chunk.findMinMaxValue(DecimalDataSeriesIndex(dataSeriesIndex))

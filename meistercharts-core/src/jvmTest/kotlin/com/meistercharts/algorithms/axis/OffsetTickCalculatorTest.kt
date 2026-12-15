@@ -48,6 +48,25 @@ class OffsetTickCalculatorTest {
     assertThat(OffsetTickCalculator.offsetForNumber(1.0, 0)).isEqualTo(1.0)
     assertThat(OffsetTickCalculator.offsetForNumber(1.0, -1)).isEqualTo(1.0)
     assertThat(OffsetTickCalculator.offsetForNumber(1.0, -2)).isEqualTo(1.0)
+
+    assertThat(OffsetTickCalculator.offsetForNumber(231.458, 2)).isEqualTo(200.0)
+    assertThat(OffsetTickCalculator.offsetForNumber(1234.765, 3)).isEqualTo(1000.0)
+    assertThat(OffsetTickCalculator.offsetForNumber(11.0, 1)).isEqualTo(10.0)
+    assertThat(OffsetTickCalculator.offsetForNumber(17_150_605.0, 1)).isEqualTo(17_150_600.0)
+    assertThat(OffsetTickCalculator.offsetForNumber(17_150_605.0, 3)).isEqualTo(17_150_000.0)
+    assertThat(OffsetTickCalculator.offsetForNumber(17_150_605.0, 5)).isEqualTo(17_100_000.0)
+    assertThat(OffsetTickCalculator.offsetForNumber(17_150_605.0, 7)).isEqualTo(10_000_000.0)
+  }
+
+  @Test
+  fun `offsetForNumber keeps the leading fraction digits of a value below 1`() {
+    val delta = 0.00000001
+
+    assertThat(OffsetTickCalculator.offsetForNumber(0.5, 7)).isEqualTo(0.0)
+    assertThat(OffsetTickCalculator.offsetForNumber(0.7618155, -1)).isCloseTo(0.7, delta)
+    assertThat(OffsetTickCalculator.offsetForNumber(0.7618155, -3)).isCloseTo(0.761, delta)
+    assertThat(OffsetTickCalculator.offsetForNumber(0.7618155, -5)).isCloseTo(0.76181, delta)
+    assertThat(OffsetTickCalculator.offsetForNumber(-0.7618155, -1)).isCloseTo(-0.7, delta)
   }
 
   @Test

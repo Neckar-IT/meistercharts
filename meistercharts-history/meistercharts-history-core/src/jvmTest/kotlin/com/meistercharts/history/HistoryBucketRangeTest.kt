@@ -24,7 +24,6 @@ import it.neckar.open.time.toMillis
 import it.neckar.open.time.millis2Instant
 import it.neckar.open.time.toDoubleMillis
 import it.neckar.open.unit.si.ms
-import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 import java.time.OffsetDateTime
 import java.time.ZoneOffset
@@ -101,16 +100,6 @@ class HistoryBucketRangeTest {
 
     assertThat(HistoryBucketRange.OneMinute.roundStart(exactStart - 1_000)).isEqualTo(exactStart)
     assertThat(HistoryBucketRange.OneMinute.roundStart(exactStart - 2_000)).isEqualTo(exactStart)
-  }
-
-  @Disabled
-  @Test
-  fun printDurations() {
-    HistoryBucketRange.entries
-      .forEachIndexed { index, level ->
-        val duration = level.samplingPeriod.distance * level.entriesCount
-        println("Level: $level -- $duration ms")
-      }
   }
 
   @Test

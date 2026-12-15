@@ -51,30 +51,6 @@ class FileHistoryStorageTest {
   }
 
   @Test
-  fun testStoreWithoutCacheWithSamplingPeriod(@TempDir baseDirTemp: File) {
-    val json: Json = JsonFormat.Wire
-    val storage = FileHistoryStorage(baseDirTemp,json)
-    val range = HistoryBucketRange.OneMinute
-    val descriptor: HistoryBucketDescriptor = HistoryBucketDescriptor.forTimestamp(1.5927516E12, range)
-    val mockBucket = MockSinusHistoryStorage().get(descriptor)
-    storage.storeWithoutCache(mockBucket.chunk,mockBucket.samplingPeriod)
-    assertThat(baseDirTemp.getAllChildrenNames()).contains("0.json")
-  }
-
-  @Test
-  fun testStoreWithoutCacheWithUpdateInfo(@TempDir newTempDirectory: File){
-    val json: Json = JsonFormat.Wire
-    val historyStorage = FileHistoryStorage(newTempDirectory,json)
-    val range = HistoryBucketRange.HundredMillis
-    val descriptor: HistoryBucketDescriptor = HistoryBucketDescriptor.forTimestamp(1.5927516E12, range)
-    val mockBucket = MockSinusHistoryStorage().get(descriptor)
-    val updateInfo = HistoryUpdateInfo(SamplingPeriod.EveryHundredMillis, TimeRange(1.5927516E12, 1.5927518E12))
-    historyStorage.storeWithoutCache(mockBucket, updateInfo)
-    assertThat(newTempDirectory.getAllChildrenNames()).contains("0.json")
-  }
-
-
-  @Test
   fun testHistoryStorageLoad(@TempDir newTempDirectory: File){
     val json: Json = JsonFormat.Wire
     val historyStorage = FileHistoryStorage(newTempDirectory,json)
@@ -86,12 +62,10 @@ class FileHistoryStorageTest {
     assertThat(newTempDirectory.getAllChildrenNames()).contains("0.json")
     val bucket = historyStorage.get(descriptor)
 
-    if (bucket != null) {
-      assertThat(mockBucket.chunk.values.decimalHistoryValues.values).isEqualTo(bucket.chunk.values.decimalHistoryValues.values)
-      assertThat(mockBucket.chunk.values.enumHistoryValues.values).isEqualTo(bucket.chunk.values.enumHistoryValues.values)
-    }
     assertThat(bucket).isNotNull()
     assertThat(bucket?.start).isEqualTo(descriptor.start)
+    assertThat(bucket?.chunk?.values?.decimalHistoryValues?.values).isEqualTo(mockBucket.chunk.values.decimalHistoryValues.values)
+    assertThat(bucket?.chunk?.values?.enumHistoryValues?.values).isEqualTo(mockBucket.chunk.values.enumHistoryValues.values)
   }
 
   @Test
@@ -102,18 +76,13 @@ class FileHistoryStorageTest {
     val mockBucket = MockSinusHistoryStorage().get(descriptor)
     val mockChunk = mockBucket.chunk
     historyStorage.storeWithoutCache(mockChunk, mockBucket.samplingPeriod)
-    val incomingBucket = historyStorage.get(descriptor)
-    val incomingChunk = incomingBucket?.chunk
+    val incomingChunk = historyStorage.get(descriptor)?.chunk
 
-    if (incomingChunk != null) {
-      assertThat(incomingChunk.decimalDataSeriesCount).isEqualTo(DecimalDataSeriesCount(3))
-      assertThat(incomingChunk.enumDataSeriesCount).isEqualTo(EnumDataSeriesCount(0))
-
-      assertThat(incomingChunk.timeStampsCount).isEqualTo(500)
-
-      assertThat(incomingChunk.values.decimalHistoryValues.values.size).isEqualTo(500 * 3)
-      assertThat(incomingChunk.values.enumHistoryValues.values.size).isEqualTo(0)
-    }
+    assertThat(incomingChunk).isNotNull()
+    assertThat(incomingChunk?.decimalDataSeriesCount).isEqualTo(DecimalDataSeriesCount(3))
+    assertThat(incomingChunk?.enumDataSeriesCount).isEqualTo(EnumDataSeriesCount(0))
+    assertThat(incomingChunk?.timeStampsCount).isEqualTo(500)
+    assertThat(incomingChunk?.values?.decimalHistoryValues?.values).isEqualTo(mockChunk.values.decimalHistoryValues.values)
   }
 
   @Test
@@ -161,9 +130,5 @@ class FileHistoryStorageTest {
     assertThat(updates).isNotEmpty()
     assertThat(updates.size).isEqualTo(1)
     assertThat(updates[0].start).isEqualTo(mockBucket.start)
-
-
   }
-
-
 }

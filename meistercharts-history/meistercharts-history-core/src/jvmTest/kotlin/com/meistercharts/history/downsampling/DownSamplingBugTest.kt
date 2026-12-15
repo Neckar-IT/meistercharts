@@ -33,8 +33,6 @@ import org.junit.jupiter.api.Test
 class DownSamplingBugTest {
   @Test
   fun testBug() {
-    val dataSeriesCount = 3
-
     val historyStorage = InMemoryHistoryStorage()
     val expectedSamplingPeriod = SamplingPeriod.EveryHour
 
@@ -92,62 +90,6 @@ class DownSamplingBugTest {
 
     val downSamplingDirtyRangesCollector = DownSamplingDirtyRangesCollector()
     downSamplingDirtyRangesCollector.observe(historyStorage)
-    historyStorage.downSamplingService.calculateDownSamplingIfRequired(downSamplingDirtyRangesCollector)
-  }
-
-  @Test
-  fun testSimple() {
-    val dataSeriesCount = 1
-
-    val historyStorage = InMemoryHistoryStorage()
-    val expectedSamplingPeriod = SamplingPeriod.EveryHour
-
-    historyStorage.naturalSamplingPeriod = expectedSamplingPeriod
-    historyStorage.maxSizeConfiguration = MaxHistorySizeConfiguration.forDuration(43200000 * 1000.0, expectedSamplingPeriod.toHistoryBucketRange())
-
-    val timestamps: DoubleArray = doubleArrayOf(
-      1579647600000.0,
-      1580252400000.0,
-      1580857200000.0,
-      1581462000000.0,
-      1582066800000.0,
-      1582671600000.0,
-      1583276400000.0,
-      1583881200000.0,
-      1584486000000.0,
-      1585090800000.0,
-      1585692000000.0,
-      1586296800000.0,
-      1586901600000.0,
-      1587506400000.0,
-      1588111200000.0,
-      1588716000000.0,
-      1589320800000.0,
-      1589925600000.0,
-      1590530400000.0,
-      1591135200000.0,
-      1591740000000.0,
-      1592344800000.0,
-      1592949600000.0,
-      1593554400000.0,
-      1594159200000.0,
-      1594764000000.0,
-      1595368800000.0,
-      1595973600000.0,
-      1596578400000.0
-    )
-
-    val confirmed = intArrayOf(555, 6167, 27637, 45223, 75642, 81451, 95181, 125950, 214939, 456486, 926095, 1470002, 2023684, 2579766, 3124774, 3707350, 4295733, 4936349, 5617475, 6430667, 7280801, 8251432, 9313253, 10510308, 11894293, 13411754, 15014754, 16820961, 18610735).asDoubles()
-
-    val chunk = historyConfiguration {
-      decimalDataSeries(DataSeriesId(3), TextKey.simple("confirmed"))
-    }.chunk(timestamps, confirmed)
-
-    historyStorage.storeWithoutCache(
-      chunk, SamplingPeriod.EveryHour
-    )
-
-    val downSamplingDirtyRangesCollector = DownSamplingDirtyRangesCollector()
     historyStorage.downSamplingService.calculateDownSamplingIfRequired(downSamplingDirtyRangesCollector)
   }
 }

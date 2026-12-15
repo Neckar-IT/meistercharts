@@ -65,12 +65,6 @@ kotlin {
       }
     }
 
-    jsTest {
-      dependencies {
-        implementation(libs.kotlin.csv.js)
-      }
-    }
-
     jvmMain {
       dependencies {
         implementation(libs.kotlin.csv.jvm)

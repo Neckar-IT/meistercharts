@@ -32,7 +32,6 @@ import it.neckar.open.formatting.formatUtc
 import it.neckar.open.test.utils.DisableLogging
 import it.neckar.open.test.utils.isCloseTo
 import it.neckar.open.test.utils.isNaN
-import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 
 /**
@@ -40,23 +39,6 @@ import org.junit.jupiter.api.Test
  */
 @DisableLogging
 class DownSamplingTest {
-  @Test
-  fun testBitSet() {
-    assertThat(4 or 5).isEqualTo(5)
-  }
-
-  @Test
-  @Disabled
-  fun printDownSamplingSizes() {
-    HistoryBucketRange.entries.forEach {
-      println("${it.name}\t-\t${it.samplingPeriod.name}")
-
-      if (it != HistoryBucketRange.HundredMillis) {
-        println("\t Down sampling size: ${it.downSamplingFactor()}")
-      }
-    }
-  }
-
   @Test
   fun testCalculateTimeStamps() {
     val descriptor = HistoryBucketDescriptor.forTimestamp(1000000000.0, HistoryBucketRange.FiveSeconds)
@@ -110,16 +92,6 @@ class DownSamplingTest {
     }
 
     val downSampled = parentDescriptor.calculateDownSampled(listOf(bucket0, bucket1))
-
-    if (false) {
-      println("bucket0-------------------")
-      println(bucket0.chunk.dump())
-      println("/bucket0-------------------")
-
-      println("downSampled-------------------")
-      println(downSampled.chunk.dump())
-      println("/downSampled-------------------")
-    }
 
     //we expect 600 entries in the down sampled chunk
     assertThat(downSampled.chunk.timeStampsCount).all {

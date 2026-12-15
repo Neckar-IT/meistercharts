@@ -19,31 +19,22 @@ import assertk.*
 import assertk.assertions.*
 import com.meistercharts.font.FontDescriptor
 import com.meistercharts.font.FontSize
-import it.neckar.open.javafx.test.JavaFxTest
 import com.meistercharts.fx.font.CanvasFontMetricsCalculatorFX
-import javafx.stage.Stage
+import it.neckar.open.javafx.JavaFxTimer
+import it.neckar.open.javafx.test.JavaFxTest
 import org.junit.jupiter.api.Test
-import org.testfx.framework.junit5.Start
 
 @JavaFxTest
 class CanvasFontMetricsCalculatorFXTest {
-  @Start
-  fun start(stage: Stage) {
-    val calculator = CanvasFontMetricsCalculatorFX()
+  @Test
+  fun testPLineDescent() {
+    val fontSizes = listOf(200.0, 201.1874, 201.189, 203.0, 203.89)
 
-    assertThat(calculator.calculatePLineDescent(FontDescriptor(size = FontSize(200.00)))).isBetween(30.0, 50.0)
-    assertThat(calculator.calculatePLineDescent(FontDescriptor(size = FontSize(201.1874)))).isBetween(30.0, 50.0)
+    val descents = JavaFxTimer.runAndWait {
+      val calculator = CanvasFontMetricsCalculatorFX()
+      fontSizes.map { calculator.calculatePLineDescent(FontDescriptor(size = FontSize(it))) }
+    }
 
-    //calculator.canvas.snapshot().let {
-    //  assertThat(it.width).isEqualTo(200.0)
-    //  assertThat(it.height).isEqualTo(2400.0)
-    //
-    //  ImageIO.write(SwingFXUtils.fromFXImage(it, null), "png", File("/tmp/out.png"));
-    //}
-
-    assertThat(calculator.calculatePLineDescent(FontDescriptor(size = FontSize(201.189)))).isBetween(30.0, 50.0)
-    assertThat(calculator.calculatePLineDescent(FontDescriptor(size = FontSize(203.00)))).isBetween(30.0, 50.0)
-    assertThat(calculator.calculatePLineDescent(FontDescriptor(size = FontSize(203.89)))).isBetween(30.0, 50.0)
+    descents.forEach { assertThat(it).isBetween(30.0, 50.0) }
   }
-
 }

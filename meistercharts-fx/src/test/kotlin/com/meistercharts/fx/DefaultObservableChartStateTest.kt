@@ -28,13 +28,6 @@ import org.junit.jupiter.api.Test
  */
 class DefaultObservableChartStateTest {
   @Test
-  fun testProperties() {
-    val viewState = DefaultChartState()
-    assertThat(viewState.axisOrientationX).isSameAs(viewState.axisOrientationXProperty.value)
-    assertThat(viewState.axisOrientationY).isSameAs(viewState.axisOrientationYProperty.value)
-  }
-
-  @Test
   fun testBinding() {
     val viewState0 = DefaultChartState()
       .apply {

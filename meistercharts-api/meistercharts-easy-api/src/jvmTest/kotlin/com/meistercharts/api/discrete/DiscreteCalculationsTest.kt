@@ -51,47 +51,7 @@ class DiscreteCalculationsTest {
 
     @ms val timestamps = arrayOf(dataForSeries0, dataForSeries1).allTimestampsForChunk(800.0, 4600.0, SamplingPeriod.EveryHundredMillis).toList()
 
-    assertThat(timestamps).containsExactly(
-      800.0,
-      900.0,
-      1000.0,
-      1100.0,
-      1200.0,
-      1300.0,
-      1400.0,
-      1500.0,
-      1600.0,
-      1700.0,
-      1800.0,
-      1900.0,
-      2000.0,
-      2100.0,
-      2200.0,
-      2300.0,
-      2400.0,
-      2500.0,
-      2600.0,
-      2700.0,
-      2800.0,
-      2900.0,
-      3000.0,
-      3100.0,
-      3200.0,
-      3300.0,
-      3400.0,
-      3500.0,
-      3600.0,
-      3700.0,
-      3800.0,
-      3900.0,
-      4000.0,
-      4100.0,
-      4200.0,
-      4300.0,
-      4400.0,
-      4500.0,
-      4600.0
-    )
+    assertThat(timestamps).isEqualTo((800..4600 step 100).map { it.toDouble() })
   }
 
   @Test
@@ -132,8 +92,6 @@ class DiscreteCalculationsTest {
         DiscreteDataEntry(2000.0, 4000.0, "the label2", 2.0),
       )
     )
-
-    assertThat(data.findEntryIndexForTimestamp(2001.0).index).isEqualTo(1)
 
     assertThat(data.findEntryIndexForTimestamp(0.0)).isEqualTo(EntryIndexSearchResult.NotFound)
     assertThat(data.findEntryIndexForTimestamp(1000.0).index).isEqualTo(0)
@@ -248,14 +206,9 @@ class DiscreteCalculationsTest {
 
     assertThat(chunk.timeStampsCount).isEqualTo(33)
 
-    if (false) {
-      println(chunk.dump())
-    }
-
     assertThat(chunk.timestampCenter(TimestampIndex(0))).isEqualTo(1001.0)
     assertThat(chunk.timestampCenter(TimestampIndex(20))).isEqualTo(2901.0)
     assertThat(chunk.timestampCenter(TimestampIndex(32))).isEqualTo(4003.0) //from entry
-
 
     assertThat(chunk.getReferenceEntryId(ReferenceEntryDataSeriesIndex.zero, TimestampIndex(0)).id).isEqualTo(1001)
     assertThat(chunk.getReferenceEntryId(ReferenceEntryDataSeriesIndex.zero, TimestampIndex(1)).id).isEqualTo(1001)

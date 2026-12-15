@@ -271,14 +271,11 @@ class TileIndexTest {
 
     var iterations = 0
 
-    TileIndex.iterateOverTileIndices(start, end) { mainX, subX, mainY, subY ->
-      if (false) {
-        println("$mainX.$subX  / $mainY.$subY")
-      }
+    TileIndex.iterateOverTileIndices(start, end) { _, _, _, _ ->
       iterations++
     }
 
-    // 2 mainX values * 3 subX values * 2 mainY values * 3 subY values
+    // 5 x indices (two in main index 1, three in main index 2) * 5 y indices (4 to 8)
     val expectedIterations = 25
 
     assertThat(iterations).isEqualTo(expectedIterations)

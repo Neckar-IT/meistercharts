@@ -22,7 +22,6 @@ import it.neckar.open.formatting.dateTimeFormatIso8601
 import it.neckar.open.formatting.formatUtc
 import it.neckar.open.i18n.I18nConfiguration
 import it.neckar.open.i18n.Locale
-import it.neckar.open.kotlin.lang.abs
 import it.neckar.open.test.utils.WithVirtualTime
 import it.neckar.open.time.ClockNowProvider
 import it.neckar.open.time.RealClockTime
@@ -50,22 +49,6 @@ class VirtualNowProviderTest {
 
     assertThat(virtualNowProvider.startedRealTime).isCloseTo(now, 10_000.0) //should be in the ballpark of the real time
     assertThat(virtualNowProvider.initialNow).isEqualTo(10_000.0)
-
-    //These checks depend on the real time clock. Therefore, they are prone to fail.
-    if (false) {
-      assertThat(virtualNowProvider.virtualNow).isEqualTo(10_000.0)
-      virtualNowProvider.updateVirtualNow()
-      assertThat(virtualNowProvider.virtualNow).isCloseTo(10_000.0, 100.0)
-      Thread.sleep(10)
-      virtualNowProvider.updateVirtualNow()
-      assertThat(virtualNowProvider.virtualNow).isCloseTo(10_000.0, 100.0)
-      Thread.sleep(10)
-      virtualNowProvider.updateVirtualNow()
-      assertThat(virtualNowProvider.virtualNow).isCloseTo(10_000.0, 100.0)
-      Thread.sleep(10)
-      virtualNowProvider.updateVirtualNow()
-      assertThat(virtualNowProvider.virtualNow).isCloseTo(10_000.0, 100.0)
-    }
   }
 
   @Test
@@ -77,30 +60,6 @@ class VirtualNowProviderTest {
     assertThat(virtualNowProvider.offsetBetweenStartedRealTimeAndInitialNow).isCloseTo(0.0, 100.0)
     assertThat(virtualNowProvider.startedRealTime).isCloseTo(now, 10_000.0)
     assertThat(virtualNowProvider.initialNow).isEqualTo(now)
-    assertThat(virtualNowProvider.initialNow).isEqualTo(now)
-
-
-    //These checks depend on the real time clock. Therefore, they are prone to fail.
-    if (false) {
-      virtualNowProvider.updateVirtualNow()
-      Thread.sleep(10)
-      virtualNowProvider.updateVirtualNow()
-      Thread.sleep(10)
-      virtualNowProvider.updateVirtualNow()
-      Thread.sleep(10)
-      virtualNowProvider.updateVirtualNow()
-
-      virtualNowProvider.nowMillis().let { virtualNow ->
-        val deltaToRealTime = virtualNow - now
-        if (deltaToRealTime.abs() > 10_000) {
-          println("deltaToRealTime = $deltaToRealTime")
-          println("it = ${virtualNow.formatUtc()}")
-          println("now = ${now.formatUtc()}")
-        }
-
-        assertThat(virtualNow, virtualNow.formatUtc()).isCloseTo(now, 10_000.0)
-      }
-    }
   }
 
   @Test

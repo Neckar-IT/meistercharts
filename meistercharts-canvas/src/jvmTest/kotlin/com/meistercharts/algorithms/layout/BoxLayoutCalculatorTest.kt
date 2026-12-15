@@ -167,32 +167,22 @@ class BoxLayoutCalculatorTest {
   }
 
   @Test
-  internal fun testSimple() {
-    assertThat(calculateBoxSize(100.0, 1, 0.0, null, 0.0, Exact)).isEqualTo(100.0)
-    assertThat(calculateBoxSize(100.0, 2, 0.0, null, 0.0, Exact)).isEqualTo(50.0)
-    assertThat(calculateBoxSize(100.0, 4, 0.0, null, 0.0, Exact)).isEqualTo(25.0)
-  }
+  internal fun testStartEndCenter() {
+    val layout = BoxLayoutCalculator.layout(100.0, 4, LayoutDirection.LeftToRight, 0.0, null)
+    assertThat(layout.boxSize).isEqualTo(25.0)
 
-  @Test
-  internal fun testLocation() {
-    assertThat(BoxLayoutCalculator.layout(100.0, 4, LayoutDirection.LeftToRight, 0.0, null).boxSize).isEqualTo(25.0)
-    assertThat(BoxLayoutCalculator.layout(100.0, 4, LayoutDirection.LeftToRight, 0.0, null).calculateCenter(BoxIndex(0))).isEqualTo(12.5)
-    assertThat(BoxLayoutCalculator.layout(100.0, 4, LayoutDirection.LeftToRight, 0.0, null).calculateCenter(BoxIndex(1))).isEqualTo(37.5)
-  }
+    assertThat(layout.calculateStart(BoxIndex(0))).isEqualTo(0.0)
+    assertThat(layout.calculateStart(BoxIndex(1))).isEqualTo(25.0)
+    assertThat(layout.calculateStart(BoxIndex(2))).isEqualTo(50.0)
+    assertThat(layout.calculateStart(BoxIndex(3))).isEqualTo(75.0)
 
-  @Test
-  internal fun testStartEnd() {
-    assertThat(BoxLayoutCalculator.layout(100.0, 4, LayoutDirection.LeftToRight, 0.0, null).boxSize).isEqualTo(25.0)
+    assertThat(layout.calculateEnd(BoxIndex(0))).isEqualTo(25.0)
+    assertThat(layout.calculateEnd(BoxIndex(1))).isEqualTo(50.0)
+    assertThat(layout.calculateEnd(BoxIndex(2))).isEqualTo(75.0)
+    assertThat(layout.calculateEnd(BoxIndex(3))).isEqualTo(100.0)
 
-    assertThat(BoxLayoutCalculator.layout(100.0, 4, LayoutDirection.LeftToRight, 0.0, null).calculateStart(BoxIndex(0))).isEqualTo(0.0)
-    assertThat(BoxLayoutCalculator.layout(100.0, 4, LayoutDirection.LeftToRight, 0.0, null).calculateStart(BoxIndex(1))).isEqualTo(25.0)
-    assertThat(BoxLayoutCalculator.layout(100.0, 4, LayoutDirection.LeftToRight, 0.0, null).calculateStart(BoxIndex(2))).isEqualTo(50.0)
-    assertThat(BoxLayoutCalculator.layout(100.0, 4, LayoutDirection.LeftToRight, 0.0, null).calculateStart(BoxIndex(3))).isEqualTo(75.0)
-
-    assertThat(BoxLayoutCalculator.layout(100.0, 4, LayoutDirection.LeftToRight, 0.0, null).calculateEnd(BoxIndex(0))).isEqualTo(25.0)
-    assertThat(BoxLayoutCalculator.layout(100.0, 4, LayoutDirection.LeftToRight, 0.0, null).calculateEnd(BoxIndex(1))).isEqualTo(50.0)
-    assertThat(BoxLayoutCalculator.layout(100.0, 4, LayoutDirection.LeftToRight, 0.0, null).calculateEnd(BoxIndex(2))).isEqualTo(75.0)
-    assertThat(BoxLayoutCalculator.layout(100.0, 4, LayoutDirection.LeftToRight, 0.0, null).calculateEnd(BoxIndex(3))).isEqualTo(100.0)
+    assertThat(layout.calculateCenter(BoxIndex(0))).isEqualTo(12.5)
+    assertThat(layout.calculateCenter(BoxIndex(1))).isEqualTo(37.5)
   }
 
   @Test
@@ -339,17 +329,7 @@ class BoxLayoutCalculatorTest {
   }
 
   @Test
-  fun testMaxSize() {
-    BoxLayoutCalculator.layout(100.0, 4, LayoutDirection.LeftToRight, 0.0, null).let {
-      assertThat(it.availableSpace).isEqualTo(100.0)
-      assertThat(it.numberOfBoxes).isEqualTo(4)
-      assertThat(it.boxSize).isEqualTo(25.0)
-
-      assertThat(it.calculateStart(BoxIndex(0))).isEqualTo(0.0)
-      assertThat(it.calculateCenter(BoxIndex(0))).isEqualTo(12.5)
-      assertThat(it.calculateEnd(BoxIndex(0))).isEqualTo(25.0)
-    }
-
+  fun testMinSizeBelowFittingSize() {
     BoxLayoutCalculator.layout(100.0, 4, LayoutDirection.LeftToRight, 20.0, null).let {
       assertThat(it.availableSpace).isEqualTo(100.0)
       assertThat(it.numberOfBoxes).isEqualTo(4)

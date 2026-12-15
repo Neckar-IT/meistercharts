@@ -9,7 +9,7 @@ import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { TimeLineChartConfiguration } from "./TimeLineChart";
 import { TimeLineChart } from "./TimeLineChart";
-import { useTimeLineChartController } from "./useTimeLineChartController";
+import { type TimeLineChartController, useTimeLineChartController } from "./useTimeLineChartController";
 
 /**
  * Mock meistercharts api
@@ -236,185 +236,34 @@ describe("TimeLineChart", () => {
     );
   });
 
-  it("should call the addSample function on controller call", async () => {
+  it("should forward every controller call to the chart", () => {
+    let controller: TimeLineChartController | undefined;
     const Usage = () => {
-      const controller = useTimeLineChartController();
-
-      return (
-        <>
-          <TimeLineChart controller={controller} />
-
-          <button
-            onClick={() => {
-              controller.addSample({ timestamp: 0, decimalValues: [0] });
-            }}
-          >
-            Add Sample
-          </button>
-        </>
-      );
+      controller = useTimeLineChartController();
+      return <TimeLineChart controller={controller} />;
     };
-
     render(<Usage />);
+    if (controller === undefined) throw new Error("the controller is created on render");
 
-    await user.click(screen.getByText("Add Sample"));
+    controller.addSample({ timestamp: 0, decimalValues: [0] });
+    controller.addSamples([
+      { timestamp: 0, decimalValues: [0] },
+      { timestamp: 1, decimalValues: [1] },
+    ]);
+    controller.clearHistory();
+    controller.resetView();
+    controller.modifyZoom({ scaleX: 1.1, scaleY: 1.1 });
 
-    expect(addSample).toHaveBeenCalledWith({
-      timestamp: 0,
-      decimalValues: [0],
-    });
-  });
-
-  it("should call the addSamples function on controller call", async () => {
-    const Usage = () => {
-      const controller = useTimeLineChartController();
-
-      return (
-        <>
-          <TimeLineChart controller={controller} />
-
-          <button
-            onClick={() => {
-              controller.addSamples([
-                { timestamp: 0, decimalValues: [0] },
-                { timestamp: 1, decimalValues: [1] },
-              ]);
-            }}
-          >
-            Add Samples
-          </button>
-        </>
-      );
-    };
-
-    render(<Usage />);
-
-    await user.click(screen.getByText("Add Samples"));
-
+    expect(addSample).toHaveBeenCalledWith({ timestamp: 0, decimalValues: [0] });
     expect(addSamples).toHaveBeenCalledWith([
       { timestamp: 0, decimalValues: [0] },
       { timestamp: 1, decimalValues: [1] },
     ]);
-  });
-
-  it("should call the clearHistory function on controller call", async () => {
-    const Usage = () => {
-      const controller = useTimeLineChartController();
-
-      return (
-        <>
-          <TimeLineChart controller={controller} />
-
-          <button
-            onClick={() => {
-              controller.clearHistory();
-            }}
-          >
-            Clear History
-          </button>
-        </>
-      );
-    };
-
-    render(<Usage />);
-
-    await user.click(screen.getByText("Clear History"));
-
     expect(clearHistory).toHaveBeenCalled();
-  });
-
-  it("should call the resetView function on controller call", async () => {
-    const Usage = () => {
-      const controller = useTimeLineChartController();
-
-      return (
-        <>
-          <TimeLineChart controller={controller} />
-
-          <button
-            onClick={() => {
-              controller.resetView();
-            }}
-          >
-            Reset View
-          </button>
-        </>
-      );
-    };
-
-    render(<Usage />);
-
-    await user.click(screen.getByText("Reset View"));
-
     expect(resetView).toHaveBeenCalled();
-  });
-
-  it("should call the getZoom function on controller call", async () => {
-    const Usage = () => {
-      const controller = useTimeLineChartController();
-
-      return (
-        <>
-          <TimeLineChart controller={controller} />
-
-          <button onClick={() => controller.getZoom()}>Get Zoom</button>
-        </>
-      );
-    };
-
-    render(<Usage />);
-
-    await user.click(screen.getByText("Get Zoom"));
-
-    expect(getZoom).toHaveBeenCalled();
-    expect(getZoom).toHaveReturnedWith({ scaleX: 1, scaleY: 1 });
-  });
-
-  it("should call the modifyZoom function on controller call", async () => {
-    const Usage = () => {
-      const controller = useTimeLineChartController();
-
-      return (
-        <>
-          <TimeLineChart controller={controller} />
-
-          <button
-            onClick={() => {
-              controller.modifyZoom({ scaleX: 1.1, scaleY: 1.1 });
-            }}
-          >
-            Modify Zoom
-          </button>
-        </>
-      );
-    };
-
-    render(<Usage />);
-
-    await user.click(screen.getByText("Modify Zoom"));
-
     expect(modifyZoom).toHaveBeenCalledWith({ scaleX: 1.1, scaleY: 1.1 }, undefined, undefined);
-  });
-
-  it("should call the getVisibleTimeRange function on controller call", async () => {
-    const Usage = () => {
-      const controller = useTimeLineChartController();
-
-      return (
-        <>
-          <TimeLineChart controller={controller} />
-
-          <button onClick={() => controller.getVisibleTimeRange()}>Get Visible Time Range</button>
-        </>
-      );
-    };
-
-    render(<Usage />);
-
-    await user.click(screen.getByText("Get Visible Time Range"));
-
-    expect(getVisibleTimeRange).toHaveBeenCalled();
-    expect(getVisibleTimeRange).toHaveReturnedWith({ start: 0, end: 1 });
+    expect(controller.getZoom()).toEqual({ scaleX: 1, scaleY: 1 });
+    expect(controller.getVisibleTimeRange()).toEqual({ start: 0, end: 1 });
   });
 
   it("should pass through the className to the chart container", () => {

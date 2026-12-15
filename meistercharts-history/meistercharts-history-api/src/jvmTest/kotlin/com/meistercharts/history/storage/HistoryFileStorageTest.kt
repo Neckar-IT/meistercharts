@@ -22,9 +22,7 @@ import com.meistercharts.history.HistoryBucketRange
 import it.neckar.open.formatting.dateTimeFormat
 import it.neckar.open.formatting.formatUtc
 import it.neckar.open.i18n.I18nConfiguration
-import it.neckar.open.test.utils.doesNotExist
 import it.neckar.open.time.toDoubleMillis
-import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import java.io.File
@@ -176,19 +174,4 @@ class HistoryFileStorageTest {
     assertThat(historyStorage.getFileName(HistoryBucketDescriptor.forTimestamp(100000000.0 + HistoryBucketRange.HundredMillis.duration * 99, HistoryBucketRange.HundredMillis))).isEqualTo("HundredMillis/0/100000000/100000000/100009900")
     assertThat(historyStorage.getFileName(HistoryBucketDescriptor.forTimestamp(100000000.0 + HistoryBucketRange.HundredMillis.duration * 100, HistoryBucketRange.HundredMillis))).isEqualTo("HundredMillis/0/100000000/100000000/100010000")
   }
-
-  @Disabled
-  @Test
-  internal fun testIt(@TempDir dir: File) {
-    val historyStorage = HistoryFileStorage(dir, JsonHistoryStorageSerializer())
-
-    val descriptor = HistoryBucketDescriptor.forTimestamp(100000000.0, HistoryBucketRange.HundredMillis)
-
-    val file = historyStorage.getFile(descriptor)
-    assertThat(file).doesNotExist()
-
-    val historyBucket = historyStorage.get(descriptor)
-    assertThat(historyBucket).isNotNull()
-  }
-
 }

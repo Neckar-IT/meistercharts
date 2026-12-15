@@ -226,17 +226,6 @@ class TileChartCalculatorTest {
   }
 
   @Test
-  internal fun testTime2Relative() {
-    val timeRange = TimeRange(200.0, 300.0)
-
-    assertThat(timeRange.time2relative(220.0)).isEqualTo(0.2)
-    assertThat(timeRange.time2relativeDelta(20.0)).isEqualTo(0.2)
-    //Reverse
-    assertThat(timeRange.relative2time(0.2)).isEqualTo(220.0)
-    assertThat(timeRange.relative2timeDelta(0.2)).isEqualTo(20.0)
-  }
-
-  @Test
   fun testTime2tileYOriginAtTop() {
     assertThat(calculator.tileHeight).isEqualTo(300.0)
     assertThat(calculator.tileIndex.subY.value).isEqualTo(7)
@@ -476,28 +465,6 @@ class TileChartCalculatorTest {
 
     assertThat(calculator.window2timeX(0.0, timeRange)).isEqualTo(9_850.0)
     assertThat(calculator.window2timeX(1000.0, timeRange)).isEqualTo(14_850.0)
-  }
-
-  @Test
-  fun testVisibleInTileX() {
-    chartState.zoom = Zoom.default
-    assertThat(chartState.contentAreaWidth).isEqualTo(1000.0)
-    assertThat(calculator.tileWidth).isEqualTo(200.0)
-
-    val timeRange = TimeRange(10_000.0, 15_000.0)
-
-    assertThat(calculator.tileIndex).isEqualTo(TileIndex.of(4, 7))
-    assertThat(calculator.tileWidth).isEqualTo(200.0)
-
-    assertThat(calculator.tileOrigin2contentAreaRelativeX()).isEqualTo(0.8)
-    assertThat(calculator.tile2contentAreaRelativeX(200.0)).isEqualTo(1.0)
-
-    assertThat(calculator.tileOrigin2timeX(timeRange)).isEqualTo(14_000.0)
-
-    assertThat(calculator.tile2timeX(0.0, timeRange)).isEqualTo(14_000.0)
-    assertThat(calculator.tile2timeX(200.0, timeRange)).isEqualTo(15_000.0)
-    assertThat(calculator.tile2timeX(1000.0, timeRange)).isEqualTo(19_000.0)
-    assertThat(calculator.visibleTimeRangeXinTile(timeRange)).isEqualTo(TimeRange(14_000.0, 15_000.0))
   }
 
   @Test

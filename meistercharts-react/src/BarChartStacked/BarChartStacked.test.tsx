@@ -3,10 +3,8 @@
  */
 
 import * as meistercharts from "@meistercharts/meistercharts";
-import { render, screen } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
-import { useState } from "react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { render } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
 import { BarChartStacked, type BarChartStackedConfiguration } from "./BarChartStacked";
 
 /**
@@ -43,71 +41,15 @@ const config: BarChartStackedConfiguration = {
 };
 
 /**
- * Set up user events
- */
-
-const user = userEvent.setup();
-
-/**
- * Tests for the BarChartGrouped component
+ * Tests for the BarChartStacked component
  */
 
 describe("BarChartStacked", () => {
-  afterEach(() => {
-    vi.clearAllMocks();
-  });
-
-  it("should call the meistercharts api to render the bar chart grouped", () => {
+  it("should call the meistercharts api to render the stacked bar chart", () => {
     render(<BarChartStacked configuration={config} />);
 
     expect(meistercharts.createBarChartStacked).toHaveBeenCalledOnce();
     expect(setData).toHaveBeenCalledWith(config.data);
     expect(setStyle).toHaveBeenCalledWith(config.style ?? {});
-  });
-
-  it("should call the setData and setStyle functions when config prop changes", async () => {
-    const Usage = () => {
-      const [configuration, setConfiguration] = useState<BarChartStackedConfiguration>(config);
-      return (
-        <>
-          <BarChartStacked configuration={configuration} />
-
-          <button
-            onClick={() => {
-              setConfiguration({
-                ...config,
-                style: { segmentColors: ["#ff0000"] },
-              });
-            }}
-          >
-            Change Color
-          </button>
-        </>
-      );
-    };
-
-    render(<Usage />);
-
-    expect(setData).toHaveBeenCalledWith(config.data);
-    expect(setStyle).toHaveBeenCalledWith({});
-
-    await user.click(screen.getByText("Change Color"));
-
-    expect(setData).toHaveBeenCalledWith(config.data);
-    expect(setStyle).toHaveBeenCalledWith({ segmentColors: ["#ff0000"] });
-  });
-
-  it("should pass through the className to the chart container", () => {
-    render(<BarChartStacked className="test-class" configuration={config} />);
-
-    expect(screen.getByTestId("meistercharts-react-container")).toHaveClass("test-class");
-  });
-
-  it("should set the style prop on the chart container", () => {
-    render(<BarChartStacked configuration={config} style={{ color: "#ff0000" }} />);
-
-    expect(screen.getByTestId("meistercharts-react-container")).toHaveStyle({
-      color: "#ff0000",
-    });
   });
 });

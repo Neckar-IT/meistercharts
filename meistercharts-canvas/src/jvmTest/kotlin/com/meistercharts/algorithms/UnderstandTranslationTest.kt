@@ -40,12 +40,6 @@ class UnderstandTranslationTest {
   }
 
   @Test
-  internal fun testBasics() {
-    assertThat(chartState.contentAreaWidth).isEqualTo(800.0)
-    assertThat(chartState.contentAreaHeight).isEqualTo(600.0)
-  }
-
-  @Test
   internal fun testAxisOrientation() {
     //domain 0 is at the bottom of the content area
     chartState.axisOrientationY = AxisOrientationY.OriginAtBottom

@@ -143,9 +143,5 @@ class HistoryAutoScaleTest {
     assertThat(downSampledBucket.chunk.getDecimalValue(DecimalDataSeriesIndex.zero, TimestampIndex(400))).isEqualTo(32.0)
     assertThat(downSampledBucket.chunk.getMin(DecimalDataSeriesIndex.zero, TimestampIndex(400))).isEqualTo(31.0)
     assertThat(downSampledBucket.chunk.getMax(DecimalDataSeriesIndex.zero, TimestampIndex(400))).isEqualTo(33.0)
-
-    if (false) {
-      println(downSampledBucket.chunk.toString())
-    }
   }
 }
