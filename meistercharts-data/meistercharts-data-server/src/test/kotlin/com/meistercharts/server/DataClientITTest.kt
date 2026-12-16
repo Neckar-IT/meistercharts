@@ -29,7 +29,6 @@ import io.ktor.http.*
 import io.ktor.server.testing.*
 import io.mockk.every
 import io.mockk.mockk
-import io.mockk.slot
 import io.mockk.verify
 import it.neckar.rest.test.*
 import it.neckar.open.http.Url
@@ -45,13 +44,9 @@ class DataClientITTest {
   val descriptor: HistoryBucketDescriptor = HistoryBucketDescriptor.forTimestamp(1.5927516E12, range)
   val mockBucket: HistoryBucket = MockSinusHistoryStorage().get(descriptor)
 
-
   @Test
   fun testGet(): Unit = testApplication {
-    val slotDescriptor = slot<HistoryBucketDescriptor>()
-    every { mockStorage.get(capture(slotDescriptor)) } answers {
-      MockSinusHistoryStorage().get(descriptor)
-    }
+    every { mockStorage.get(descriptor) } returns mockBucket
 
     application {
       historyRouting(mockStorage, ClientUpdatesSupport.create())
@@ -63,15 +58,8 @@ class DataClientITTest {
     }, Url.localhostHttp(80))
     val receivedBucket = client.get(descriptor.bucketRange, descriptor.start)
 
-    if (receivedBucket != null) {
-      assertThat(receivedBucket.start).isEqualTo(descriptor.start)
-      assertThat(receivedBucket.bucketRange).isEqualTo(descriptor.bucketRange)
-      assertThat(receivedBucket.descriptor.end).isEqualTo(descriptor.end)
-    }
-
-    verify {
-      mockStorage.get(descriptor)
-    }
+    assertThat(receivedBucket).isNotNull().prop(HistoryBucket::descriptor).isEqualTo(descriptor)
+    verify { mockStorage.get(descriptor) }
   }
 
   @Test
@@ -119,9 +107,6 @@ class DataClientITTest {
 
   @Test
   fun testPost(): Unit = testApplication {
-    val slotBucket = slot<HistoryBucket>()
-    every { mockStorage.storeWithoutCache(capture(slotBucket), any()) } answers {}
-
     application {
       historyRouting(mockStorage, ClientUpdatesSupport.create())
       installJsonSupportForTests()

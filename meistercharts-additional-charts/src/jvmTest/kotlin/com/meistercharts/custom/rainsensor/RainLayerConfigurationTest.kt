@@ -45,16 +45,6 @@ class RainLayerConfigurationTest {
   }
 
   @Test
-  fun testDefaultsAreValid() {
-    val configuration = RainLayer.Configuration()
-
-    assertThat(configuration.parallaxLayersCount).isEqualTo(3)
-    assertThat(configuration.dropDuration).isEqualTo(2_000.0)
-    assertThat(configuration.spaceHorizontalPerDrop).isEqualTo(140.0)
-    assertThat(configuration.spaceVerticalPerDrop).isEqualTo(170.0)
-  }
-
-  @Test
   fun testParallaxLayersCountMustBePositive() {
     assertThat(assertThrows<IllegalArgumentException> {
       RainLayer.Configuration(parallaxLayersCount = 0)

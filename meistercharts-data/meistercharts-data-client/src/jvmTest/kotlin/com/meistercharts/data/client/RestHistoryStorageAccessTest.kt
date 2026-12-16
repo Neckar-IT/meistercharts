@@ -28,8 +28,6 @@ import com.meistercharts.time.TimeRanges
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
-import io.mockk.slot
-import it.neckar.open.collections.cache
 import kotlinx.coroutines.*
 import kotlinx.coroutines.test.*
 import org.junit.jupiter.api.AfterEach
@@ -52,9 +50,11 @@ class RestHistoryStorageAccessTest {
     Dispatchers.setMain(StandardTestDispatcher())
   }
 
+  @OptIn(ExperimentalCoroutinesApi::class)
   @AfterEach
   fun tearDown() {
     storageAccess.dispose()
+    Dispatchers.resetMain()
   }
 
   @Test
@@ -77,20 +77,22 @@ class RestHistoryStorageAccessTest {
   }
 
   @Test
-  suspend fun testGetUpdate(): Unit = coroutineScope {
-    storageAccess = RestHistoryStorageAccess(mockClient, this)
-
-    val slotDescriptor = slot<HistoryBucketDescriptor>()
+  fun testUpdateEvictsTheCachedBucket() = runTest {
+    storageAccess = RestHistoryStorageAccess(mockClient, requestScope = this, updateScope = backgroundScope)
+    coEvery {
+      mockClient.get(descriptor)
+    } returns MockSinusHistoryStorage().get(descriptor)
+    assertThat(storageAccess.get(descriptor)).isNull()
+    advanceUntilIdle()
+    assertThat(storageAccess.get(descriptor)).isNotNull()
 
     coEvery {
       mockClient.getUpdates()
-    } returns mutableListOf(HistoryUpdateInfo(SamplingPeriod.EveryHundredMillis, TimeRanges(listOf(TimeRange(1000.0, 2000.0)))))
+    } returns listOf(HistoryUpdateInfo(SamplingPeriod.EveryMillisecond, TimeRanges(listOf(TimeRange(descriptor.start, descriptor.end)))))
+    val _ = storageAccess.getUpdateDescriptors()
+    runCurrent()
 
-    coEvery {
-      mockClient.get(capture(slotDescriptor))
-    } returns MockSinusHistoryStorage().get(descriptor)
-
-    assertThat(storageAccess.getUpdateDescriptors()).isNotNull()
+    assertThat(storageAccess.get(descriptor)).isNull()
   }
 
   /**
@@ -126,14 +128,4 @@ class RestHistoryStorageAccessTest {
     }
     assertThat(storageAccess.get(descriptor)).isNotNull()
   }
-
-  @Test
-  fun testCacheOldValue() {
-    val cache = cache<HistoryBucketDescriptor, HistoryBucket?>("CachedRemoteHistoryStorage", 100)
-    val oldValue = cache.store(descriptor, null)
-    assertThat(oldValue).isEqualTo(null)
-  }
 }
-
-
-

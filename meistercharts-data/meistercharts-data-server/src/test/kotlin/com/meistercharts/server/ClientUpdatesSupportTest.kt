@@ -73,9 +73,6 @@ class ClientUpdatesSupportTest {
 
     list.forEach{ updateInfo ->
       if (updateInfo.samplingPeriod == range.samplingPeriod){
-        if (false) {
-          println(updateInfo.updatedTimeRanges)
-        }
         assertThat(updateInfo.updatedTimeRanges.timeRanges.size).isEqualTo(2) // because update info for mockBucket and mockBucket1 should be merged
         assertThat(updateInfo.updatedTimeRanges.timeRanges).contains(TimeRange(mockBucket2.start, mockBucket2.end))
         assertThat(updateInfo.updatedTimeRanges.timeRanges).contains(TimeRange(mockBucket.start, mockBucket1.end))

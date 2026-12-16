@@ -1,6 +1,7 @@
 import com.diffplug.gradle.spotless.SpotlessExtension
 import dev.detekt.gradle.extensions.DetektExtension
 import it.neckar.ci.Cron
+import it.neckar.ci.ScheduleVariable
 import it.neckar.gradle.Plugins
 import it.neckar.open.generated.GeneratedFileCommentSyntax
 import it.neckar.open.generated.GeneratedFileMarker
@@ -153,4 +154,6 @@ delivery {
     retention = Retention.HoldsCurrentState
     conditions(DeliveryConditions.PipelineIsGreen)
   }
+
+  schedule("Run Meistercharts E2E Tests", Cron("0 1 * * *"), ScheduleVariable.RunMeisterchartsE2eTests)
 }

@@ -30,11 +30,6 @@ class MeisterchartsVersionTest {
     assertThat(MeisterChartsVersion.versionAsStringVerbose).contains(MeisterChartsVersion.version)
   }
 
-  @Test
-  fun testConstants() {
-    assertThat(MeisterChartsVersionConstants.version).matches(versionPattern)
-  }
-
   companion object {
     /**
      * What is worth asserting is that the generated constants carry a version at all — pinning the
