@@ -19,7 +19,9 @@ plugins {
   npmBundle
 }
 
-val meisterchartsVersion: String by project
+// The export of MeisterCharts names the version in gradle.properties, the monorepo in meistercharts.version at its root.
+val meisterchartsVersion: String = providers.gradleProperty("meisterchartsVersion")
+  .orElse(providers.fileContents(isolated.rootProject.projectDirectory.file("meistercharts.version")).asText.map { it.trim() }).get()
 val npmTag: String = if (meisterchartsVersion.contains("-SNAPSHOT")) "snapshot" else "latest"
 
 kotlin {

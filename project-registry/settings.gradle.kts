@@ -44,8 +44,11 @@ rootProject.name = "meistercharts-project-registry"
 if (buildplatformVersion == null) {
   // The registry types that `meistercharts-projects` instantiates, from the sources of the monorepo.
   includeBuild("../../../buildplatform")
-  // `open-projects`, which `registry` depends on, from the sources of the monorepo.
-  includeBuild("../../project-registry") { name = "open-project-registry" }
+  // `open-projects`, which `registry` depends on, from the sources of the monorepo. Inside a composite open-project-registry
+  // includes this build already, and Isolated Projects rejects the cycle of a second edge.
+  if (gradle.parent == null) {
+    includeBuild("../../project-registry") { name = "open-project-registry" }
+  }
 } else {
   // The build scripts name the artifacts of the build platform and `open-projects` without a version, as inside the monorepo. A constraint
   // on `api` gives them the version of the release the export names, also in the build that puts `registry` on its classpath. The build

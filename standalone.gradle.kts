@@ -9,7 +9,7 @@ subprojects {
   // The rules MeisterCharts relaxes, on top of the configuration of the build platform, as inside the monorepo.
   pluginManager.withPlugin("dev.detekt") {
     extensions.configure<DetektExtension> {
-      config.from(rootProject.file("config/detekt/detekt-meistercharts.yml"))
+      config.from(isolated.rootProject.projectDirectory.asFile.resolve("config/detekt/detekt-meistercharts.yml"))
     }
   }
 }
