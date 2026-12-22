@@ -96,7 +96,7 @@ allprojects {
   }
 }
 
-tasks.register("generateFiddleExamplesUrl") {
+tasks.register("writeFiddleLinks") {
   val fiddleBaseUrl = "https://jsfiddle.net/gh/get/library/pure/Neckar-IT/meistercharts/tree/main/meistercharts-examples/fiddles/"
   val scriptDir = file("meistercharts-examples/fiddles")
   val buildDir = file("meistercharts-examples/build")
@@ -106,7 +106,7 @@ tasks.register("generateFiddleExamplesUrl") {
     fiddleDemoAdoc.printWriter().use { out ->
       out.print(
         GeneratedFileMarker(
-          by = "generateFiddleExamplesUrl",
+          by = "writeFiddleLinks",
           source = "meistercharts-examples/fiddles (one line per demo directory)",
           regenerateHint = "Add or remove a demo directory and re-run the task.",
         ).render(GeneratedFileCommentSyntax.XmlComment)
