@@ -29,11 +29,6 @@ enum class DemoCategory(
   Lizergy(Visibility.Public),
 
   /**
-   * Demos for BioExP
-   */
-  Bioexp(Visibility.Public),
-
-  /**
    * Demos for Automation customers
    */
   Automation(Visibility.Public),

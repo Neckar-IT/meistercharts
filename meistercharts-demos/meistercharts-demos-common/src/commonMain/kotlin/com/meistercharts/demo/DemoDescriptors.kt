@@ -201,7 +201,6 @@ import com.meistercharts.demo.descriptors.QRPositionDiagramGestaltDemoDescriptor
 import com.meistercharts.demo.descriptors.RadialColorGradientDemoDescriptor
 import com.meistercharts.demo.descriptors.RainLayerDemoDescriptor
 import com.meistercharts.demo.descriptors.RainSensorGestaltDemoDescriptor
-import com.meistercharts.demo.descriptors.RbcBarChartDemoDescriptor
 import com.meistercharts.demo.descriptors.RectangleEnumStripePainterDemoDescriptor
 import com.meistercharts.demo.descriptors.RefreshDemoDescriptor
 import com.meistercharts.demo.descriptors.ResizeByHandlesLayerDemoDescriptor
@@ -390,7 +389,6 @@ object DemoDescriptors {
     ValueAxisHudLayerInteractionDemoDescriptor(),
     ValueAxisHudLayerZOrderDemoDescriptor(),
     RainLayerDemoDescriptor(),
-    RbcBarChartDemoDescriptor(),
     VisualizeTouchesDemoDescriptor(),
     TouchSingleTapDemoDescriptor(),
     TouchDoubleTapDemoDescriptor(),
