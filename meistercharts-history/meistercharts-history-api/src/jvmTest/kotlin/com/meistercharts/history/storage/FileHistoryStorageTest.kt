@@ -131,4 +131,84 @@ class FileHistoryStorageTest {
     assertThat(updates.size).isEqualTo(1)
     assertThat(updates[0].start).isEqualTo(mockBucket.start)
   }
+
+  @Test
+  fun `each bucket range has its own directory layout`(@TempDir baseDir: File) {
+    val storage = FileHistoryStorage(baseDir, JsonFormat.Wire)
+
+    //Stored histories are found again only as long as these paths stay
+    val paths = HistoryBucketRange.entries.map { range ->
+      storage.getFile(HistoryBucketDescriptor.forTimestamp(timestamp, range)).relativeTo(baseDir).invariantSeparatorsPath
+    }
+
+    assertThat(paths).containsExactly(
+      "HundredMillis/2020/6/21/14/46/35/300.json",
+      "FiveSeconds/2020/6/21/14/46/35.json",
+      "OneMinute/2020/6/21/14/46.json",
+      "TenMinutes/2020/6/21/14/40.json",
+      "OneHour/2020/6/21/14.json",
+      "SixHours/2020/6/21/12.json",
+      "OneDay/2020/6/21.json",
+      "ThirtyDays/2020/614.json",
+      "OneQuarter/2020/204.json",
+      "OneYear/51.json",
+      "FiveYears/10.json",
+      "ThirtyYears/1.json",
+      "NinetyYears/0.json",
+      "SevenHundredTwentyYears/0.json",
+    )
+  }
+
+  @Test
+  fun `a bucket that was never stored is absent`(@TempDir baseDir: File) {
+    val storage = FileHistoryStorage(baseDir, JsonFormat.Wire)
+    val stored = MockSinusHistoryStorage().get(descriptor)
+    val neverStored = descriptor.next()
+    storage.storeWithoutCache(stored, HistoryUpdateInfo.from(descriptor))
+
+    assertThat(storage.get(neverStored)).isNull()
+    assertThat(storage.get(listOf(neverStored, descriptor)).map { it.descriptor }).containsExactly(descriptor)
+  }
+
+  @Test
+  fun `storing and deleting a bucket notifies the observers`(@TempDir baseDir: File) {
+    val storage = FileHistoryStorage(baseDir, JsonFormat.Wire)
+    val updateInfo = HistoryUpdateInfo.from(descriptor)
+    val filePresentAtUpdate = mutableListOf<Pair<HistoryUpdateInfo, Boolean>>()
+    storage.observe { filePresentAtUpdate.add(it to storage.getFile(descriptor).exists()) }
+
+    storage.storeWithoutCache(MockSinusHistoryStorage().get(descriptor), updateInfo)
+    storage.delete(descriptor)
+
+    assertThat(filePresentAtUpdate).containsExactly(updateInfo to true, updateInfo to false)
+    assertThat(storage.get(descriptor)).isNull()
+  }
+
+  @Test
+  fun `a delete that leaves the data on disk fails and notifies nobody`(@TempDir baseDir: File) {
+    val storage = FileHistoryStorage(baseDir, JsonFormat.Wire)
+    val updates = mutableListOf<HistoryUpdateInfo>()
+    storage.observe { updates.add(it) }
+    //A directory with content is the one path File.delete refuses for every user, root included
+    storage.getFile(descriptor).resolve("content").mkdirs()
+
+    assertFailure { storage.delete(descriptor) }
+      .isInstanceOf<IllegalStateException>()
+      .messageContains("Failed to delete history bucket file <${storage.getFile(descriptor).absolutePath}>")
+
+    assertThat(updates).isEmpty()
+  }
+
+  @Test
+  fun `a base directory that does not exist is refused`(@TempDir baseDir: File) {
+    val missing = baseDir.resolve("missing")
+
+    assertFailure { FileHistoryStorage(missing, JsonFormat.Wire) }
+      .isInstanceOf<IllegalArgumentException>()
+      .hasMessage("Invalid base dir: <${missing.absolutePath}>")
+  }
+
+  //2020-06-21T14:46:35.300Z
+  private val timestamp: Double = 1_592_750_795_300.0
+  private val descriptor: HistoryBucketDescriptor = HistoryBucketDescriptor.forTimestamp(timestamp, HistoryBucketRange.HundredMillis)
 }
