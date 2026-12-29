@@ -15,22 +15,44 @@
  */
 package com.meistercharts.fx
 
-import com.google.common.io.ByteStreams
 import com.meistercharts.canvas.Image
 import com.meistercharts.canvas.JvmImageLoader
 import com.meistercharts.events.ImageLoadedEventBroker
 import com.meistercharts.fx.canvas.create
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.cio.CIO
+import io.ktor.client.plugins.HttpTimeout
+import io.ktor.client.request.get
+import io.ktor.client.request.header
+import io.ktor.client.statement.bodyAsBytes
+import io.ktor.http.HttpHeaders
 import it.neckar.open.http.Url
-import it.neckar.open.http.toURL
 import javafx.application.Platform
+import kotlinx.coroutines.runBlocking
 import java.io.ByteArrayInputStream
-import java.net.HttpURLConnection
 import kotlin.concurrent.thread
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * Loader for JVM images using JavaFX
  */
-class ImageLoaderFX : JvmImageLoader {
+class ImageLoaderFX(
+  /**
+   * Bounds one download from the connect to the last byte
+   */
+  requestTimeout: Duration = 2.minutes,
+) : JvmImageLoader {
+  private val httpClient: HttpClient = HttpClient(CIO) {
+    expectSuccess = true
+    install(HttpTimeout) {
+      connectTimeoutMillis = StallTimeout.inWholeMilliseconds
+      socketTimeoutMillis = StallTimeout.inWholeMilliseconds
+      requestTimeoutMillis = requestTimeout.inWholeMilliseconds
+    }
+  }
+
   override fun loadImage(url: Url, callback: (Image) -> Unit) {
     //The thread handle is intentionally discarded - the thread terminates on its own after
     //calling the callback. Captured in a named val to satisfy the return-value checker.
@@ -44,24 +66,26 @@ class ImageLoaderFX : JvmImageLoader {
         }
 
         else -> {
-          val connection = url.toURL().openConnection() as HttpURLConnection
-          connection.requestMethod = "GET"
-          connection.setRequestProperty("User-Agent", "Neckar IT GmbH, MeisterCharts, info@neckar.it, +49 (0)7473 - 959 49 60")
-          connection.connectTimeout = 30_000
-          connection.readTimeout = 30_000
+          val javaFxImage = javafx.scene.image.Image(ByteArrayInputStream(runBlocking { download(url) }))
+          val image = Image.create(javaFxImage, javaFxImage.size)
 
-          connection.inputStream.use {
-            val buffer = ByteStreams.toByteArray(it)
-            val javaFxImage = javafx.scene.image.Image(ByteArrayInputStream(buffer))
-            val image = Image.create(javaFxImage, javaFxImage.size)
-
-            Platform.runLater {
-              callback(image)
-              ImageLoadedEventBroker.notifyLoaded()
-            }
+          Platform.runLater {
+            callback(image)
+            ImageLoadedEventBroker.notifyLoaded()
           }
         }
       }
     }
+  }
+
+  internal suspend fun download(url: Url): ByteArray {
+    return httpClient.get(url.value) {
+      header(HttpHeaders.UserAgent, "Neckar IT GmbH, MeisterCharts, info@neckar.it, +49 (0)7473 - 959 49 60")
+    }.bodyAsBytes()
+  }
+
+  private companion object {
+    /** Bounds the connect and each pause between two packets */
+    val StallTimeout: Duration = 30.seconds
   }
 }

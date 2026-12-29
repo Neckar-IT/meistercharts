@@ -56,7 +56,6 @@ class FileHistoryStorage(
 
 
   internal val downSamplingService: DownSamplingService<FileHistoryStorage> = DownSamplingService(this)
-  val historyBucketUpdates: MutableList<HistoryBucket> = mutableListOf()
 
   init {
     require(baseDir.isDirectory && baseDir.exists()) {
@@ -189,16 +188,9 @@ class FileHistoryStorage(
 
     file.writeTextWithRename(json.encodeToString(bucket))
 
-    historyBucketUpdates.add(bucket)
-
     observers.fastForEach {
       it(updateInfo)
     }
-  }
-
-  fun getUpdates(): MutableList<HistoryBucket> {
-    val copy = historyBucketUpdates.toMutableList()
-    return copy.also { historyBucketUpdates.clear() }
   }
 
   override fun delete(descriptor: HistoryBucketDescriptor) {

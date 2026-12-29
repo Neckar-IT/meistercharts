@@ -51,6 +51,9 @@ dependencies {
   implementation(project(Projects.open.commons.kotlinCollections))
   implementation(project(Projects.open.commons.logging))
   implementation(libs.slf4j.api)
+  implementation(libs.kotlinx.coroutines.core)
+  implementation(libs.ktor.client.core)
+  implementation(libs.ktor.client.cio)
   implementation(libs.batik.transcoder)
 
   runtimeOnly(libs.batik.codec)

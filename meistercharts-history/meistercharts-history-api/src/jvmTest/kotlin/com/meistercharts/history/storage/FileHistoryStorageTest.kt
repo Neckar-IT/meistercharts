@@ -116,23 +116,6 @@ class FileHistoryStorageTest {
   }
 
   @Test
-  fun testGetUpdates(@TempDir newTempDirectory: File){
-    val json: Json = JsonFormat.Wire
-    val historyStorage = FileHistoryStorage(newTempDirectory,json)
-    val range = HistoryBucketRange.HundredMillis
-    val descriptor: HistoryBucketDescriptor = HistoryBucketDescriptor.forTimestamp(1.5927516E12, range)
-    val mockBucket = MockSinusHistoryStorage().get(descriptor)
-    val updateInfo = HistoryUpdateInfo(SamplingPeriod.EveryHundredMillis, TimeRange(1.5927516E12, 1.5927517E12))
-    historyStorage.storeWithoutCache(mockBucket, updateInfo)
-
-    val updates = historyStorage.getUpdates()
-
-    assertThat(updates).isNotEmpty()
-    assertThat(updates.size).isEqualTo(1)
-    assertThat(updates[0].start).isEqualTo(mockBucket.start)
-  }
-
-  @Test
   fun `each bucket range has its own directory layout`(@TempDir baseDir: File) {
     val storage = FileHistoryStorage(baseDir, JsonFormat.Wire)
 
