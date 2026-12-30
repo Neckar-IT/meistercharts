@@ -47,7 +47,6 @@ import it.neckar.events.MouseUpEvent
 import it.neckar.geometry.Coordinates
 import it.neckar.geometry.Direction
 import it.neckar.geometry.Orientation
-import it.neckar.logging.LoggerFactory
 import it.neckar.open.collections.fastForEach
 import it.neckar.open.collections.fastMap
 import it.neckar.open.observable.ObservableObject
@@ -55,7 +54,6 @@ import it.neckar.open.observable.reduceObservables
 import it.neckar.open.provider.SizedProvider
 import it.neckar.open.provider.asMultiProvider
 import it.neckar.open.provider.asSizedProvider
-import it.neckar.open.provider.fastForEachIndexed
 import it.neckar.open.unit.other.px
 
 /**
@@ -128,29 +126,31 @@ class ToolbarLayer(
   }
 
   /**
+   * Marks the button at the given window coordinates as hovered and ends the hover of every other button, painted or not.
+   *
+   * @param coordinates null if the pointer has left the canvas
+   */
+  private fun updateHover(coordinates: @Window Coordinates?) {
+    val hoveredButton = coordinates
+      ?.let { findButtonIndex(it) }
+      ?.let { paintingVariables.buttonsToPaint.valueAt(it.value) }
+
+    configuration.buttons.fastForEach { button ->
+      button.hover(button === hoveredButton)
+    }
+  }
+
+  /**
    * Handle mouse events on buttons
    */
   override val mouseEventHandler: CanvasMouseEventHandler = object : CanvasMouseEventHandler {
     override fun onMove(event: MouseMoveEvent, chartSupport: ChartSupport): EventConsumption {
-      val foundIndex = findButtonIndex(event.coordinates ?: return Ignored)
-
-      //Update all buttons if necessary
-      paintingVariables.buttonsToPaint.fastForEachIndexed { paintableIndexAsInt, button ->
-        val paintableIndex = PaintableIndex(paintableIndexAsInt)
-        button.hover(paintableIndex == foundIndex)
-      }
-
+      updateHover(event.coordinates)
       return Ignored
     }
 
     override fun onDrag(event: MouseDragEvent, chartSupport: ChartSupport): EventConsumption {
-      val foundIndex = findButtonIndex(event.coordinates)
-
-      paintingVariables.buttonsToPaint.fastForEachIndexed { paintableIndexAsInt, button ->
-        val paintableIndex = PaintableIndex(paintableIndexAsInt)
-        button.hover(paintableIndex == foundIndex)
-      }
-
+      updateHover(event.coordinates)
       return Ignored
     }
 
@@ -215,10 +215,8 @@ class ToolbarLayer(
         buttonsToPaint = configuration.highPriorityButtonsProvider
         buttonShowMode = ButtonShowMode.OnlyLowPriority
 
-        logger.warn("Warning! Not implemented correctly!")
-
-        //recalculate the layout for the low priority buttons
-        layouter.calculate(paintingContext, configuration.highPriorityButtonsProvider)
+        //recalculate the layout for the remaining buttons
+        layouter.calculate(paintingContext, configuration.highPriorityButtonsProvider, configuration.anchorDirection)
       } else {
         buttonsToPaint = configuration.allButtonsProvider
         buttonShowMode = ButtonShowMode.All
@@ -233,10 +231,6 @@ class ToolbarLayer(
 
     gc.translate(paintingVariables.anchorX, paintingVariables.anchorY)
     paintingVariables.layouter.paintAllPaintables(paintingContext, paintingVariables.buttonsToPaint.asMultiProvider())
-  }
-
-  companion object {
-    private val logger = LoggerFactory.getLogger("com.meistercharts.algorithms.layers.toolbar.ToolbarLayer")
   }
 
   /**

@@ -43,7 +43,9 @@ import kotlin.time.Duration.Companion.milliseconds
  * One [DownSamplingService] must only be used for exactly one [historyStorage]
  */
 open class DownSamplingService<HistoryStorageType>(val historyStorage: HistoryStorageType) : Disposable where HistoryStorageType : WritableHistoryStorage, HistoryStorageType : ObservableHistoryStorage {
-  private val disposeSupport: DisposeSupport = DisposeSupport()
+  private val disposeSupport: DisposeSupport = DisposeSupport().also {
+    it.onDispose { stopDownSampling() }
+  }
 
   override fun dispose() {
     disposeSupport.dispose()
@@ -158,8 +160,17 @@ open class DownSamplingService<HistoryStorageType>(val historyStorage: HistorySt
   private var scheduleDisposable: Disposable? = null
 
   /**
+   * True once [dirtyRangesCollector] observes [historyStorage].
+   * A history storage never lets go of an observer, so a second registration would record every update twice.
+   */
+  private var observingHistoryStorage: Boolean = false
+
+  /**
    * Schedules the down sampling.
-   * Does nothing if down sampling has already been scheduled
+   * Does nothing if down sampling has already been scheduled.
+   *
+   * The updates of [historyStorage] are recorded from the first call on, also while down sampling is stopped:
+   * scheduling it again catches up on them.
    */
   fun scheduleDownSampling(
     /**
@@ -173,14 +184,16 @@ open class DownSamplingService<HistoryStorageType>(val historyStorage: HistorySt
       return Disposable.noop
     }
 
-    dirtyRangesCollector.observe(historyStorage)
+    check(!disposeSupport.disposed) { "Already disposed" }
 
-    it.neckar.open.time.repeat(downSamplingDelay) {
+    if (!observingHistoryStorage) {
+      observingHistoryStorage = true
+      dirtyRangesCollector.observe(historyStorage)
+    }
+
+    scheduleDisposable = it.neckar.open.time.repeat(downSamplingDelay) {
       //Check for each sampling period if there is work to do
       calculateDownSamplingIfRequired(dirtyRangesCollector)
-    }.also {
-      scheduleDisposable = it
-      disposeSupport.onDispose(it)
     }
 
     return Disposable { stopDownSampling() }

@@ -44,7 +44,7 @@ import it.neckar.logging.LoggerFactory
 import it.neckar.logging.debug
 import it.neckar.open.annotations.Allocates
 import it.neckar.open.annotations.AllocationCost
-import it.neckar.open.annotations.Hot
+import it.neckar.open.annotations.HotPath
 import it.neckar.open.annotations.Slow
 import it.neckar.open.collections.BSearchResult
 import it.neckar.open.collections.DoubleArrayList
@@ -155,7 +155,7 @@ data class HistoryChunk(
   /**
    * Returns true if there are no time stamps in this chunk
    */
-  @Hot
+  @HotPath
   fun isEmpty(): Boolean {
     return timeStampsCount == 0
   }
@@ -191,7 +191,7 @@ data class HistoryChunk(
    * * the exact timestamp ([RecordingType.Measured])
    * * the center of average / bit set
    */
-  @Hot
+  @HotPath
   fun timestampCenter(timeStampIndex: TimestampIndex): @ms Double {
     if (timeStampIndex.value >= timeStamps.size) {
       throw IndexOutOfBoundsException("timeStampIndex: $timeStampIndex too large. Size is ${timeStamps.size}")
@@ -230,7 +230,7 @@ data class HistoryChunk(
   /**
    * Returns the enum value for the given indices
    */
-  @Hot
+  @HotPath
   fun getEnumValue(dataSeriesIndex: EnumDataSeriesIndex, timeStampIndex: TimestampIndex): @MayBeNoValueOrPending HistoryEnumSet {
     return values.getEnumValue(dataSeriesIndex, timeStampIndex)
   }
@@ -239,7 +239,7 @@ data class HistoryChunk(
    * Returns the reference entry id (measured or most-of-the-time).
    *
    */
-  @Hot
+  @HotPath
   fun getReferenceEntryId(dataSeriesIndex: ReferenceEntryDataSeriesIndex, timeStampIndex: TimestampIndex): @MayBeNoValueOrPending ReferenceEntryId {
     return values.getReferenceEntryId(dataSeriesIndex, timeStampIndex)
   }
@@ -248,12 +248,12 @@ data class HistoryChunk(
    * Returns the count of different IDs.
    * Returns [ReferenceEntryDifferentIdsCount.one] for measured values.
    */
-  @Hot
+  @HotPath
   fun getReferenceEntryIdsCount(dataSeriesIndex: ReferenceEntryDataSeriesIndex, timeStampIndex: TimestampIndex): @MayBeNoValueOrPending ReferenceEntryDifferentIdsCount {
     return values.getReferenceEntryDifferentIdsCount(dataSeriesIndex, timeStampIndex)
   }
 
-  @Hot
+  @HotPath
   fun getReferenceEntryStatus(dataSeriesIndex: ReferenceEntryDataSeriesIndex, timeStampIndex: TimestampIndex): @MayBeNoValueOrPending HistoryEnumSet {
     return values.getReferenceEntryStatus(dataSeriesIndex, timeStampIndex)
   }
@@ -287,7 +287,7 @@ data class HistoryChunk(
   /**
    * Returns the enum value that has been measured *most* of the time
    */
-  @Hot
+  @HotPath
   fun getEnumOrdinalMostTime(dataSeriesIndex: EnumDataSeriesIndex, timeStampIndex: TimestampIndex): @MayBeNoValueOrPending HistoryEnumOrdinal {
     return values.getEnumOrdinalMostTime(dataSeriesIndex, timeStampIndex)
   }
@@ -357,7 +357,7 @@ data class HistoryChunk(
    * ## Calculation of negative values
    * The returned index is calculated as: (-(potential insertion index) - 1)
    */
-  @Hot
+  @HotPath
   fun bestTimestampIndexFor(@ms timeStamp: Double): BSearchResult {
     return timeStamps.binarySearch(timeStamp)
   }
@@ -421,7 +421,7 @@ data class HistoryChunk(
   /**
    * Returns the [ReferenceEntryData] for the provided [dataSeriesIndex] and [id]
    */
-  @Hot
+  @HotPath
   fun getReferenceEntryData(dataSeriesIndex: ReferenceEntryDataSeriesIndex, id: ReferenceEntryId): ReferenceEntryData? {
     return values.getReferenceEntryData(dataSeriesIndex, id)
   }
@@ -571,103 +571,59 @@ data class HistoryChunk(
     //The configurations must match - if they don't we can't merge them
     require(configuration == other.configuration) { "Configurations do not match: $configuration - ${other.configuration}." }
 
-    val decimalDataSeriesCount = configuration.decimalDataSeriesCount
-    val enumDataSeriesCount = configuration.enumDataSeriesCount
-    val referenceEntryDataSeriesCount = configuration.referenceEntryDataSeriesCount
-
     require(recordingType == other.recordingType) { "recordingType must match. Was $recordingType - ${other.recordingType}" }
 
     //At the moment this method is only used for measured chunks, we can not merge calculate chunks at the moment
     require(recordingType == RecordingType.Measured) { "only supported for RecordingType.Measured at the moment" }
     require(other.recordingType == RecordingType.Measured) { "only supported for RecordingType.Measured at the moment" }
 
+    //Cut both chunks first: from here on every row of both chunks belongs to the result
+    val relevantOther = other.rangeOrNull(start, end) ?: return this.rangeOrNull(start, end)
+    val relevantThis = this.rangeOrNull(start, end) ?: return relevantOther
 
-    //First test some (simple) special cases
-    if (other.isEmpty() || other.containsAny(start, end).not()) {
-      //other is empty or does not contain relevant data, just return this
-      return this.range(start, end)
+    return when {
+      relevantThis.lastTimeStamp() < relevantOther.firstTimeStamp() -> relevantThis.append(relevantOther)
+      relevantOther.lastTimeStamp() < relevantThis.firstTimeStamp() -> relevantOther.append(relevantThis)
+      else -> relevantThis.mergeOverlapping(relevantOther)
     }
+  }
 
-    if (this.isEmpty()) {
-      //This is empty (but other is *not*), just return other
-      return other.range(start, end)
+  /**
+   * Returns the rows within the given range - or null if there are none
+   */
+  @Allocates(AllocationCost.Linear)
+  private fun rangeOrNull(start: @Inclusive @ms Double, end: @Exclusive @ms Double): HistoryChunk? {
+    if (isEmpty()) {
+      return null
     }
+    return range(start, end)
+  }
 
-    //Check if other is completely after this
-    if (this.lastTimeStamp() < other.firstTimeStamp()) {
-      //Just append the other chunk to this
-      return append(other, start, end)
-    }
-
-    //Check if other is completely before this
-    if (other.lastTimeStamp() < this.firstTimeStamp()) {
-      //Just append this to the other timestamp
-      return other.append(this, start, end)
-    }
-
-
-    //
-    //ATTENTION: we know for sure, that we *have* to merge the chunks. All other cases have been handled above
-    //
-
-    //Calculate the timestamp indices that shall be used from this and other
-
-    val thisStartIndex = this.bestTimestampIndexFor(start).nearIndex
-    @Inclusive val thisEndIndex: Int = this.bestTimestampIndexFor(end).let {
-      if (it.found) {
-        //endFromOther is exclusive - use the previous entry
-        it.index - 1
-      } else {
-        it.nearIndex - 1
-      }
-    }
-
-    if (thisEndIndex == -1) {
-      throw IllegalStateException("no index to add from this! $thisStartIndex - $thisEndIndex")
-    }
-
-    //Find the first index that is same or greater than start
-    val otherStartIndex = other.bestTimestampIndexFor(start).nearIndex
-
-    @Inclusive val otherEndIndex: Int = other.bestTimestampIndexFor(end).let {
-      if (it.found) {
-        //endFromOther is exclusive - use the previous entry
-        it.index - 1
-      } else {
-        it.nearIndex - 1
-      }
-    }
-
-    if (otherEndIndex == -1) {
-      throw IllegalStateException("no index to add from other! $otherStartIndex - $otherEndIndex")
-    }
-
-    //Collect all timestamps
-    val thisRelevantTimeStamps = this.timeStamps.copyOfRange(thisStartIndex, thisEndIndex + 1)
-    val otherRelevantTimeStamps = other.timeStamps.copyOfRange(otherStartIndex, otherEndIndex + 1)
-
-    //Contains all unique relevant time stamps
-    val uniqueRelevantTimeStamps = buildSet<@ms Double> {
-      thisRelevantTimeStamps.fastForEach {
+  /**
+   * Merges all rows of this and [other] sorted by their timestamps.
+   * If both contain the same timestamp, the row of this is used.
+   */
+  @Allocates(AllocationCost.Linear)
+  private fun mergeOverlapping(other: HistoryChunk): HistoryChunk {
+    //Contains all unique time stamps
+    val uniqueTimeStamps = buildSet<@ms Double> {
+      timeStamps.fastForEach {
         add(it)
       }
-      otherRelevantTimeStamps.fastForEach {
+      other.timeStamps.fastForEach {
         add(it)
       }
     }
 
     //merge the data
-    @ms val mergedTimeStampsBuilder = DoubleArrayList(uniqueRelevantTimeStamps.size)
-    val mergedHistoryValuesBuilder = HistoryValuesBuilder(decimalDataSeriesCount, enumDataSeriesCount, referenceEntryDataSeriesCount, uniqueRelevantTimeStamps.size, recordingType)
+    @ms val mergedTimeStampsBuilder = DoubleArrayList(uniqueTimeStamps.size)
+    val mergedHistoryValuesBuilder = HistoryValuesBuilder(decimalDataSeriesCount, enumDataSeriesCount, referenceEntryDataSeriesCount, uniqueTimeStamps.size, recordingType)
 
     var mergedHistoryValuesTimestampIndex = TimestampIndex(0)
 
 
-    var thisRelevantTimeStampIndex = TimestampIndex(0)
-    var otherRelevantTimeStampIndex = TimestampIndex(0)
-
-    val thisRelevantTimestampsSize = thisRelevantTimeStamps.size
-    val otherRelevantTimestampsSize = otherRelevantTimeStamps.size
+    var thisTimeStampIndex = TimestampIndex(0)
+    var otherTimeStampIndex = TimestampIndex(0)
 
 
     /**
@@ -675,35 +631,35 @@ data class HistoryChunk(
      * This method also increases the indices
      */
     fun addRowFromThis() {
-      @ms val thisRelevantTimeStamp = thisRelevantTimeStamps.getTimestamp(thisRelevantTimeStampIndex)
+      @ms val thisTimeStamp = this.timeStamps.getTimestamp(thisTimeStampIndex)
 
       //Add the timestamp
-      mergedTimeStampsBuilder.add(thisRelevantTimeStamp)
+      mergedTimeStampsBuilder.add(thisTimeStamp)
 
       //Add the decimal values
       this.copyDecimalValuesTo(
         mergedHistoryValuesBuilder,
         HistoryValues.calculateStartIndex(decimalDataSeriesCount.value, mergedHistoryValuesTimestampIndex),
-        HistoryValues.calculateStartIndex(decimalDataSeriesCount.value, thisRelevantTimeStampIndex),
-        HistoryValues.calculateStartIndex(decimalDataSeriesCount.value, thisRelevantTimeStampIndex + 1),
+        HistoryValues.calculateStartIndex(decimalDataSeriesCount.value, thisTimeStampIndex),
+        HistoryValues.calculateStartIndex(decimalDataSeriesCount.value, thisTimeStampIndex + 1),
       )
 
       this.copyEnumValuesTo(
         mergedHistoryValuesBuilder,
         HistoryValues.calculateStartIndex(enumDataSeriesCount.value, mergedHistoryValuesTimestampIndex),
-        HistoryValues.calculateStartIndex(enumDataSeriesCount.value, thisRelevantTimeStampIndex),
-        HistoryValues.calculateStartIndex(enumDataSeriesCount.value, thisRelevantTimeStampIndex + 1)
+        HistoryValues.calculateStartIndex(enumDataSeriesCount.value, thisTimeStampIndex),
+        HistoryValues.calculateStartIndex(enumDataSeriesCount.value, thisTimeStampIndex + 1)
       )
 
       this.copyReferenceEntryValuesTo(
         mergedHistoryValuesBuilder,
         HistoryValues.calculateStartIndex(referenceEntryDataSeriesCount.value, mergedHistoryValuesTimestampIndex),
-        HistoryValues.calculateStartIndex(referenceEntryDataSeriesCount.value, thisRelevantTimeStampIndex),
-        HistoryValues.calculateStartIndex(referenceEntryDataSeriesCount.value, thisRelevantTimeStampIndex + 1),
+        HistoryValues.calculateStartIndex(referenceEntryDataSeriesCount.value, thisTimeStampIndex),
+        HistoryValues.calculateStartIndex(referenceEntryDataSeriesCount.value, thisTimeStampIndex + 1),
       )
 
       //Increase the indices
-      thisRelevantTimeStampIndex++
+      thisTimeStampIndex++
       mergedHistoryValuesTimestampIndex++
     }
 
@@ -712,41 +668,41 @@ data class HistoryChunk(
      * This method also increases the indices
      */
     fun addRowFromOther() {
-      @ms val otherRelevantTimeStamp = otherRelevantTimeStamps.getTimestamp(otherRelevantTimeStampIndex)
+      @ms val otherTimeStamp = other.timeStamps.getTimestamp(otherTimeStampIndex)
 
       //Add the timestamp
-      mergedTimeStampsBuilder.add(otherRelevantTimeStamp)
+      mergedTimeStampsBuilder.add(otherTimeStamp)
 
       other.copyDecimalValuesTo(
         mergedHistoryValuesBuilder,
         HistoryValues.calculateStartIndex(decimalDataSeriesCount.value, mergedHistoryValuesTimestampIndex),
-        HistoryValues.calculateStartIndex(decimalDataSeriesCount.value, otherRelevantTimeStampIndex),
-        HistoryValues.calculateStartIndex(decimalDataSeriesCount.value, otherRelevantTimeStampIndex + 1),
+        HistoryValues.calculateStartIndex(decimalDataSeriesCount.value, otherTimeStampIndex),
+        HistoryValues.calculateStartIndex(decimalDataSeriesCount.value, otherTimeStampIndex + 1),
       )
 
       other.copyEnumValuesTo(
         mergedHistoryValuesBuilder,
         HistoryValues.calculateStartIndex(enumDataSeriesCount.value, mergedHistoryValuesTimestampIndex),
-        HistoryValues.calculateStartIndex(enumDataSeriesCount.value, otherRelevantTimeStampIndex),
-        HistoryValues.calculateStartIndex(enumDataSeriesCount.value, otherRelevantTimeStampIndex + 1),
+        HistoryValues.calculateStartIndex(enumDataSeriesCount.value, otherTimeStampIndex),
+        HistoryValues.calculateStartIndex(enumDataSeriesCount.value, otherTimeStampIndex + 1),
       )
 
       other.copyReferenceEntryValuesTo(
         mergedHistoryValuesBuilder,
         HistoryValues.calculateStartIndex(referenceEntryDataSeriesCount.value, mergedHistoryValuesTimestampIndex),
-        HistoryValues.calculateStartIndex(referenceEntryDataSeriesCount.value, otherRelevantTimeStampIndex),
-        HistoryValues.calculateStartIndex(referenceEntryDataSeriesCount.value, otherRelevantTimeStampIndex + 1),
+        HistoryValues.calculateStartIndex(referenceEntryDataSeriesCount.value, otherTimeStampIndex),
+        HistoryValues.calculateStartIndex(referenceEntryDataSeriesCount.value, otherTimeStampIndex + 1),
       )
 
       //Increase the indices
-      otherRelevantTimeStampIndex++
+      otherTimeStampIndex++
       mergedHistoryValuesTimestampIndex++
     }
 
 
     while (true) {
-      val thisTimeStampAvailable = thisRelevantTimeStampIndex < thisRelevantTimestampsSize
-      val otherTimeStampAvailable = otherRelevantTimeStampIndex < otherRelevantTimestampsSize
+      val thisTimeStampAvailable = thisTimeStampIndex < this.timeStampsCount
+      val otherTimeStampAvailable = otherTimeStampIndex < other.timeStampsCount
 
       if (thisTimeStampAvailable.not() && otherTimeStampAvailable.not()) {
         //No timestamps available, anymore
@@ -771,30 +727,30 @@ data class HistoryChunk(
 
       //Third case: *BOTH* are available
 
-      @ms val thisRelevantTimeStamp = thisRelevantTimeStamps.getTimestamp(thisRelevantTimeStampIndex)
-      @ms val otherRelevantTimeStamp = otherRelevantTimeStamps.getTimestamp(otherRelevantTimeStampIndex)
+      @ms val thisTimeStamp = this.timeStamps.getTimestamp(thisTimeStampIndex)
+      @ms val otherTimeStamp = other.timeStamps.getTimestamp(otherTimeStampIndex)
 
       //Find the smaller one
       when {
-        thisRelevantTimeStamp == otherRelevantTimeStamp -> {
+        thisTimeStamp == otherTimeStamp -> {
           //if both values are the same, just use *this*
           addRowFromThis()
           //but also increase the index for other!
-          otherRelevantTimeStampIndex++
+          otherTimeStampIndex++
         }
 
-        thisRelevantTimeStamp < otherRelevantTimeStamp -> {
+        thisTimeStamp < otherTimeStamp -> {
           //this is smaller - or same!
           addRowFromThis()
         }
 
-        thisRelevantTimeStamp > otherRelevantTimeStamp -> {
+        thisTimeStamp > otherTimeStamp -> {
           //this is smaller - or same!
           addRowFromOther()
         }
 
         else -> {
-          throw IllegalStateException("invalid state $thisRelevantTimeStamp -- $otherRelevantTimeStamp")
+          throw IllegalStateException("invalid state $thisTimeStamp -- $otherTimeStamp")
         }
       }
     }
@@ -802,9 +758,9 @@ data class HistoryChunk(
     //The merged time stamps
     val mergedTimeStamps = mergedTimeStampsBuilder.toDoubleArray()
 
-    require(mergedTimeStamps.size == uniqueRelevantTimeStamps.size) {
-      "Expected ${uniqueRelevantTimeStamps.size} timestamps - but got ${mergedTimeStamps.size} - missing ${
-        uniqueRelevantTimeStamps.toHashSet().also {
+    require(mergedTimeStamps.size == uniqueTimeStamps.size) {
+      "Expected ${uniqueTimeStamps.size} timestamps - but got ${mergedTimeStamps.size} - missing ${
+        uniqueTimeStamps.toHashSet().also {
           it.removeAll(mergedTimeStamps.asIterable().toSet())
         }
       }"
@@ -814,121 +770,54 @@ data class HistoryChunk(
     mergedHistoryValuesBuilder.referenceEntriesDataMapBuilder.storeAll(other.getReferenceEntryDataSet(mergedHistoryValuesBuilder.referenceEntryIds))
     mergedHistoryValuesBuilder.referenceEntriesDataMapBuilder.storeAll(this.getReferenceEntryDataSet(mergedHistoryValuesBuilder.referenceEntryIds))
 
-    return HistoryChunk(other.configuration, mergedTimeStamps, mergedHistoryValuesBuilder.build(), RecordingType.Measured).also {
-      //verify the created chunk - must be within start/end
-      require(it.firstTimeStamp() >= start) { "Invalid first time stamp <${it.firstTimeStamp()} - must be greater/equal to start $start" }
-      require(it.lastTimeStamp() < end) { "Invalid last time stamp <${it.lastTimeStamp()} - must be smaller than end $end" }
-    }
+    return HistoryChunk(other.configuration, mergedTimeStamps, mergedHistoryValuesBuilder.build(), RecordingType.Measured)
   }
 
   /**
-   * Merges this with [other] by appending [other] at the end.
+   * Merges this with [other] by appending all rows of [other] at the end.
    *
-   * This method must only be called if [other] is *after *this.
-   *
-   * The returning chunk will only contain data between [start] and [end]
+   * This method must only be called if [other] is *after* this.
    */
   @Allocates(AllocationCost.Linear)
-  internal fun append(other: HistoryChunk, start: @Inclusive Double, end: @Exclusive Double): HistoryChunk? {
+  private fun append(other: HistoryChunk): HistoryChunk {
     require(this.lastTimeStamp() < other.firstTimeStamp()) {
       "other must be after this"
     }
 
-    //Find the first index that is same or greater than start
-    val otherStartIndex = TimestampIndex(other.bestTimestampIndexFor(start).nearIndex)
-
-    @Inclusive val otherEndIndex: TimestampIndex = TimestampIndex(other.bestTimestampIndexFor(end).let {
-      if (it.found) {
-        //endFromOther is exclusive - use the previous entry
-        it.index - 1
-      } else {
-        it.nearIndex - 1
-      }
-    })
-
-    if (otherEndIndex.isNegative()) {
-      //Nothing to add from other
-      return this.range(start, end)
-    }
-
-
-    //The index for start - in this
-    val thisStartIndex = TimestampIndex(bestTimestampIndexFor(start).nearIndex)
-
-    //The index of end - in this
-    @Inclusive val thisEndIndex = TimestampIndex(bestTimestampIndexFor(end).let {
-      if (it.found) {
-        it.index - 1
-      } else {
-        it.nearIndex - 1
-      }
-    })
-
-    if (thisEndIndex.isNegative()) {
-      throw IllegalArgumentException("No data found. Range: ${start.formatUtc()} - ${end.formatUtc()} ")
-    }
-
-    require(thisStartIndex <= thisEndIndex) {
-      "Invalid startIndex $thisStartIndex and/or endIndex $thisEndIndex"
-    }
-
-    //The number of time stamps from this
-    val timeStampsCountFromThis = thisEndIndex.value - thisStartIndex.value + 1
-    val timeStampsCountFromOther = otherEndIndex.value - otherStartIndex.value + 1
-
-
-    //merge the data - sorting is not necessary
-    @ms val mergedTimeStampsBuilder = DoubleArrayList(timeStampsCountFromThis + timeStampsCountFromOther)
-
-    //Add only the values that fit into start
-    mergedTimeStampsBuilder.add(this.timeStamps.copyOfRange(thisStartIndex, thisEndIndex + 1))
-    mergedTimeStampsBuilder.add(other.timeStamps.copyOfRange(otherStartIndex, otherEndIndex + 1))
-
-    //The merged time stamps
-    val mergedTimeStamps = mergedTimeStampsBuilder.toDoubleArray()
-
-    //Merge the values
+    //sorting is not necessary
+    val mergedTimeStamps = this.timeStamps + other.timeStamps
     val newHistoryValuesBuilder = HistoryValuesBuilder(decimalDataSeriesCount, enumDataSeriesCount, referenceEntryDataSeriesCount, mergedTimeStamps.size, recordingType)
 
-    //Copy my data into the new builder
-    val thisStartArrayIndexDecimal = HistoryValues.calculateStartIndex(decimalDataSeriesCount.value, thisStartIndex)
-    val thisEndArrayIndexDecimal = HistoryValues.calculateStartIndex(decimalDataSeriesCount.value, thisEndIndex + 1)
-    copyDecimalValuesTo(target = newHistoryValuesBuilder, targetOffset = 0, thisStartArrayIndexDecimal = thisStartArrayIndexDecimal, thisEndArrayIndexDecimal = thisEndArrayIndexDecimal)
+    this.copyAllValuesTo(newHistoryValuesBuilder, TimestampIndex.zero)
+    other.copyAllValuesTo(newHistoryValuesBuilder, TimestampIndex(this.timeStampsCount))
 
-    @Inclusive val thisStartArrayIndexEnum = HistoryValues.calculateStartIndex(this.enumDataSeriesCount.value, thisStartIndex)
-    @Inclusive val thisEndArrayIndexEnum = HistoryValues.calculateStartIndex(this.enumDataSeriesCount.value, thisEndIndex + 1)
-    copyEnumValuesTo(target = newHistoryValuesBuilder, targetOffset = 0, thisStartArrayIndexEnum = thisStartArrayIndexEnum, thisEndArrayIndexEnum = thisEndArrayIndexEnum)
+    return HistoryChunk(other.configuration, mergedTimeStamps, newHistoryValuesBuilder.build(), RecordingType.Measured)
+  }
 
-    @Inclusive val thisStartArrayIndexReferenceEntry = HistoryValues.calculateStartIndex(referenceEntryDataSeriesCount.value, thisStartIndex)
-    @Inclusive val thisEndArrayIndexReferenceEntry = HistoryValues.calculateStartIndex(this.referenceEntryDataSeriesCount.value, thisEndIndex + 1)
-    copyReferenceEntryValuesTo(target = newHistoryValuesBuilder, targetOffset = 0, thisStartArrayIndexReferenceEntry = thisStartArrayIndexReferenceEntry, thisEndArrayIndexReferenceEntry = thisEndArrayIndexReferenceEntry)
+  /**
+   * Copies the values of all rows to the provided target, the first row to [targetIndex]
+   */
+  private fun copyAllValuesTo(target: HistoryValuesBuilder, targetIndex: TimestampIndex) {
+    val endIndex = TimestampIndex(timeStampsCount)
 
-    //Copy the data from the other chunk
-    other.copyDecimalValuesTo(
-      target = newHistoryValuesBuilder,
-      targetOffset = thisEndArrayIndexDecimal - thisStartArrayIndexDecimal,
-      thisStartArrayIndexDecimal = HistoryValues.calculateStartIndex(other.decimalDataSeriesCount.value, otherStartIndex),
-      thisEndArrayIndexDecimal = HistoryValues.calculateStartIndex(other.decimalDataSeriesCount.value, otherEndIndex + 1)
+    copyDecimalValuesTo(
+      target = target,
+      targetOffset = HistoryValues.calculateStartIndex(decimalDataSeriesCount.value, targetIndex),
+      thisStartArrayIndexDecimal = 0,
+      thisEndArrayIndexDecimal = HistoryValues.calculateStartIndex(decimalDataSeriesCount.value, endIndex),
     )
-
-    other.copyEnumValuesTo(
-      target = newHistoryValuesBuilder, targetOffset = thisEndArrayIndexEnum - thisStartArrayIndexEnum,
-      thisStartArrayIndexEnum = HistoryValues.calculateStartIndex(other.enumDataSeriesCount.value, otherStartIndex),
-      thisEndArrayIndexEnum = HistoryValues.calculateStartIndex(other.enumDataSeriesCount.value, otherEndIndex + 1)
+    copyEnumValuesTo(
+      target = target,
+      targetOffset = HistoryValues.calculateStartIndex(enumDataSeriesCount.value, targetIndex),
+      thisStartArrayIndexEnum = 0,
+      thisEndArrayIndexEnum = HistoryValues.calculateStartIndex(enumDataSeriesCount.value, endIndex),
     )
-
-    other.copyReferenceEntryValuesTo(
-      target = newHistoryValuesBuilder,
-      targetOffset = thisEndArrayIndexReferenceEntry - thisStartArrayIndexReferenceEntry,
-      thisStartArrayIndexReferenceEntry = HistoryValues.calculateStartIndex(other.referenceEntryDataSeriesCount.value, otherStartIndex),
-      thisEndArrayIndexReferenceEntry = HistoryValues.calculateStartIndex(other.referenceEntryDataSeriesCount.value, otherEndIndex + 1)
+    copyReferenceEntryValuesTo(
+      target = target,
+      targetOffset = HistoryValues.calculateStartIndex(referenceEntryDataSeriesCount.value, targetIndex),
+      thisStartArrayIndexReferenceEntry = 0,
+      thisEndArrayIndexReferenceEntry = HistoryValues.calculateStartIndex(referenceEntryDataSeriesCount.value, endIndex),
     )
-
-    return HistoryChunk(other.configuration, mergedTimeStamps, newHistoryValuesBuilder.build(), RecordingType.Measured).also {
-      //verify the created chunk
-      require(it.firstTimeStamp() >= start) { "Invalid first time stamp <${it.firstTimeStamp().formatUtc()} - must be greater/equal to start ${start.formatUtc()}" }
-      require(it.lastTimeStamp() < end) { "Invalid last time stamp <${it.lastTimeStamp().formatUtc()} - must be smaller than end ${end.formatUtc()}" }
-    }
   }
 
   /**
@@ -1370,7 +1259,7 @@ fun HistoryChunk.timeRange(): TimeRange {
  * * the exact timestamp ([RecordingType.Measured])
  * * the start of average / bit set (set)
  */
-@Hot
+@HotPath
 fun HistoryChunk.timestampStart(
   timeStampIndex: TimestampIndex,
   samplingPeriod: SamplingPeriod,
@@ -1384,7 +1273,7 @@ fun HistoryChunk.timestampStart(
 /**
  * The end time stamp
  */
-@Hot
+@HotPath
 fun HistoryChunk.timestampEnd(
   timeStampIndex: TimestampIndex,
   samplingPeriod: SamplingPeriod,

@@ -22,8 +22,8 @@ import com.meistercharts.axis.LogarithmicAxisTickCalculator
 import com.meistercharts.annotations.Domain
 import it.neckar.open.annotations.AllocationCost
 import it.neckar.open.annotations.Allocates
-import it.neckar.open.annotations.Hot
-import it.neckar.open.annotations.HotAllocation
+import it.neckar.open.annotations.HotPath
+import it.neckar.open.annotations.HotPathAllocation
 import it.neckar.open.collections.DoubleArrayList
 import it.neckar.open.collections.emptyDoubleArray
 
@@ -73,7 +73,7 @@ fun interface TickProvider {
    * Use this variant on the hot path: the built-in providers fill the buffer without allocating
    * a fresh array on every layout pass. The default implementation delegates to [getTicks].
    */
-  @Hot
+  @HotPath
   fun fillTicks(
     lowerValue: @Domain Double,
     upperValue: @Domain Double,
@@ -83,7 +83,7 @@ fun interface TickProvider {
     target: @Domain DoubleArrayList,
   ) {
     target.clear()
-    @HotAllocation("Fallback for custom TickProvider implementations that only implement getTicks - all built-in providers override fillTicks allocation-free")
+    @HotPathAllocation("Fallback for custom TickProvider implementations that only implement getTicks - all built-in providers override fillTicks allocation-free")
     val ticks = getTicks(lowerValue, upperValue, maxTickCount, minTickDistance, axisEndConfiguration)
     for (i in ticks.indices) {
       target.add(ticks[i])
@@ -99,7 +99,7 @@ fun interface TickProvider {
         return LinearAxisTickCalculator.calculateTickValues(lowerValue, upperValue, axisEndConfiguration, maxTickCount, minTickDistance, IntermediateValuesMode.Also5and2)
       }
 
-      @Hot
+      @HotPath
       override fun fillTicks(lowerValue: @Domain Double, upperValue: @Domain Double, maxTickCount: Int, minTickDistance: @Domain Double, axisEndConfiguration: AxisEndConfiguration, target: @Domain DoubleArrayList) {
         LinearAxisTickCalculator.calculateTickValuesInto(target, lowerValue, upperValue, axisEndConfiguration, maxTickCount, minTickDistance, IntermediateValuesMode.Also5and2)
       }
@@ -110,7 +110,7 @@ fun interface TickProvider {
         return LogarithmicAxisTickCalculator.calculateTickValues(lowerValue, upperValue, maxTickCount, minTickDistance)
       }
 
-      @Hot
+      @HotPath
       override fun fillTicks(lowerValue: @Domain Double, upperValue: @Domain Double, maxTickCount: Int, minTickDistance: @Domain Double, axisEndConfiguration: AxisEndConfiguration, target: @Domain DoubleArrayList) {
         LogarithmicAxisTickCalculator.calculateTickValuesInto(target, lowerValue, upperValue, maxTickCount, minTickDistance)
       }
@@ -126,7 +126,7 @@ object NoTicksProvider : TickProvider {
     return emptyDoubleArray()
   }
 
-  @Hot
+  @HotPath
   override fun fillTicks(lowerValue: @Domain Double, upperValue: @Domain Double, maxTickCount: Int, minTickDistance: @Domain Double, axisEndConfiguration: AxisEndConfiguration, target: @Domain DoubleArrayList) {
     target.clear()
   }
@@ -142,7 +142,7 @@ open class ConstantTicksProvider(
     return ticks
   }
 
-  @Hot
+  @HotPath
   override fun fillTicks(lowerValue: @Domain Double, upperValue: @Domain Double, maxTickCount: Int, minTickDistance: @Domain Double, axisEndConfiguration: AxisEndConfiguration, target: @Domain DoubleArrayList) {
     target.clear()
     for (i in ticks.indices) {
@@ -166,7 +166,7 @@ class MaxNumberOfTicksProvider(val maxTickCount: Int, val delegate: TickProvider
     return delegate.getTicks(lowerValue, upperValue, maxTickCount.coerceAtMost(this.maxTickCount), minTickDistance, axisEndConfiguration)
   }
 
-  @Hot
+  @HotPath
   override fun fillTicks(lowerValue: @Domain Double, upperValue: @Domain Double, maxTickCount: Int, minTickDistance: @Domain Double, axisEndConfiguration: AxisEndConfiguration, target: @Domain DoubleArrayList) {
     delegate.fillTicks(lowerValue, upperValue, maxTickCount.coerceAtMost(this.maxTickCount), minTickDistance, axisEndConfiguration, target)
   }

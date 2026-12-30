@@ -15,8 +15,8 @@
  */
 package com.meistercharts.fx
 
-import it.neckar.open.annotations.Hot
-import it.neckar.open.annotations.HotAllocation
+import it.neckar.open.annotations.HotPath
+import it.neckar.open.annotations.HotPathAllocation
 import it.neckar.open.annotations.UiThread
 import com.meistercharts.color.CanvasPaint
 import it.neckar.open.collections.Cache
@@ -33,7 +33,7 @@ object ColorCache {
   /**
    * Returns the color for the given descriptor
    */
-  @Hot
+  @HotPath
   @UiThread
   fun getPaint(canvasPaint: CanvasPaint): Paint {
     //Do *NOT* use #getOrStore to avoid unnecessary instantiations of the store lambda
@@ -42,7 +42,7 @@ object ColorCache {
       return found
     }
 
-    @HotAllocation("cache miss only - converts and stores once per distinct color")
+    @HotPathAllocation("cache miss only - converts and stores once per distinct color")
     val created = canvasPaint.toJavaFx().also {
       content.store(canvasPaint, it)
     }

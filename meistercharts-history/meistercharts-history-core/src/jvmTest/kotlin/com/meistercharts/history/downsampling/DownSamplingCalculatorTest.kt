@@ -271,4 +271,59 @@ class DownSamplingCalculatorTest {
     assertThat(calculator.referenceEntryMostOfTheTime(ReferenceEntryDataSeriesIndex.one)).isEqualTo(ReferenceEntryId(11))
     assertThat(calculator.referenceEntryStatus(ReferenceEntryDataSeriesIndex.one)).isEqualToHistoryEnumSet(0b1001110)
   }
+
+  @Test
+  fun `decimals with only NoValue are NoValue, a measured value replaces it`() {
+    val calculator = DownSamplingCalculator(DecimalDataSeriesCount(3), EnumDataSeriesCount(0), ReferenceEntryDataSeriesCount(0))
+
+    //series 0: only NoValue, series 1: NoValue before a value, series 2: NoValue after a value
+    calculator.addDecimalsSample(doubleArrayOf(HistoryChunk.NoValue, HistoryChunk.NoValue, 4.0), null, null)
+    calculator.addDecimalsSample(doubleArrayOf(HistoryChunk.Pending, 6.0, HistoryChunk.NoValue), null, null)
+
+    assertThat(calculator.averageValues()).containsExactly(HistoryChunk.NoValue, 6.0, 4.0)
+    assertThat(calculator.minValues()).containsExactly(HistoryChunk.NoValue, 6.0, 4.0)
+    assertThat(calculator.maxValues()).containsExactly(HistoryChunk.NoValue, 6.0, 4.0)
+  }
+
+  @Test
+  fun `enums with only NoValue are NoValue, a measured value replaces it`() {
+    val calculator = DownSamplingCalculator(DecimalDataSeriesCount(0), EnumDataSeriesCount(3), ReferenceEntryDataSeriesCount(0))
+
+    //series 0: only NoValue, series 1: NoValue before a value, series 2: NoValue after a value
+    calculator.addEnumSample(intArrayOf(HistoryEnumSet.NoValueAsInt, HistoryEnumSet.NoValueAsInt, 0b100))
+    calculator.addEnumSample(intArrayOf(HistoryEnumSet.PendingAsInt, 0b10, HistoryEnumSet.NoValueAsInt))
+
+    assertThat(calculator.enumUnionValues()).containsExactly(HistoryEnumSet.NoValueAsInt, 0b10, 0b100)
+    assertThat(calculator.enumMostTimeOrdinalValues()).containsExactly(HistoryEnumOrdinal.NoValue.value, 1, 2)
+  }
+
+  @Test
+  fun `statuses with only NoValue are NoValue, a measured status replaces it`() {
+    val calculator = DownSamplingCalculator(DecimalDataSeriesCount(0), EnumDataSeriesCount(0), ReferenceEntryDataSeriesCount(3))
+
+    //series 0: only NoValue, series 1: NoValue before a status, series 2: NoValue after a status
+    calculator.addReferenceEntrySample(intArrayOf(7, 7, 7), null, intArrayOf(HistoryEnumSet.NoValueAsInt, HistoryEnumSet.NoValueAsInt, 0b100))
+    calculator.addReferenceEntrySample(intArrayOf(7, 7, 7), null, intArrayOf(HistoryEnumSet.PendingAsInt, 0b10, HistoryEnumSet.NoValueAsInt))
+
+    assertThat(calculator.referenceEntryStatuses()).containsExactly(HistoryEnumSet.NoValueAsInt, 0b10, 0b100)
+  }
+
+  @Test
+  fun `a reset forgets every NoValue`() {
+    val calculator = DownSamplingCalculator(DecimalDataSeriesCount(1), EnumDataSeriesCount(1), ReferenceEntryDataSeriesCount(1))
+    calculator.addDecimalsSample(doubleArrayOf(HistoryChunk.NoValue), null, null)
+    calculator.addEnumSample(intArrayOf(HistoryEnumSet.NoValueAsInt))
+    calculator.addReferenceEntrySample(intArrayOf(ReferenceEntryId.NoValueAsInt), null, intArrayOf(HistoryEnumSet.NoValueAsInt))
+
+    calculator.reset()
+
+    assertThat(calculator.averageValues()).containsExactly(HistoryChunk.Pending)
+    assertThat(calculator.minValues()).containsExactly(HistoryChunk.Pending)
+    assertThat(calculator.maxValues()).containsExactly(HistoryChunk.Pending)
+    assertThat(calculator.enumUnionValues()).containsExactly(HistoryEnumSet.PendingAsInt)
+    assertThat(calculator.enumMostTimeOrdinalValues()).containsExactly(HistoryEnumOrdinal.Pending.value)
+    assertThat(calculator.referenceEntryIds()).containsExactly(ReferenceEntryId.PendingAsInt)
+    assertThat(calculator.referenceEntryDifferentIdsCount()).containsExactly(ReferenceEntryDifferentIdsCount.PendingAsInt)
+    assertThat(calculator.referenceEntryStatuses()).containsExactly(HistoryEnumSet.PendingAsInt)
+  }
 }

@@ -15,15 +15,18 @@
  */
 package com.meistercharts.state
 
+import com.meistercharts.annotations.ContentArea
+import com.meistercharts.annotations.Zoomed
+import com.meistercharts.model.Insets
+import com.meistercharts.model.Zoom
 import it.neckar.geometry.AxisOrientationX
 import it.neckar.geometry.AxisOrientationY
 import it.neckar.geometry.AxisSelection
-import com.meistercharts.annotations.ContentArea
-import com.meistercharts.annotations.Zoomed
 import it.neckar.geometry.Distance
-import com.meistercharts.model.Insets
 import it.neckar.geometry.Size
-import com.meistercharts.model.Zoom
+import it.neckar.open.annotations.Allocates
+import it.neckar.open.annotations.AllocationCost
+import it.neckar.open.annotations.AllocationFree
 import it.neckar.open.observable.ObservableObject
 import it.neckar.open.unit.number.MayBeZero
 import it.neckar.open.unit.number.Positive
@@ -33,55 +36,74 @@ import it.neckar.open.unit.number.Positive
  *
  */
 interface MutableChartState : ObservableChartState {
+  @AllocationFree
   override var axisOrientationX: AxisOrientationX
 
+  @AllocationFree
   override var axisOrientationY: AxisOrientationY
 
 
+  @AllocationFree
   override var windowTranslation: @Zoomed @MayBeZero Distance
 
+  @AllocationFree
   override var windowTranslationX: @Zoomed @MayBeZero Double
 
+  @AllocationFree
   override var windowTranslationY: @Zoomed @MayBeZero Double
 
   override val windowTranslationProperty: ObservableObject<@Zoomed @MayBeZero Distance>
 
 
+  @AllocationFree
   override var contentViewportMarginTop: @Zoomed @MayBeZero Double
 
+  @AllocationFree
   override var contentViewportMarginRight: @Zoomed @MayBeZero Double
 
+  @AllocationFree
   override var contentViewportMarginBottom: @Zoomed @MayBeZero Double
 
+  @AllocationFree
   override var contentViewportMarginLeft: @Zoomed @MayBeZero Double
 
+  @AllocationFree
   override var contentViewportMargin: @Zoomed Insets
 
   override val contentViewportMarginProperty: ObservableObject<@Zoomed Insets>
 
 
+  @AllocationFree
   override var zoomX: Double
 
+  @AllocationFree
   override var zoomY: Double
 
+  @AllocationFree
   override var zoom: Zoom
 
   override val zoomProperty: ObservableObject<Zoom>
 
 
+  @AllocationFree
   override var contentAreaWidth: @ContentArea @MayBeZero Double
 
+  @AllocationFree
   override var contentAreaHeight: @ContentArea @MayBeZero Double
 
+  @AllocationFree
   override var contentAreaSize: @ContentArea @MayBeZero Size
 
   override val contentAreaSizeProperty: ObservableObject<@ContentArea @MayBeZero Size>
 
 
+  @AllocationFree
   override var windowWidth: @Zoomed @MayBeZero Double
 
+  @AllocationFree
   override var windowHeight: @Zoomed @MayBeZero Double
 
+  @AllocationFree
   override var windowSize: @Zoomed @MayBeZero Size
 
   override val windowSizeProperty: ObservableObject<@Zoomed @MayBeZero Size>
@@ -98,11 +120,13 @@ interface MutableChartState : ObservableChartState {
    * This method may be used to synchronize two chart states of two different chart canvas objects.
    * Therefore, they zoom and pan synchronized.
    */
+  @Allocates(AllocationCost.Constant)
   fun bindBidirectional(otherState: MutableChartState, axisSelection: AxisSelection)
 
   /**
    * Sets the zoom for the given axis selection.
    */
+  @Allocates(AllocationCost.Constant)
   fun setZoom(newZoom: @Positive Zoom, axisSelection: AxisSelection) {
     setZoom(newZoom.scaleX, newZoom.scaleY, axisSelection)
   }
@@ -110,6 +134,7 @@ interface MutableChartState : ObservableChartState {
   /**
    * Sets the zoom for the given axis selection.
    */
+  @Allocates(AllocationCost.Constant)
   fun setZoom(newZoomFactorX: @Positive Double, newZoomFactorY: @Positive Double, axisSelection: AxisSelection) {
     when (axisSelection) {
       AxisSelection.Both -> zoom = Zoom.of(newZoomFactorX, newZoomFactorY)
@@ -124,6 +149,7 @@ interface MutableChartState : ObservableChartState {
   /**
    * Sets the window translation for the given axis selection.
    */
+  @Allocates(AllocationCost.Constant)
   fun setWindowTranslation(newTranslation: Distance, axisSelection: AxisSelection) {
     when (axisSelection) {
       AxisSelection.Both -> windowTranslation = newTranslation

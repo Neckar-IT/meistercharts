@@ -16,29 +16,39 @@
 package com.meistercharts.fx.debug
 
 import assertk.*
+import assertk.assertions.*
 import it.neckar.open.javafx.test.JavaFxTest
-import it.neckar.open.test.utils.SlowTest
 import org.junit.jupiter.api.Test
+import java.lang.ref.Reference
 import java.lang.ref.WeakReference
+import kotlin.time.Duration.Companion.milliseconds
 
 @JavaFxTest
-@SlowTest
 class MemoryLeakVerifierTest {
   @Test
-  fun testCleanup() {
-    MemoryLeakVerifier(getRef()).assertGarbageCollected()
+  fun `an unreachable object is collected`() {
+    val verifier = MemoryLeakVerifier(unreachableObject())
+
+    verifier.assertGarbageCollected()
+
+    assertThat(verifier.reference.get()).isNull()
   }
 
   @Test
-  fun testNotKleanup() {
-    val myDataClass = MyDataClass("asdf")
+  fun `a reachable object fails after the last collection`() {
+    val reachable = MyDataClass("asdf")
+
     assertFailure {
-      MemoryLeakVerifier(WeakReference(myDataClass)).assertGarbageCollected()
-    }
+      MemoryLeakVerifier(WeakReference(reachable), maxGcIterations = 2, gcSleepTime = 1.milliseconds).assertGarbageCollected()
+    }.hasMessage("object <MyDataClass(name=asdf)> should not exist after 2 collections")
+
+    Reference.reachabilityFence(reachable)
   }
 
-
-  private fun getRef() = WeakReference(MyDataClass("asdf"))
+  /**
+   * A method of its own, so that no local variable of the test keeps the object reachable
+   */
+  private fun unreachableObject() = WeakReference(MyDataClass("asdf"))
 
   data class MyDataClass(val name: String)
 }

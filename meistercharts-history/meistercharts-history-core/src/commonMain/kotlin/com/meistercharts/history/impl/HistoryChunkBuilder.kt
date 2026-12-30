@@ -338,11 +338,7 @@ class HistoryChunkBuilder(
     requireTimestampFinite(timestamp)
     setTimestamp(timestampIndex, timestamp)
 
-    //ensure the size
-    if (historyValuesBuilder.timestampsCount <= timestampIndex.value) {
-      //Resize the values builder
-      historyValuesBuilder.resizeTimestamps(timestampIndex.value * 2)
-    }
+    ensureCapacityFor(timestampIndex)
 
     historyValuesBuilder.setDecimalValuesForTimestamp(timestampIndex, decimalValues, minValues, maxValues)
   }
@@ -356,11 +352,7 @@ class HistoryChunkBuilder(
   ) {
     setTimestamp(timestampIndex, timestamp)
 
-    //ensure the size
-    if (historyValuesBuilder.timestampsCount <= timestampIndex.value) {
-      //Resize the values builder
-      historyValuesBuilder.resizeTimestamps(timestampIndex.value * 2)
-    }
+    ensureCapacityFor(timestampIndex)
 
     historyValuesBuilder.setEnumValuesForTimestamp(timestampIndex, enumValues, enumOrdinalsMostTime)
   }
@@ -381,11 +373,7 @@ class HistoryChunkBuilder(
   ) {
     setTimestamp(timestampIndex, timestamp)
 
-    //ensure the size
-    if (historyValuesBuilder.timestampsCount <= timestampIndex.value) {
-      //Resize the values builder
-      historyValuesBuilder.resizeTimestamps(timestampIndex.value * 2)
-    }
+    ensureCapacityFor(timestampIndex)
 
     historyValuesBuilder.setReferenceEntryIdsForTimestamp(
       timestampIndex = timestampIndex,
@@ -417,17 +405,22 @@ class HistoryChunkBuilder(
   ) {
     requireTimestampFinite(timestamp)
 
-    //ensure the size
-    if (historyValuesBuilder.timestampsCount <= timestampIndex.value) {
-      //Resize the values builder
-      historyValuesBuilder.resizeTimestamps(timestampIndex.value * 2)
-    }
+    ensureCapacityFor(timestampIndex)
 
     setTimestamp(timestampIndex, timestamp)
 
     historyValuesBuilder.setDecimalValuesForTimestamp(timestampIndex, decimalValues, decimalMinValues, decimalMaxValues)
     historyValuesBuilder.setEnumValuesForTimestamp(timestampIndex, enumValues, enumOrdinalsMostTime)
     historyValuesBuilder.setReferenceEntryIdsForTimestamp(timestampIndex, referenceEntryIds, referenceEntryIdsCount, referenceEntryStatuses, entryDataSet)
+  }
+
+  /**
+   * Grows the values builder until it has a row for the given [timestampIndex]
+   */
+  private fun ensureCapacityFor(timestampIndex: TimestampIndex) {
+    if (historyValuesBuilder.timestampsCount <= timestampIndex.value) {
+      historyValuesBuilder.resizeTimestamps((timestampIndex.value * 2).coerceAtLeast(1))
+    }
   }
 
   /**

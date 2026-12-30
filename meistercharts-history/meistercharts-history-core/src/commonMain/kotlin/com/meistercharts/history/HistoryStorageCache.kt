@@ -22,6 +22,8 @@ import it.neckar.open.async.Async
 import it.neckar.open.formatting.formatUtc
 import it.neckar.open.time.monotonicTimeSource
 import it.neckar.open.unit.si.ms
+import kotlin.math.max
+import kotlin.math.min
 import kotlin.time.ComparableTimeMark
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
@@ -92,7 +94,8 @@ class HistoryStorageCache(
     }
 
     scheduledChunk = scheduledChunk?.let {
-      it.merge(chunk, it.firstTimestamp, chunk.lastTimestamp + 1)
+      //Both chunks may start first and end last: samples can arrive out of order
+      it.merge(chunk, min(it.firstTimestamp, chunk.firstTimestamp), max(it.lastTimestamp, chunk.lastTimestamp) + 1)
     } ?: chunk
     samplingPeriodForScheduledChunk = samplingPeriod
 

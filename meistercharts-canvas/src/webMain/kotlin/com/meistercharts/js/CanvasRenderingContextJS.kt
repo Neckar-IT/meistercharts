@@ -49,7 +49,7 @@ import it.neckar.geometry.Rectangle
 import it.neckar.geometry.Size
 import it.neckar.geometry.VerticalAlignment
 import it.neckar.logging.LoggerFactory
-import it.neckar.open.annotations.Hot
+import it.neckar.open.annotations.HotPath
 import it.neckar.open.kotlin.lang.isPositiveOrZero
 import it.neckar.open.kotlin.lang.round
 import it.neckar.open.unit.number.MayBeNegative
@@ -140,7 +140,7 @@ class CanvasRenderingContextJS(
     return context.font
   }
 
-  @Hot
+  @HotPath
   override fun clip(x: Double, y: Double, width: Double, height: Double) {
     context.beginPath()
     context.rect(x, y, width, height)
@@ -218,7 +218,7 @@ class CanvasRenderingContextJS(
       }
     }
 
-  @Hot
+  @HotPath
   override fun strokeLine(startX: Double, startY: Double, endX: Double, endY: Double) {
     context.beginPath()
     context.moveTo(startX, startY)
@@ -226,12 +226,12 @@ class CanvasRenderingContextJS(
     context.stroke()
   }
 
-  @Hot
+  @HotPath
   override fun fillRectInternal(x: Double, y: Double, width: Double, height: Double) {
     context.fillRect(x, y, width, height)
   }
 
-  @Hot
+  @HotPath
   override fun strokeRectInternal(x: Double, y: Double, width: Double, height: Double) {
     context.strokeRect(x, y, width, height)
   }
@@ -261,14 +261,14 @@ class CanvasRenderingContextJS(
     context.ellipse(x, y, radiusX, radiusY, rotation, startAngle, endAngle, anticlockwise)
   }
 
-  @Hot
+  @HotPath
   override fun strokeOvalCenter(x: Double, y: Double, width: Double, height: Double) {
     context.beginPath()
     addEllipseSubPath(x, y, width / 2.0, height / 2.0, 0.0, 0.0, 2 * PI, false)
     context.stroke()
   }
 
-  @Hot
+  @HotPath
   override fun ovalCenter(centerX: Double, centerY: Double, width: Double, height: Double) {
     context.moveTo(centerX + width / 2.0, centerY)
     addEllipseSubPath(centerX, centerY, width / 2.0, height / 2.0, 0.0, 0.0, 2 * PI, false)
@@ -280,7 +280,7 @@ class CanvasRenderingContextJS(
     context.stroke()
   }
 
-  @Hot
+  @HotPath
   override fun fillOvalCenter(x: Double, y: Double, width: Double, height: Double) {
     context.beginPath()
     addEllipseSubPath(x, y, width / 2.0, height / 2.0, 0.0, 0.0, 2 * PI, false)
@@ -323,49 +323,49 @@ class CanvasRenderingContextJS(
     context.arc(centerX, centerY, radius, startAngle, startAngle + extend, extend < 0)
   }
 
-  @Hot
+  @HotPath
   override fun bezierCurveTo(controlX1: Double, controlY1: Double, controlX2: Double, controlY2: Double, x2: Double, y2: Double) {
     context.bezierCurveTo(controlX1, controlY1, controlX2, controlY2, x2, y2)
   }
 
-  @Hot
+  @HotPath
   override fun quadraticCurveTo(controlX: Double, controlY: Double, x: Double, y: Double) {
     context.quadraticCurveTo(controlX, controlY, x, y)
   }
 
-  @Hot
+  @HotPath
   override fun arcTo(controlX: Double, controlY: Double, x: Double, y: Double, radius: @PositiveOrZero Double) {
     require(radius.isPositiveOrZero()) { "Radius must be >= 0 but was <$radius>" }
 
     context.arcTo(controlX, controlY, x, y, radius)
   }
 
-  @Hot
+  @HotPath
   override fun beginPath() {
     context.beginPath()
   }
 
-  @Hot
+  @HotPath
   override fun closePath() {
     context.closePath()
   }
 
-  @Hot
+  @HotPath
   override fun moveTo(x: Double, y: Double) {
     context.moveTo(x, y)
   }
 
-  @Hot
+  @HotPath
   override fun lineTo(x: Double, y: Double) {
     context.lineTo(x, y)
   }
 
-  @Hot
+  @HotPath
   override fun stroke() {
     context.stroke()
   }
 
-  @Hot
+  @HotPath
   override fun fill() {
     context.fill()
   }
@@ -378,19 +378,19 @@ class CanvasRenderingContextJS(
     return context.strokeStyle.toString()
   }
 
-  @Hot
+  @HotPath
   override fun translate(deltaX: Double, deltaY: Double) {
     super.translate(deltaX, deltaY)
     context.translate(deltaX, deltaY)
   }
 
-  @Hot
+  @HotPath
   override fun translatePhysical(deltaX: Double, deltaY: Double) {
     super.translatePhysical(deltaX, deltaY)
     context.translate(deltaX / scaleX, deltaY / scaleY)
   }
 
-  @Hot
+  @HotPath
   override fun shadow(color: Color, blurRadius: Double, offsetX: Double, offsetY: Double) {
     context.shadowColor = color.web
     context.shadowBlur = blurRadius
@@ -398,7 +398,7 @@ class CanvasRenderingContextJS(
     context.shadowOffsetY = offsetY
   }
 
-  @Hot
+  @HotPath
   override fun clearShadow() {
     context.shadowColor = Color.transparent().web
   }
@@ -409,7 +409,7 @@ class CanvasRenderingContextJS(
    * @param angleInRadians The rotation angle, clockwise in radians.
    * @see [rotateDegrees]
    */
-  @Hot
+  @HotPath
   override fun rotateRadians(@rad angleInRadians: Double) {
     super.rotateRadians(angleInRadians)
     context.rotate(angleInRadians)
@@ -628,27 +628,27 @@ class CanvasRenderingContextJS(
     }
   }
 
-  @Hot
+  @HotPath
   override fun clearRect(x: Double, y: Double, width: Double, height: Double) {
     context.clearRect(x, y, width, height)
   }
 
-  @Hot
+  @HotPath
   override fun rect(x: Double, y: Double, width: @MayBeNegative Double, height: @MayBeNegative Double) {
     context.rect(x, y, width, height)
   }
 
-  @Hot
+  @HotPath
   override fun strokeStyle(color: CanvasPaint) {
     context.strokeStyle = color.toHtml()
   }
 
-  @Hot
+  @HotPath
   override fun fillStyle(color: CanvasPaint) {
     context.fillStyle = color.toHtml()
   }
 
-  @Hot
+  @HotPath
   override fun fillRule(fillRule: FillRule) {
     context.fill(fillRule = fillRule.toHtml())
   }
@@ -688,22 +688,22 @@ class CanvasRenderingContextJS(
     return gradient
   }
 
-  @Hot
+  @HotPath
   override fun setLineDash(vararg dashes: Double) {
     context.setLineDashWeb(dashes)
   }
 
-  @Hot
+  @HotPath
   override fun setLineDashes(dashes: DoubleArray) {
     context.setLineDashesWeb(dashes)
   }
 
-  @Hot
+  @HotPath
   override fun getFontMetrics(): FontMetrics {
     return FontMetricsCacheJS.get(font)
   }
 
-  @Hot
+  @HotPath
   override fun calculateTextWidth(text: String): Double {
     return FontBoundsCacheJS.calculateWidth(text, font) {
       context.measureText(text).width
@@ -762,7 +762,7 @@ class CanvasRenderingContextJS(
   }
 }
 
-@Hot
+@HotPath
 private fun FillRule.toHtml(): CanvasFillRule {
   return when (this) {
     FillRule.EvenOdd -> CanvasFillRule.EVENODD
@@ -844,7 +844,7 @@ internal expect fun HTMLCanvasElement.getContext2d(willReadFrequently: Boolean):
 /**
  * Calls `setLineDash` - the array conversion requires target-specific interop (JsArray<JsNumber> on Wasm).
  */
-@Hot
+@HotPath
 internal expect fun CanvasRenderingContext2D.setLineDashWeb(dashes: DoubleArray)
 
 /**
@@ -853,7 +853,7 @@ internal expect fun CanvasRenderingContext2D.setLineDashWeb(dashes: DoubleArray)
  * Only call this with stable, effectively immutable arrays (e.g. `Dashes.dashes`): every new
  * array instance creates a new cache entry. For throwaway arrays use [setLineDashWeb] instead.
  */
-@Hot
+@HotPath
 internal expect fun CanvasRenderingContext2D.setLineDashesWeb(dashes: DoubleArray)
 
 val HTMLCanvasElement.canvasRenderingContextWebGl: WebGLRenderingContext

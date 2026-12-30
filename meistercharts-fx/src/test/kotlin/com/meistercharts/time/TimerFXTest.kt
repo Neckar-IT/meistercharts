@@ -20,83 +20,69 @@ package com.meistercharts.time
 import assertk.*
 import assertk.assertions.*
 import com.meistercharts.fx.TimerImplementationFX
-import it.neckar.open.javafx.FxUtils
-import it.neckar.open.javafx.JavaFxTimer
 import it.neckar.open.javafx.test.JavaFxTest
+import it.neckar.open.javafx.test.awaitAnimationPulse
+import it.neckar.open.test.utils.WithVirtualTime
+import it.neckar.open.time.VirtualNowProvider
 import it.neckar.open.time.delay
+import it.neckar.open.time.repeat
 import it.neckar.open.time.timerImplementation
 import javafx.application.Platform
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
-import java.util.concurrent.atomic.AtomicBoolean
-import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.time.Duration.Companion.milliseconds
 
 /**
- * The callbacks only record into atomics; every assertion runs on the test thread,
+ * The callbacks only record whether they run on the FX thread; every assertion runs on the test thread,
  * because a failing assertion on the FX thread cannot fail the test.
  */
 @JavaFxTest
 class TimerFXTest {
+  private val callsOnFxThread = CopyOnWriteArrayList<Boolean>()
+
   @BeforeEach
   fun setUp() {
     timerImplementation = TimerImplementationFX()
   }
 
+  @WithVirtualTime
   @Test
-  fun `delay runs the callback once on the FX thread`() {
-    val calls = AtomicInteger()
-    val ranOnFxThread = AtomicBoolean()
+  fun `delay runs the callback once on the FX thread`(nowProvider: VirtualNowProvider) {
+    delay(10.milliseconds) { callsOnFxThread.add(Platform.isFxApplicationThread()) }
 
-    delay(10.milliseconds) {
-      ranOnFxThread.set(Platform.isFxApplicationThread())
-      calls.incrementAndGet()
-    }
+    advanceTwice(nowProvider)
 
-    FxUtils.waitFor { calls.get() > 0 }
-    Thread.sleep(100)
-    JavaFxTimer.waitForPaintPulse()
-
-    assertThat(calls.get()).isEqualTo(1)
-    assertThat(ranOnFxThread.get()).isTrue()
+    assertThat(callsOnFxThread).containsExactly(true)
   }
 
+  @WithVirtualTime
   @Test
-  fun `a disposed delay never runs`() {
-    val called = AtomicBoolean()
+  fun `a disposed delay never runs`(nowProvider: VirtualNowProvider) {
+    delay(10.milliseconds) { callsOnFxThread.add(Platform.isFxApplicationThread()) }.dispose()
 
-    delay(500.milliseconds) { called.set(true) }.dispose()
+    advanceTwice(nowProvider)
 
-    Thread.sleep(700)
-    JavaFxTimer.waitForPaintPulse()
-    assertThat(called.get()).isFalse()
+    assertThat(callsOnFxThread).isEmpty()
   }
 
+  @WithVirtualTime
   @Test
-  fun `repeat runs on the FX thread until disposed`() {
-    val calls = AtomicInteger()
-    val ranOffFxThread = AtomicBoolean()
+  fun `repeat runs on the FX thread until disposed`(nowProvider: VirtualNowProvider) {
+    val disposable = repeat(10.milliseconds) { callsOnFxThread.add(Platform.isFxApplicationThread()) }
 
-    val disposable = it.neckar.open.time.repeat(16.milliseconds) {
-      if (!Platform.isFxApplicationThread()) {
-        ranOffFxThread.set(true)
-      }
-      calls.incrementAndGet()
+    advanceTwice(nowProvider)
+    assertThat(callsOnFxThread).containsExactly(true, true)
+
+    disposable.dispose()
+    advanceTwice(nowProvider)
+    assertThat(callsOnFxThread).containsExactly(true, true)
+  }
+
+  private fun advanceTwice(nowProvider: VirtualNowProvider) {
+    kotlin.repeat(2) {
+      nowProvider.advanceBy(10.0)
+      awaitAnimationPulse()
     }
-    try {
-      FxUtils.waitFor { calls.get() > 4 }
-    } finally {
-      disposable.dispose()
-    }
-    JavaFxTimer.waitForPaintPulse()
-    JavaFxTimer.waitForPaintPulse()
-    val callsAfterDispose = calls.get()
-
-    Thread.sleep(100)
-    JavaFxTimer.waitForPaintPulse()
-    JavaFxTimer.waitForPaintPulse()
-
-    assertThat(calls.get()).isEqualTo(callsAfterDispose)
-    assertThat(ranOffFxThread.get()).isFalse()
   }
 }

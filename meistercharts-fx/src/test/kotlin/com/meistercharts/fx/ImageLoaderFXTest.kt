@@ -20,12 +20,14 @@ import assertk.assertions.isInstanceOf
 import io.ktor.client.plugins.HttpRequestTimeoutException
 import it.neckar.open.http.Url
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.Timeout
 import java.net.InetAddress
 import java.net.ServerSocket
 import kotlin.time.Duration.Companion.milliseconds
 
 class ImageLoaderFXTest {
   @Test
+  @Timeout(10)
   suspend fun `a server that never answers fails the download within the timeout`() {
     // The kernel accepts the connection into the backlog; nobody reads the request.
     ServerSocket(0, 1, InetAddress.getByName("127.0.0.1")).use { silent ->

@@ -17,10 +17,12 @@ package com.meistercharts.range
 
 import com.meistercharts.annotations.Domain
 import com.meistercharts.annotations.DomainRelative
-import it.neckar.open.annotations.Hot
-import kotlinx.serialization.Serializable
+import it.neckar.open.annotations.Allocates
+import it.neckar.open.annotations.AllocationCost
+import it.neckar.open.annotations.AllocationFree
 import kotlin.jvm.JvmField
 import kotlin.jvm.JvmStatic
+import kotlinx.serialization.Serializable
 
 /**
  * Describes a range a (domain) value usually lies within.
@@ -52,18 +54,21 @@ abstract class ValueRange protected constructor(
   /**
    * Returns true if this value range contains the given value
    */
+  @AllocationFree
   operator fun contains(@Domain value: Double): Boolean = value in start..end
 
   /**
    * Returns the delta between start and end
    */
   @Domain
+  @AllocationFree
   val delta: Double
     get() = end - start
 
   /**
    * Returns true if [start] and [end] are the same (and therefore [delta] is 0.0)
    */
+  @AllocationFree
   fun isEmpty(): Boolean {
     return start == end
   }
@@ -74,6 +79,7 @@ abstract class ValueRange protected constructor(
    * If the value range only contains negative values, this will return 0.0
    */
   @Domain
+  @AllocationFree
   val deltaPositive: Double
     get() {
       return end.coerceAtLeast(0.0) - start.coerceAtLeast(0.0)
@@ -85,6 +91,7 @@ abstract class ValueRange protected constructor(
    * If the value range only contains positive values, this will return 0.0
    */
   @Domain
+  @AllocationFree
   val deltaNegative: Double
     get() {
       return end.coerceAtMost(0.0) - start.coerceAtMost(0.0)
@@ -96,13 +103,13 @@ abstract class ValueRange protected constructor(
    * ATTENTION: Only works for *absolute* domain values.
    * For deltas between two domain values use [LinearValueRange.deltaToDomainRelative] instead.
    */
-  @Hot
+  @AllocationFree
   abstract fun toDomainRelative(domainValue: @Domain Double): @DomainRelative Double
 
   /**
    * Converts a domain relative value back to a domain value
    */
-  @Hot
+  @AllocationFree
   abstract fun toDomain(domainRelative: @DomainRelative Double): @Domain Double
 
   /**
@@ -118,6 +125,7 @@ abstract class ValueRange protected constructor(
    * ## Usage
    * The base is for example useful when painting bar charts. The bars start at the baseline and are painted to the value.
    */
+  @AllocationFree
   fun base(): @Domain Double {
     //Keep as function to indicate that this method does some calculations
     return when {
@@ -130,25 +138,30 @@ abstract class ValueRange protected constructor(
   /**
    * Returns the center value
    */
+  @AllocationFree
   fun center(): @Domain Double {
     //Keep as function to indicate that this method does some calculations
     return (start + end) / 2.0
   }
 
+  @AllocationFree
   val isLinear: Boolean
     get() {
       return this is LinearValueRange
     }
 
+  @AllocationFree
   val isLogarithmic: Boolean
     get() {
       return this is LogarithmicValueRange
     }
 
+  @Allocates(AllocationCost.Constant)
   override fun toString(): String {
     return "[$start, $end]"
   }
 
+  @AllocationFree
   override fun equals(other: Any?): Boolean {
     if (this === other) return true
     if (other == null || this::class != other::class) return false
@@ -161,6 +174,7 @@ abstract class ValueRange protected constructor(
     return true
   }
 
+  @AllocationFree
   override fun hashCode(): Int {
     var result = start.hashCode()
     result = 31 * result + end.hashCode()
@@ -172,6 +186,7 @@ abstract class ValueRange protected constructor(
      * Creates a linear value range
      */
     @JvmStatic
+    @Allocates(AllocationCost.Constant)
     fun linear(
       start: @Domain Double,
       end: @Domain Double
@@ -180,6 +195,7 @@ abstract class ValueRange protected constructor(
     }
 
     @JvmStatic
+    @Allocates(AllocationCost.Constant)
     fun logarithmic(
       start: @Domain Double,
       end: @Domain Double
@@ -238,6 +254,7 @@ enum class RangeType {
 /**
  * Coerces a double within the value range
  */
+@AllocationFree
 fun Double.coerceIn(valueRange: ValueRange): Double {
   return this.coerceIn(valueRange.start, valueRange.end)
 }

@@ -15,22 +15,22 @@
  */
 package com.meistercharts.calc
 
-import it.neckar.geometry.AxisInversionInformation
-import com.meistercharts.tile.MainIndex
-import com.meistercharts.tile.SubIndex
-import com.meistercharts.tile.TileCoordinates
-import com.meistercharts.tile.TileIndex
 import com.meistercharts.annotations.ContentArea
 import com.meistercharts.annotations.ContentAreaRelative
 import com.meistercharts.annotations.DomainRelative
 import com.meistercharts.annotations.Tile
 import com.meistercharts.annotations.Window
 import com.meistercharts.annotations.Zoomed
+import com.meistercharts.tile.MainIndex
+import com.meistercharts.tile.SubIndex
+import com.meistercharts.tile.TileCoordinates
+import com.meistercharts.tile.TileIndex
+import it.neckar.geometry.AxisInversionInformation
 import it.neckar.geometry.Coordinates
 import it.neckar.geometry.Size
 import it.neckar.open.annotations.Allocates
 import it.neckar.open.annotations.AllocationCost
-import it.neckar.open.annotations.Hot
+import it.neckar.open.annotations.AllocationFree
 import it.neckar.open.unit.other.pct
 import it.neckar.open.unit.other.px
 import kotlin.math.floor
@@ -50,7 +50,7 @@ object InternalCalculations {
   //
 
   @ContentAreaRelative
-  @Hot
+  @AllocationFree
   fun domainRelative2contentAreaRelative(@DomainRelative domainRelative: Double, axisInversionInformation: AxisInversionInformation): Double {
     return if (axisInversionInformation.axisInverted) {
       1.0 - domainRelative
@@ -62,7 +62,7 @@ object InternalCalculations {
 
   @ContentArea
   @px
-  @Hot
+  @AllocationFree
   fun contentAreaRelative2contentArea(@ContentAreaRelative @pct value: Double, factor: Double): Double {
     return value * factor
   }
@@ -71,7 +71,7 @@ object InternalCalculations {
 
   @Zoomed
   @px
-  @Hot
+  @AllocationFree
   fun contentArea2zoomed(@px @ContentArea value: Double, zoomFactor: Double): Double {
     return value * zoomFactor
   }
@@ -80,7 +80,7 @@ object InternalCalculations {
 
   @Window
   @px
-  @Hot
+  @AllocationFree
   fun zoomed2window(value: @Zoomed Double, translate: @Zoomed Double): Double {
     return value + translate
   }
@@ -93,35 +93,35 @@ object InternalCalculations {
 
   // Window --> Zoomed
 
-  @Hot
   @Zoomed
   @px
+  @AllocationFree
   fun window2zoomed(value: @Window Double, translate: @Zoomed Double): Double {
     return value - translate
   }
 
   // Zoomed --> ContentArea
 
-  @Hot
   @ContentArea
   @px
+  @AllocationFree
   fun zoomed2contentArea(@Zoomed @px value: Double, zoomFactor: Double): Double {
     return value / zoomFactor
   }
 
   // ContentArea --> ContentAreaRelative
 
-  @Hot
   @ContentAreaRelative
   @pct
+  @AllocationFree
   fun contentArea2contentAreaRelative(@ContentArea @px value: Double, factor: Double): Double {
     return value / factor
   }
 
   // ContentArea Relative --> DomainRelative
 
-  @Hot
   @DomainRelative
+  @AllocationFree
   fun contentAreaRelative2domainRelative(@ContentAreaRelative contentAreaRelative: Double, axisInversionInformation: AxisInversionInformation): Double {
     return if (axisInversionInformation.axisInverted) {
       1 - contentAreaRelative
@@ -141,10 +141,12 @@ object InternalCalculations {
     return Coordinates.of(x, y)
   }
 
+  @AllocationFree
   fun calculateTileOriginX(tileIndex: TileIndex, @ContentArea tileWidth: Double): @ContentArea Double {
     return tileIndex.mainX.value.toDouble() * TileIndex.SubIndexFactor * tileWidth + tileIndex.subX.value * tileWidth
   }
 
+  @AllocationFree
   fun calculateTileOriginY(tileIndex: TileIndex, @ContentArea tileHeight: Double): @ContentArea Double {
     return tileIndex.mainY.value.toDouble() * TileIndex.SubIndexFactor * tileHeight + tileIndex.subY.value * tileHeight
   }
@@ -152,6 +154,7 @@ object InternalCalculations {
   /**
    * Returns the tile at the given contentArea coordinates
    */
+  @Allocates(AllocationCost.Constant)
   fun calculateTileIndex(contentAreaCoordinates: @ContentArea Coordinates, tileSize: @ContentArea Size): TileIndex {
     val contentAreaX = contentAreaCoordinates.x
     val contentAreaY = contentAreaCoordinates.y
@@ -166,6 +169,7 @@ object InternalCalculations {
    * @param tileSize The size of a single tile.
    * @return A TileIndex representing the calculated tile index.
    */
+  @Allocates(AllocationCost.Constant)
   fun calculateTileIndex(contentAreaX: @ContentArea Double, contentAreaY: @ContentArea Double, tileSize: @ContentArea Size): TileIndex {
     val mainX = calculateMainTileIndexX(contentAreaX, tileSize.width)
     val subX = calculateSubTileIndexX(contentAreaX, tileSize.width)
@@ -181,6 +185,7 @@ object InternalCalculations {
    * @param tileWidth The width of a single tile.
    * @return The main index as an Int.
    */
+  @AllocationFree
   fun calculateMainTileIndexX(contentAreaX: @ContentArea Double, tileWidth: @ContentArea Double): Int {
     return MainIndex.calculateMainTileIndexPart(contentAreaX / tileWidth)
   }
@@ -192,6 +197,7 @@ object InternalCalculations {
    * @param tileWidth The width of a single tile.
    * @return The sub-index as an Int.
    */
+  @AllocationFree
   fun calculateSubTileIndexX(contentAreaCoordinateX: @ContentArea Double, tileWidth: @ContentArea Double): Int {
     return SubIndex.calculateSubTileIndexPart(contentAreaCoordinateX / tileWidth)
   }
@@ -203,6 +209,7 @@ object InternalCalculations {
    * @param tileHeight The height of a single tile.
    * @return The main index as an Int.
    */
+  @AllocationFree
   fun calculateMainTileIndexY(contentAreaY: @ContentArea Double, tileHeight: @ContentArea Double): Int {
     return MainIndex.calculateMainTileIndexPart(contentAreaY / tileHeight)
   }
@@ -214,16 +221,19 @@ object InternalCalculations {
    * @param tileHeight The height of a single tile.
    * @return The sub-index as an Int.
    */
+  @AllocationFree
   fun calculateSubTileIndexY(contentAreaY: @ContentArea Double, tileHeight: @ContentArea Double): Int {
     return SubIndex.calculateSubTileIndexPart(contentAreaY / tileHeight)
   }
 
   @Deprecated("do not use anymore")
+  @AllocationFree
   fun calculateTileIndexX(contentAreaCoordinateX: @ContentArea Double, tileWidth: @ContentArea Double): Int {
     return floor(contentAreaCoordinateX / tileWidth).toInt()
   }
 
   @Deprecated("do not use anymore")
+  @AllocationFree
   fun calculateTileIndexY(contentAreaCoordinateY: @ContentArea Double, tileHeight: @ContentArea Double): Int {
     return floor(contentAreaCoordinateY / tileHeight).toInt()
   }
@@ -252,6 +262,7 @@ object InternalCalculations {
   /**
    * Converts a contentArea coordinate to a tile coordinate that includes the tile index and the coordinate within the tile
    */
+  @Allocates(AllocationCost.Constant)
   fun contentArea2TileCoordinates(@ContentArea contentAreaCoordinates: Coordinates, @ContentArea tileSize: Size): TileCoordinates {
     val tileIndex = calculateTileIndex(contentAreaCoordinates, tileSize)
     @Tile val coordinatesInTile = calculateCoordsInTile(contentAreaCoordinates, tileSize)

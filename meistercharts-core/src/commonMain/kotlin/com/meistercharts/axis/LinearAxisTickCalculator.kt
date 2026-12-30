@@ -16,7 +16,7 @@
 package com.meistercharts.axis
 
 import com.meistercharts.annotations.Domain
-import it.neckar.open.annotations.Hot
+import it.neckar.open.annotations.HotPath
 import it.neckar.open.collections.DoubleArrayList
 import it.neckar.open.collections.emptyDoubleArray
 import it.neckar.open.kotlin.lang.isCloseToOrMoreThan
@@ -65,7 +65,7 @@ object LinearAxisTickCalculator {
    *
    * Use this variant on the hot path: it avoids allocating a fresh array on every layout pass.
    */
-  @Hot
+  @HotPath
   fun calculateTickValuesInto(
     target: @Domain DoubleArrayList,
     lower: @Domain Double,
@@ -111,8 +111,10 @@ object LinearAxisTickCalculator {
 
     var current = tickBase
     var index = 0
-    while (current <= upperRounded && target.size < maxTickCount) {
-      target.add(current)
+    // `index * tickDistance` can lie above a round upper bound: 3 * 0.1 is 0.30000000000000004
+    @Domain val upperWithTolerance = upperRounded + tickDistance * RoundingTolerance
+    while (current <= upperWithTolerance && target.size < maxTickCount) {
+      target.add(current.coerceAtMost(upperRounded))
 
       index++
       current = tickBase + index * tickDistance
@@ -160,7 +162,7 @@ object LinearAxisTickCalculator {
    * This method ensures the lower and upper value are within the list.
    * Overwrites the first and last value if necessary
    */
-  @Hot
+  @HotPath
   private fun ensureContainsLowerUpper(ticks: @Domain DoubleArrayList, lower: @Domain Double, upper: @Domain Double) {
     if (ticks.isEmpty()) {
       return
@@ -208,7 +210,7 @@ object LinearAxisTickCalculator {
    *
    * @return The optimal tick distance.
    */
-  @Hot
+  @HotPath
   @Deprecated("Do not call this method from outside!")
   fun calculateTickDistance(
     delta: @Domain Double,
@@ -249,18 +251,19 @@ object LinearAxisTickCalculator {
     require(tickCount <= maxTickCount) { "Invalid tick count: $tickCount" }
 
     //Step 3: Make some corrections to get the optimal result
-    if (greaterTickDistance / minTickDistance > 10) {
+    val greaterToMin = greaterTickDistance / minTickDistance
+    if (greaterToMin > 10) {
       return greaterTickDistance / 10.0
     }
 
     if (intermediateValuesMode.also2s) {
-      if (greaterTickDistance / minTickDistance > 5) {
+      if (greaterToMin.isCloseToOrMoreThan(5.0, RoundingTolerance)) {
         return greaterTickDistance / 5.0
       }
     }
 
     if (intermediateValuesMode.also5s) {
-      if (greaterTickDistance / minTickDistance > 2) {
+      if (greaterToMin.isCloseToOrMoreThan(2.0, RoundingTolerance)) {
         return greaterTickDistance / 2.0
       }
     }
@@ -271,11 +274,19 @@ object LinearAxisTickCalculator {
   /**
    * Calculates the first tick for the given tick distance.
    *
-   * The first tick is always >= [lowerRounded].
+   * The first tick is always >= [lowerRounded]. A [lowerRounded] that is a multiple of [tickDistance] is the first tick,
+   * although the division can miss the whole number: 0.07 / 0.01 is 7.000000000000001.
    */
-  @Hot
+  @HotPath
   @Domain
   fun calculateTickBase(@Domain lowerRounded: Double, @Domain tickDistance: Double): Double {
-    return ceil(lowerRounded / tickDistance) * tickDistance
+    @Domain val firstTick = ceil(lowerRounded / tickDistance - RoundingTolerance) * tickDistance
+    // Adding 0.0 turns -0.0 into 0.0
+    return (firstTick + 0.0).coerceAtLeast(lowerRounded)
   }
+
+  /**
+   * The share of a tick distance that counts as a rounding error of `Double`
+   */
+  private const val RoundingTolerance: Double = 1e-9
 }

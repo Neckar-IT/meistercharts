@@ -290,11 +290,12 @@ class ValueAxisHudLayer(
     }
 
     /**
-     * The fill for the active arrow
+     * The fill for the active arrow.
+     * The default implementation returns the border color of the [boxStylesActive]
      */
     var arrowFillsActive: MultiProvider<HudElementIndex, Color> = MultiProvider { index: @HudElementIndex Int ->
       val boxStyle = boxStylesActive.valueAt(index)
-      boxStyle.borderColor?.invoke() ?: boxStyle.fill?.invoke() ?: textColors.valueAt(index)
+      boxStyle.borderColor?.invoke() ?: boxStyle.fill?.invoke() ?: textColorsActive.valueAt(index)
     }
 
     /**
@@ -449,7 +450,8 @@ fun ValueAxisLayer.hudLayer(
           // - width of axis lines
           // - arrow size
           // - box insets
-          configuration.size - configuration.axisLineWidth - arrowHeadLength.valueAt(it) - boxStyles.valueAt(it).padding.offsetWidth
+          //0.0 if the axis is too narrow for them: paintTextBox paints nothing for a text width of 0.0, but a box without text for a negative one
+          (configuration.size - configuration.axisLineWidth - arrowHeadLength.valueAt(it) - boxStyles.valueAt(it).padding.offsetWidth).coerceAtLeast(0.0)
         }
 
         Side.Top,

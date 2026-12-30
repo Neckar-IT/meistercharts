@@ -63,6 +63,11 @@ class AutoScaleSupport(
   private var dirty: Boolean = false
 
   /**
+   * The sampling period of the last recalculation. A check can run between a zoom and the layout that calculates its sampling period.
+   */
+  private var lastSamplingPeriod: SamplingPeriod? = null
+
+  /**
    * Automatically update auto-scaling if necessary
    */
   fun repeatAutoScaleRecalculation(
@@ -79,21 +84,32 @@ class AutoScaleSupport(
      */
     checkWindow: Duration = 500.milliseconds,
   ) {
+    //The history may already hold values
+    dirty = true
+
     //Listen to changes to the history
     val observableHistoryStorage = gestalt.configuration.historyStorage as ObservableHistoryStorage
     observableHistoryStorage.observe { _ ->
       dirty = true
     }
 
-    //Listen to changes to the visible area
+    //Listen to changes to the visible area: the window has been moved, zoomed or resized
+    chartSupport.rootChartState.onChange {
+      dirty = true
+    }
+
+    //Listen to changes to the time range of the content area
     gestalt.configuration.contentAreaTimeRangeProperty.consume {
       dirty = true
     }.disposeOn(chartSupport)
 
     chartSupport.timerSupport.repeat(checkWindow) {
-      if (dirty) {
+      //The sampling period is missing until the first layout; the change stays pending until then
+      val samplingPeriod = chartSupport.paintingProperties.retrieveOrNull(PaintingPropertyKey.SamplingPeriod)
+      if (samplingPeriod != null && (dirty || samplingPeriod != lastSamplingPeriod)) {
         recalculateAutoScale(chartSupport, dataSeriesIndices)
         dirty = false
+        lastSamplingPeriod = samplingPeriod
       }
     }.disposeOn(chartSupport)
   }

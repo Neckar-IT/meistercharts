@@ -15,7 +15,7 @@
  */
 package com.meistercharts.fx;
 
-import it.neckar.open.annotations.Hot;
+import it.neckar.open.annotations.HotPath;
 import javafx.scene.canvas.GraphicsContext;
 
 /**
@@ -33,7 +33,7 @@ final class GraphicsContextInterop {
   /**
    * Calls {@link GraphicsContext#setLineDashes(double...)} without copying the array.
    */
-  @Hot
+  @HotPath
   static void setLineDashes(GraphicsContext context, double[] dashes) {
     context.setLineDashes(dashes);
   }

@@ -343,12 +343,15 @@ fun ZoomAndTranslationLayer.zoomOnPinch() {
 }
 
 /**
- * Enables the rubber band zoom
+ * Enables the rubber band zoom: the window shows the area of the rubber band, enlarged to the shape of the window.
+ * The limits of the [ZoomAndTranslationSupport] still apply.
+ * A rubber band without any extent changes nothing.
  */
 fun ZoomAndTranslationLayer.rubberBandZoom() {
   onMouseDrag(object : CanvasDragSupport.Handler {
     override fun isDraggingAllowedFromHere(source: CanvasDragSupport, location: Coordinates, chartSupport: ChartSupport): Boolean {
       rubberBandStartLocation = location
+      rubberBandCurrentLocation = null
       return true
     }
 
@@ -364,14 +367,19 @@ fun ZoomAndTranslationLayer.rubberBandZoom() {
 
           @Zoomed val rubberBandSize: Size = rubberBandStartLocation.delta(rubberBandCurrentLocation).abs().asSize()
 
-          //Keep the same aspect ratio as before, find the size (larger) with the current aspect ratio
-          @Zoomed val relevantRubberBandSize = rubberBandSize.containWithAspectRatio(chartSupport.rootChartState.zoom.aspectRatio)
+          if (!rubberBandSize.isZero()) {
+            //Grow the rubber band to the shape of the canvas: the ratio between the zoom factors stays the same
+            @Zoomed val relevantRubberBandSize = rubberBandSize.containWithAspectRatio(chartSupport.canvas.size.aspectRatio)
 
-          val factorX = 1 / relevantRubberBandSize.width * chartSupport.canvas.width * chartSupport.rootChartState.zoom.scaleX
-          val factorY = 1 / relevantRubberBandSize.height * chartSupport.canvas.height * chartSupport.rootChartState.zoom.scaleY
+            val factorX = chartSupport.canvas.width / relevantRubberBandSize.width * chartSupport.rootChartState.zoom.scaleX
+            val factorY = chartSupport.canvas.height / relevantRubberBandSize.height * chartSupport.rootChartState.zoom.scaleY
 
-          @Window val center = rubberBandStartLocation.center(rubberBandCurrentLocation)
-          zoomAndTranslationSupport.setZoom(factorX, factorY, center, reason = UpdateReason.UserInteraction)
+            @Window val center = rubberBandStartLocation.center(rubberBandCurrentLocation)
+            zoomAndTranslationSupport.setZoom(factorX, factorY, center, reason = UpdateReason.UserInteraction)
+
+            //The zoom keeps the center of the rubber band where it is, move it to the center of the canvas
+            zoomAndTranslationSupport.moveWindow(chartSupport.canvas.size.center() - center, reason = UpdateReason.UserInteraction)
+          }
         }
       }
 

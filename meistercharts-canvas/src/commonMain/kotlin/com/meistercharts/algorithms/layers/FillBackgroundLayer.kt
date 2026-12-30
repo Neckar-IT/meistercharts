@@ -22,8 +22,8 @@ import com.meistercharts.color.Color
 import com.meistercharts.color.ColorProvider
 import com.meistercharts.design.Theme
 import com.meistercharts.zoom.OriginToContentViewport.provider
-import it.neckar.open.annotations.Hot
-import it.neckar.open.annotations.HotAllocation
+import it.neckar.open.annotations.HotPath
+import it.neckar.open.annotations.HotPathAllocation
 import it.neckar.open.kotlin.lang.asProvider
 
 /**
@@ -40,13 +40,13 @@ class FillBackgroundLayer(
     this.background = backgroundColor.asProvider()
   })
 
-  @Hot
+  @HotPath
   override fun paint(paintingContext: LayerPaintingContext) {
     val gc = paintingContext.gc
     gc.fill(configuration.background)
     gc.fillRect(0.0, 0.0, gc.width, gc.height)
 
-    @HotAllocation("optional static background image - one polymorphic Paintable.paint per frame, not per data point")
+    @HotPathAllocation("optional static background image - one polymorphic Paintable.paint per frame, not per data point")
     configuration.backgroundImage?.paint(paintingContext)
   }
 

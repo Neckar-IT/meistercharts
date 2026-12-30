@@ -29,7 +29,6 @@ import com.meistercharts.color.get
 import com.meistercharts.font.FontDescriptorFragment
 import com.meistercharts.font.FontSize
 import com.meistercharts.model.BorderRadius
-import com.meistercharts.model.Insets
 import com.meistercharts.style.BoxStyle
 import it.neckar.geometry.Coordinates
 import it.neckar.geometry.Direction
@@ -39,8 +38,8 @@ import it.neckar.geometry.Size
 import it.neckar.geometry.VerticalAlignment
 import it.neckar.open.annotations.AllocationCost
 import it.neckar.open.annotations.Allocates
-import it.neckar.open.annotations.Hot
-import it.neckar.open.annotations.HotAllocation
+import it.neckar.open.annotations.HotPath
+import it.neckar.open.annotations.HotPathAllocation
 import it.neckar.open.collections.fastForEach
 import it.neckar.open.kotlin.lang.floor
 import it.neckar.open.kotlin.lang.ifBlank
@@ -141,6 +140,7 @@ fun CanvasRenderingContext.findYWithAnchor(
  * * [HorizontalAlignment.Center] -> -50.0
  * * [HorizontalAlignment.Right] -> -100.0
  */
+@HotPath
 fun HorizontalAlignment.calculateOffsetXWithAnchor(
   /**
    * The width
@@ -233,6 +233,7 @@ fun VerticalAlignment.findYWithAnchor(
 /**
  * Returns the x value within a provided width
  */
+@HotPath
 fun HorizontalAlignment.findXWithAnchor(
   width: @px Double,
   /**
@@ -339,12 +340,12 @@ fun CanvasRenderingContext.strokeRoundedRect(@Window @px bounds: Rectangle, @Zoo
   strokeRoundedRect(bounds.left, bounds.top, bounds.widthAbs, bounds.heightAbs, radius, strokeLocation)
 }
 
-@Hot
+@HotPath
 fun CanvasRenderingContext.strokeRoundedRect(@Window @px bounds: Rectangle, @Zoomed @px radii: BorderRadius?, strokeLocation: StrokeLocation = StrokeLocation.Center) {
   strokeRoundedRect(bounds.left, bounds.top, bounds.widthAbs, bounds.heightAbs, radii, strokeLocation)
 }
 
-@Hot
+@HotPath
 fun CanvasRenderingContext.strokeRoundedRect(
   @px x: Double,
   @px y: Double,
@@ -411,12 +412,12 @@ fun CanvasRenderingContext.fillRoundedRect(
   }
 }
 
-@Hot
+@HotPath
 fun CanvasRenderingContext.fillRoundedRect(@Window @px bounds: Rectangle, @Zoomed @px radii: BorderRadius?) {
   fillRoundedRect(bounds.left, bounds.top, bounds.widthAbs, bounds.heightAbs, radii)
 }
 
-@Hot
+@HotPath
 fun CanvasRenderingContext.fillRoundedRect(
   @px x: Double,
   @px y: Double,
@@ -450,7 +451,7 @@ fun CanvasRenderingContext.roundedRect(x: Double, y: Double, width: @MayBeNegati
 /**
  * Paints a rounded rect
  */
-@Hot
+@HotPath
 fun CanvasRenderingContext.roundedRect(
   x: Double,
   y: Double,
@@ -523,11 +524,11 @@ fun CanvasRenderingContext.roundedRect(
  * Creates a path with *non negative* width/heights.
  *
  * ATTENTION:
- * * If the width or height are negative, a "normal" rectangle is added instead
+ * * If the width or height is zero or negative, a "normal" rectangle is added instead
  * * if the radii ar larger than width/height, a "normal" rectangle is added instead
  *
  */
-@Hot
+@HotPath
 private fun CanvasRenderingContext.roundedRectInternal(
   x: Double,
   y: Double,
@@ -540,7 +541,7 @@ private fun CanvasRenderingContext.roundedRectInternal(
 ) {
   //Check if it possible to paint this as rounded rect
   if (
-    width < 0.0 || height < 0.0 || //we have negative width/height - therefore it is not possible to paint it
+    width <= 0.0 || height <= 0.0 || //there is no area that could have rounded corners
     width < radiusTopLeft + radiusTopRight || //too small compared to the radii at the top
     width < radiusBottomLeft + radiusBottomRight || //too small compared to the radii at the bottom
     height < radiusTopLeft + radiusBottomLeft || //too small compared to the radii at the left side
@@ -598,7 +599,7 @@ fun CanvasRenderingContext.translateToContentAreaOrigin(chartCalculator: ChartCa
 /**
  * Strokes a cross at [Coordinates] using [baseWidth] to calculate fatness
  */
-@Hot
+@HotPath
 fun CanvasRenderingContext.strokeCross(@Window x: Double = 0.0, @Window y: Double = 0.0, @Zoomed size: Double = 5.0) {
   val halfSize = size / 2.0
   strokeLine(x - halfSize, y, x + halfSize, y)
@@ -612,7 +613,7 @@ fun CanvasRenderingContext.strokeCross(@Window location: Coordinates, @Zoomed si
 /**
  * Strokes a cross at 45° angle at [Coordinates] using [baseWidth] to calculate fatness
  */
-@Hot
+@HotPath
 fun CanvasRenderingContext.strokeCross45Degrees(@Window x: Double = 0.0, @Window y: Double = 0.0, @Zoomed size: Double = 5.0) {
   val halfSize = size / 2.0
   strokeLine(x - halfSize, y - halfSize, x + halfSize, y + halfSize)
@@ -660,7 +661,7 @@ fun CanvasRenderingContext.paintLocation(x: Double = 0.0, y: Double = 0.0, color
  * Paints a mark (circle with cross) at the given location
  *
  */
-@Hot
+@HotPath
 fun CanvasRenderingContext.paintMark(location: Coordinates = Coordinates.origin, radius: Double = 5.0, color: Color? = null) {
   paintMark(location.x, location.y, radius, color)
 }
@@ -668,7 +669,7 @@ fun CanvasRenderingContext.paintMark(location: Coordinates = Coordinates.origin,
 /**
  * Paints a mark (circle with cross) at the given location
  */
-@Hot
+@HotPath
 fun CanvasRenderingContext.paintMark(x: Double = 0.0, y: Double = 0.0, radius: Double = 5.0, color: Color? = null, label: String? = null) {
   //Debug function - should not modify GC
   saved {
@@ -681,7 +682,7 @@ fun CanvasRenderingContext.paintMark(x: Double = 0.0, y: Double = 0.0, radius: D
 
     strokeOvalCenter(x, y, radius * 2, radius * 2)
 
-    @HotAllocation("Debug label only - text rendering allocates")
+    @HotPathAllocation("Debug label only - text rendering allocates")
     label?.let {
       stroke(Color.white)
       fill(color ?: Color.black())
@@ -705,7 +706,7 @@ fun CanvasRenderingContext.strokeRectCoordinates(corner0: Coordinates, corner1: 
 /**
  * Fills a rect using coordinates for both sides
  */
-@Hot
+@HotPath
 fun CanvasRenderingContext.fillRectCoordinates(x0: Double, y0: Double, x1: Double, y1: Double) {
   fillRect(x0, y0, x1 - x0, y1 - y0)
 }
@@ -780,15 +781,14 @@ fun LayerPaintingContext.paintTextWithPaintable(
    * The gap between text and paintable
    */
   @px gap: Double = 5.0,
+  /**
+   * The width the text is limited to
+   */
   @Zoomed maxTextWidth: Double? = null,
 ) {
-  val paintableOnLeft = when (paintableLocation) {
-    PaintableLocation.PaintableLeft -> true
-    PaintableLocation.PaintableRight -> false
-    PaintableLocation.PaintableOutside -> anchorDirection.horizontalAlignment != HorizontalAlignment.Right
-    PaintableLocation.PaintableInside -> anchorDirection.horizontalAlignment == HorizontalAlignment.Right
-  }
+  val paintableOnLeft = paintableLocation.isPaintableOnLeft(anchorDirection.horizontalAlignment)
 
+  @px val textWidth = gc.calculateTextWidth(text).coerceAtMost(maxTextWidth ?: Double.MAX_VALUE)
 
   val fontMetrics = gc.getFontMetrics()
   @px val lineHeight = fontMetrics.totalHeight
@@ -824,7 +824,7 @@ fun LayerPaintingContext.paintTextWithPaintable(
         }
 
         HorizontalAlignment.Right -> {
-          offsetX = -gap - gc.calculateTextWidth(text)
+          offsetX = -gap - textWidth
           horizontalAlignment = HorizontalAlignment.Right
         }
       }
@@ -869,7 +869,7 @@ fun LayerPaintingContext.paintTextWithPaintable(
 
       when (anchorDirection.horizontalAlignment) {
         HorizontalAlignment.Left -> {
-          offsetX = gc.calculateTextWidth(text) + gap
+          offsetX = textWidth + gap
           horizontalAlignment = HorizontalAlignment.Left
         }
 
@@ -912,7 +912,7 @@ fun LayerPaintingContext.paintTextWithPaintable(
       }
 
       gc.translate(textOffsetX, 0.0)
-      gc.fillText(text, 0.0, 0.0, Direction.get(VerticalAlignment.Center, horizontalAlignment))
+      gc.fillText(text, 0.0, 0.0, Direction.get(VerticalAlignment.Center, horizontalAlignment), maxWidth = maxTextWidth)
     }
   }
 }
@@ -939,7 +939,19 @@ enum class PaintableLocation {
   /**
    * The paintable is always painted on the *outside* side - towards the anchor
    */
-  PaintableOutside
+  PaintableOutside;
+
+  /**
+   * Returns true if the paintable is painted on the left side of a text with the given alignment
+   */
+  fun isPaintableOnLeft(horizontalAlignment: HorizontalAlignment): Boolean {
+    return when (this) {
+      PaintableLeft -> true
+      PaintableRight -> false
+      PaintableOutside -> horizontalAlignment != HorizontalAlignment.Right
+      PaintableInside -> horizontalAlignment == HorizontalAlignment.Right
+    }
+  }
 }
 
 /**
@@ -951,7 +963,7 @@ const val BlankFallbackText: String = "?"
  * Paints a box with a text in it. The anchor direction and gap describes how the box is painted relative
  * to the current "0/0"
  */
-@Hot
+@HotPath
 @IgnorableReturnValue
 fun CanvasRenderingContext.paintTextBox(
   /**
@@ -983,7 +995,7 @@ fun CanvasRenderingContext.paintTextBox(
    */
   maxStringWidth: Double = Double.MAX_VALUE,
   /**
-   * A callback that adjusts the size of the text-box
+   * A callback that adjusts the size of the text-box. The box keeps its anchor.
    */
   textBoxSizeAdjustment: ((textBox: @px Rectangle, gc: CanvasRenderingContext) -> Size)? = null,
 ): Rectangle {
@@ -1007,7 +1019,7 @@ fun CanvasRenderingContext.paintTextBox(
  *
  * @return the bounds of the box that has been painted
  */
-@Hot
+@HotPath
 @IgnorableReturnValue
 fun CanvasRenderingContext.paintTextBox(
   /**
@@ -1043,7 +1055,7 @@ fun CanvasRenderingContext.paintTextBox(
    */
   maxStringWidth: Double = Double.MAX_VALUE,
   /**
-   * A callback that adjusts the size of the text-box
+   * A callback that adjusts the size of the text-box. The box keeps its anchor.
    */
   textBoxSizeAdjustment: ((textBox: @px Rectangle, gc: CanvasRenderingContext) -> Size)? = null,
 ): Rectangle {
@@ -1067,7 +1079,7 @@ fun CanvasRenderingContext.paintTextBox(
  *
  * @return the bounds of the box that has been painted
  */
-@Hot
+@HotPath
 @IgnorableReturnValue
 fun CanvasRenderingContext.paintTextBox(
   /**
@@ -1115,7 +1127,7 @@ fun CanvasRenderingContext.paintTextBox(
    */
   maxStringWidth: Double = Double.MAX_VALUE,
   /**
-   * A callback that adjusts the size of the text-box
+   * A callback that adjusts the size of the text-box. The box keeps its anchor.
    */
   textBoxSizeAdjustment: ((textBox: @px Rectangle, gc: CanvasRenderingContext) -> Size)? = null,
 ): Rectangle {
@@ -1138,31 +1150,35 @@ fun CanvasRenderingContext.paintTextBox(
   //The height of the text block
   @px val textBlockHeight = TextLineCalculations.calculateTextBlockHeight(fontMetrics, fixedLines.size, lineSpacing)
 
-  @px val boxWidth = textBlockWidth + boxStyle.padding.offsetWidth
-  @px val boxHeight = textBlockHeight + boxStyle.padding.offsetHeight
+  //The distance between the top of the box and the baseline of the first line
+  @px val baselineWithinBox = boxStyle.padding.top + fontMetrics.accentLine
 
-  @px val boxOriginXWithoutGapOffset: Double = computeTextBoxX(anchorDirection, boxWidth)
-  @px val boxOriginYWithoutGapOffset: Double = computeTextBoxY(anchorDirection, boxHeight, fontMetrics.accentLine, boxStyle.padding.top)
-
-  val offsetForGapX = anchorDirection.calculateOffsetXForGap(anchorGapHorizontal)
-  val offsetForGapY = anchorDirection.calculateOffsetYForGap(anchorGapVertical)
-
-  @px val boxOriginX: Double = boxOriginXWithoutGapOffset + offsetForGapX
-  @px val boxOriginY: Double = boxOriginYWithoutGapOffset + offsetForGapY
-  var boxBounds = Rectangle(boxOriginX, boxOriginY, boxWidth, boxHeight)
+  var boxBounds = computeTextBoxBounds(
+    anchorDirection = anchorDirection,
+    anchorGapHorizontal = anchorGapHorizontal,
+    anchorGapVertical = anchorGapVertical,
+    width = textBlockWidth + boxStyle.padding.offsetWidth,
+    height = textBlockHeight + boxStyle.padding.offsetHeight,
+    baselineWithinBox = baselineWithinBox,
+  )
 
   if (textBoxSizeAdjustment != null) {
     val adjustedBoxSize = textBoxSizeAdjustment(boxBounds, this)
     if (adjustedBoxSize != boxBounds.size) {
-      boxBounds = Rectangle(boxBounds.location, adjustedBoxSize)
+      boxBounds = computeTextBoxBounds(
+        anchorDirection = anchorDirection,
+        anchorGapHorizontal = anchorGapHorizontal,
+        anchorGapVertical = anchorGapVertical,
+        width = adjustedBoxSize.width,
+        height = adjustedBoxSize.height,
+        baselineWithinBox = baselineWithinBox,
+      )
       textBlockWidth = boxBounds.getWidth() - boxStyle.padding.offsetWidth
     }
   }
 
-  @px val textX: Double = computeTextBoxTextX(anchorDirection, horizontalAlignment, boxStyle.padding, textBlockWidth) + offsetForGapX
-
-  //Text baseline is always the baseline, so add the ascent to place the text within the box
-  val textY: Double = boxOriginY + boxStyle.padding.top + fontMetrics.accentLine
+  @px val textX: Double = boxBounds.getX() + boxStyle.padding.left + horizontalAlignment.findXWithAnchor(textBlockWidth)
+  @px val textY: Double = boxBounds.getY() + baselineWithinBox
 
   boxStyle.shadow?.let {
     shadow(it)
@@ -1188,7 +1204,7 @@ fun CanvasRenderingContext.paintTextBox(
   fill(textColor)
 
   fixedLines.fastForEach { line ->
-    @HotAllocation("Per line per frame - text rendering allocates")
+    @HotPathAllocation("Per line per frame - text rendering allocates")
     fillText(line, textX, currentTextY, horizontalAlignment.toAnchor(), 0.0, 0.0, textBlockWidth)
     currentTextY += fontMetrics.totalHeight + spaceBetweenLines
   }
@@ -1197,193 +1213,36 @@ fun CanvasRenderingContext.paintTextBox(
 }
 
 /**
- * Calculates the x location of a text box - depending on the anchor direction
+ * Returns the bounds of a text box with the given size, relative to the anchor
  */
-@Hot
-private fun computeTextBoxX(anchorDirection: Direction, boxWidth: @px Double): @px Double {
-  val boxOriginXWithoutGapOffset: Double
-  when (anchorDirection) {
-    //Top line:
-    //left - center - right
-
-    Direction.TopLeft -> {
-      boxOriginXWithoutGapOffset = 0.0
-    }
-
-    Direction.TopCenter -> {
-      boxOriginXWithoutGapOffset = -boxWidth / 2.0
-    }
-
-    Direction.TopRight -> {
-      boxOriginXWithoutGapOffset = -boxWidth
-    }
-
-    //Center line:
-    //left - center - right
-
-    Direction.CenterLeft -> {
-      boxOriginXWithoutGapOffset = 0.0
-    }
-
-    Direction.Center -> {
-      boxOriginXWithoutGapOffset = -boxWidth / 2.0
-    }
-
-    Direction.CenterRight -> {
-      boxOriginXWithoutGapOffset = -boxWidth
-    }
-
-    //Baseline
-
-    Direction.BaseLineLeft -> {
-      boxOriginXWithoutGapOffset = 0.0
-    }
-
-    Direction.BaseLineCenter -> {
-      boxOriginXWithoutGapOffset = -boxWidth / 2.0
-    }
-
-    Direction.BaseLineRight -> {
-      boxOriginXWithoutGapOffset = -boxWidth
-    }
-
-    //Bottom line:
-    //left - center - right
-
-    Direction.BottomLeft -> {
-      boxOriginXWithoutGapOffset = 0.0
-    }
-
-    Direction.BottomCenter -> {
-      boxOriginXWithoutGapOffset = -boxWidth / 2.0
-    }
-
-    Direction.BottomRight -> {
-      boxOriginXWithoutGapOffset = -boxWidth
-    }
-  }
-  return boxOriginXWithoutGapOffset
-}
-
-@Hot
-private fun computeTextBoxY(
+@HotPath
+private fun computeTextBoxBounds(
   anchorDirection: Direction,
-  boxHeight: Double,
-  accentLine: Double,
-  topPadding: Double,
-): Double {
-  val boxOriginYWithoutGapOffset: Double
-  when (anchorDirection) {
-    //Top line:
-    //left - center - right
+  anchorGapHorizontal: @Zoomed Double,
+  anchorGapVertical: @Zoomed Double,
+  width: @px Double,
+  height: @px Double,
+  /**
+   * The distance between the top of the box and the baseline of the first line
+   */
+  baselineWithinBox: @px Double,
+): Rectangle {
+  val x = anchorDirection.horizontalAlignment.calculateOffsetXWithAnchor(width, anchorGapHorizontal)
 
-    Direction.TopLeft -> {
-      boxOriginYWithoutGapOffset = 0.0
-    }
-
-    Direction.TopCenter -> {
-      boxOriginYWithoutGapOffset = 0.0
-    }
-
-    Direction.TopRight -> {
-      boxOriginYWithoutGapOffset = 0.0
-    }
-
-    //Center line:
-    //left - center - right
-
-    Direction.CenterLeft -> {
-      boxOriginYWithoutGapOffset = -boxHeight / 2.0
-    }
-
-    Direction.Center -> {
-      boxOriginYWithoutGapOffset = -boxHeight / 2.0
-    }
-
-    Direction.CenterRight -> {
-      boxOriginYWithoutGapOffset = -boxHeight / 2.0
-    }
-
-    //Baseline
-
-    Direction.BaseLineLeft -> {
-      boxOriginYWithoutGapOffset = -accentLine - topPadding
-    }
-
-    Direction.BaseLineCenter -> {
-      boxOriginYWithoutGapOffset = -accentLine - topPadding
-    }
-
-    Direction.BaseLineRight -> {
-      boxOriginYWithoutGapOffset = -accentLine - topPadding
-    }
-
-    //Bottom line:
-    //left - center - right
-
-    Direction.BottomLeft -> {
-      boxOriginYWithoutGapOffset = -boxHeight
-    }
-
-    Direction.BottomCenter -> {
-      boxOriginYWithoutGapOffset = -boxHeight
-    }
-
-    Direction.BottomRight -> {
-      boxOriginYWithoutGapOffset = -boxHeight
-    }
+  val yWithoutGap = when (anchorDirection.verticalAlignment) {
+    VerticalAlignment.Top -> 0.0
+    VerticalAlignment.Center -> -height / 2.0
+    VerticalAlignment.Baseline -> -baselineWithinBox
+    VerticalAlignment.Bottom -> -height
   }
 
-  return boxOriginYWithoutGapOffset
-}
-
-/**
- * Returns the x position for a text within a text box
- */
-@Hot
-fun computeTextBoxTextX(
-  /**
-   * The anchor direction
-   */
-  anchorDirection: Direction,
-  /**
-   * The horizontal alignment
-   */
-  horizontalAlignment: HorizontalAlignment,
-  /**
-   * The padding
-   */
-  padding: Insets,
-  /**
-   * The width of the text
-   */
-  textBlockWidth: Double,
-): Double {
-  return when (anchorDirection.horizontalAlignment) {
-    HorizontalAlignment.Left -> when (horizontalAlignment) {
-      HorizontalAlignment.Left -> padding.left
-      HorizontalAlignment.Center -> padding.left + textBlockWidth / 2.0
-      HorizontalAlignment.Right -> padding.left + textBlockWidth
-    }
-
-    HorizontalAlignment.Center -> when (horizontalAlignment) {
-      HorizontalAlignment.Left -> -textBlockWidth / 2.0
-      HorizontalAlignment.Center -> 0.0
-      HorizontalAlignment.Right -> textBlockWidth / 2.0
-    }
-
-    HorizontalAlignment.Right -> when (horizontalAlignment) {
-      HorizontalAlignment.Left -> -padding.right - textBlockWidth
-      HorizontalAlignment.Center -> -padding.right - textBlockWidth / 2.0
-      HorizontalAlignment.Right -> -padding.right
-    }
-  }
+  return Rectangle(x, yWithoutGap + anchorDirection.calculateOffsetYForGap(anchorGapVertical), width, height)
 }
 
 /**
  * Converts a text alignment to an anchor direction
  */
-@Hot
+@HotPath
 private fun HorizontalAlignment.toAnchor(): Direction {
   return when (this) {
     HorizontalAlignment.Left -> Direction.BaseLineLeft
@@ -1395,7 +1254,7 @@ private fun HorizontalAlignment.toAnchor(): Direction {
 /**
  * calculates the x offset for a given gap and anchor direction
  */
-@Hot
+@HotPath
 @px
 fun Direction.calculateOffsetXForGap(gap: Double): Double {
   return horizontalAlignment.calculateOffsetXForGap(gap)
@@ -1404,7 +1263,7 @@ fun Direction.calculateOffsetXForGap(gap: Double): Double {
 /**
  * calculates the x offset for a given gap and horizontal alignment
  */
-@Hot
+@HotPath
 fun HorizontalAlignment.calculateOffsetXForGap(gap: Double): Double {
   return when (this) {
     HorizontalAlignment.Left -> gap
@@ -1416,7 +1275,7 @@ fun HorizontalAlignment.calculateOffsetXForGap(gap: Double): Double {
 /**
  * calculates the y offset for a given gap and anchor direction
  */
-@Hot
+@HotPath
 @px
 fun Direction.calculateOffsetYForGap(gap: @px Double): Double {
   return verticalAlignment.calculateOffsetYForGap(gap)
@@ -1425,7 +1284,7 @@ fun Direction.calculateOffsetYForGap(gap: @px Double): Double {
 /**
  * calculates the y offset for a given gap and alignment
  */
-@Hot
+@HotPath
 fun VerticalAlignment.calculateOffsetYForGap(gap: @px Double): Double {
   return when (this) {
     VerticalAlignment.Top -> gap
@@ -1514,16 +1373,12 @@ fun CanvasRenderingContext.guessFontSize(
   while (currentTextSize.atLeastOneGreaterThan(maxSize)) {
     val currentFontSize = font.size
 
-    val reducedFontSize = FontSize((currentFontSize.size * 0.9).floor())
-    if (reducedFontSize < minFontSize) {
+    if (currentFontSize <= minFontSize) {
       //Break - does not fit
       return null
     }
 
-    if (reducedFontSize == currentFontSize) {
-      throw UnsupportedOperationException("UUps - $reducedFontSize")
-    }
-
+    val reducedFontSize = FontSize((currentFontSize.size * 0.9).floor().coerceAtLeast(minFontSize.size))
     font(FontDescriptorFragment(size = reducedFontSize))
     currentTextSize = calculateTextSize(text)
   }

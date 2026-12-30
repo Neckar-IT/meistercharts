@@ -15,8 +15,8 @@
  */
 package com.meistercharts.canvas.layout.buffer
 
-import it.neckar.open.annotations.Hot
-import it.neckar.open.annotations.HotBoundary
+import it.neckar.open.annotations.HotPath
+import it.neckar.open.annotations.HotPathBoundary
 
 /**
  * A layout variable that has a size.
@@ -29,13 +29,13 @@ interface LayoutVariableWithSize : LayoutVariable {
    *
    * This is the safe default: after [prepare] the buffer has the requested size and all values are defined.
    */
-  @Hot
+  @HotPath
   fun prepare(size: Int) {
-    @HotBoundary("LayoutVariableWithSize dispatch - the interface stays un-colored to avoid forcing @Hot onto every buffer implementation; the hot-path buffers color their resize individually")
+    @HotPathBoundary("LayoutVariableWithSize dispatch - the interface stays un-colored to avoid forcing @HotPath onto every buffer implementation; the hot-path buffers color their resize individually")
     resize(size)
     //It is important to reset *after* the resize
     //because the reset implementation might use the size
-    @HotBoundary("LayoutVariableWithSize dispatch - the interface stays un-colored to avoid forcing @Hot onto every buffer implementation; the hot-path buffers color their reset individually")
+    @HotPathBoundary("LayoutVariableWithSize dispatch - the interface stays un-colored to avoid forcing @HotPath onto every buffer implementation; the hot-path buffers color their reset individually")
     reset()
   }
 
@@ -64,7 +64,7 @@ interface LayoutVariableWithSize : LayoutVariable {
   /**
    * Throws an exception if the index is invalid
    */
-  @Hot
+  @HotPath
   fun verifyIndex(index: Int) {
     if (index < 0 || index >= size) {
       throw IndexOutOfBoundsException("Index $index is out of bounds [0, $size)")

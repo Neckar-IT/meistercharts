@@ -375,6 +375,12 @@ class DownSamplingCalculator(
       when {
         value.isNoValue() -> {
           containsNoValueDecimal[dataSeriesIndex] = true
+
+          if (averageCalculationCounts[dataSeriesIndex] == 0) {
+            averages[dataSeriesIndex] = HistoryChunk.NoValue
+          }
+          maxValues[dataSeriesIndex] = maxHistoryAware(value, maxValues[dataSeriesIndex])
+          minValues[dataSeriesIndex] = minHistoryAware(value, minValues[dataSeriesIndex])
         }
 
         value.isPending() -> {
@@ -426,6 +432,9 @@ class DownSamplingCalculator(
       when (val historyEnumSet = HistoryEnumSet(historyEnumSetAsInt)) {
         HistoryEnumSet.NoValue -> {
           containsNoValueEnum[dataSeriesIndex] = true
+
+          enumUnionValues[dataSeriesIndex] = unionHistoryAware(enumUnionValues[dataSeriesIndex], historyEnumSetAsInt)
+          enumMostTimeOrdinalCounters[dataSeriesIndex].add(HistoryEnumOrdinal.NoValue)
         }
 
         HistoryEnumSet.Pending -> {
@@ -433,15 +442,7 @@ class DownSamplingCalculator(
         }
 
         else -> {
-          @HistoryEnumSetInt val currentBitSet = enumUnionValues[dataSeriesIndex]
-
-          val newBitSet = if (HistoryEnumSet.isPending(currentBitSet)) {
-            historyEnumSetAsInt
-          } else {
-            currentBitSet or historyEnumSetAsInt
-          }
-
-          enumUnionValues[dataSeriesIndex] = newBitSet
+          enumUnionValues[dataSeriesIndex] = unionHistoryAware(enumUnionValues[dataSeriesIndex], historyEnumSetAsInt)
 
           //Add to the counter
           enumMostTimeOrdinalCounters[dataSeriesIndex].addAll(historyEnumSet)
@@ -484,26 +485,21 @@ class DownSamplingCalculator(
       val differentIdsCount = newDifferentIdsCount?.get(dataSeriesIndex)?.let { ReferenceEntryDifferentIdsCount(it) }
       referenceEntryCounters[dataSeriesIndex].add(referenceEntryId, differentIdsCount)
 
-      when (@HistoryEnumSetInt val newStatusesAsInt = newStatuses[dataSeriesIndex]) {
-        HistoryEnumSet.NoValueAsInt -> {
-        }
+      referenceEntryStatusesUnionValues[dataSeriesIndex] = unionHistoryAware(referenceEntryStatusesUnionValues[dataSeriesIndex], newStatuses[dataSeriesIndex])
+    }
+  }
 
-        HistoryEnumSet.PendingAsInt -> {
-          //ignore
-        }
-
-        else -> {
-          @HistoryEnumSetInt val currentBitSet = referenceEntryStatusesUnionValues[dataSeriesIndex]
-
-          val newBitSet = if (HistoryEnumSet.isPending(currentBitSet)) {
-            newStatusesAsInt
-          } else {
-            currentBitSet or newStatusesAsInt
-          }
-
-          referenceEntryStatusesUnionValues[dataSeriesIndex] = newBitSet
-        }
-      }
+  /**
+   * Returns the union of both bit sets.
+   * A bit set with options replaces NoValue, NoValue replaces pending.
+   */
+  private fun unionHistoryAware(first: @HistoryEnumSetInt Int, second: @HistoryEnumSetInt Int): @HistoryEnumSetInt Int {
+    return when {
+      HistoryEnumSet.isPending(first) -> second
+      HistoryEnumSet.isPending(second) -> first
+      HistoryEnumSet.isNoValue(first) -> second
+      HistoryEnumSet.isNoValue(second) -> first
+      else -> first or second
     }
   }
 

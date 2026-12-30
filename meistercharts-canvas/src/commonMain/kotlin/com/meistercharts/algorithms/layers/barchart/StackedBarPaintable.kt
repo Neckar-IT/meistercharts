@@ -44,10 +44,12 @@ import com.meistercharts.color.get
 import com.meistercharts.design.Theme
 import com.meistercharts.font.FontDescriptorFragment
 import com.meistercharts.model.BorderRadius
+import com.meistercharts.model.Zoom
 import com.meistercharts.range.LinearValueRange
 import com.meistercharts.range.ValueRange
 import com.meistercharts.state.ChartState
 import com.meistercharts.state.withContentAreaSize
+import com.meistercharts.state.withZoom
 import com.meistercharts.style.Palette.chartColors
 import it.neckar.geometry.AxisOrientationX
 import it.neckar.geometry.AxisOrientationY
@@ -70,6 +72,7 @@ import it.neckar.open.provider.MultiProviderIndexContextAnnotation
 import it.neckar.open.provider.fastForEach
 import it.neckar.open.provider.fastForEachIndexed
 import it.neckar.open.provider.resolved
+import it.neckar.open.unit.number.MayBeNaN
 import it.neckar.open.unit.number.MayBeNegative
 import it.neckar.open.unit.number.Negative
 import it.neckar.open.unit.other.px
@@ -338,12 +341,12 @@ class StackedBarPaintable(
       //Add the remainder segment - if necessary
       if (configuration.showRemainderAsSegment) {
         //Necessary for positive?
-        if (segmentsSumPositive < valueRange.end) {
+        if (tmpSegmentsSumPositive < valueRange.end) {
           remainderPositiveVisible = true
           visibleSegmentsCountPositive++
         }
         //Necessary for negative?
-        if (segmentsSumNegative > valueRange.start) {
+        if (tmpSegmentsSumNegative > valueRange.start) {
           remainderNegativeVisible = true
           visibleSegmentsCountNegative++
         }
@@ -412,8 +415,7 @@ class StackedBarPaintable(
       }
 
       configuration.valuesProvider.fastForEachIndexed { index, value: @MayBeNegative @Domain Double ->
-        if (value == 0.0) {
-          //Skip empty segments
+        if (hasNoSegment(value)) {
           return@fastForEachIndexed
         }
 
@@ -465,6 +467,11 @@ class StackedBarPaintable(
   }
 
   /**
+   * Returns true for zero and for a missing value ([Double.NaN])
+   */
+  private fun hasNoSegment(value: @Domain @MayBeNaN Double): Boolean = value == 0.0 || value.isNaN()
+
+  /**
    * Contains the calculated values for the layout
    */
   internal val layout = Layout()
@@ -480,13 +487,14 @@ class StackedBarPaintable(
   private var cachedOverrideChartStateDelegate: ChartState? = null
 
   /**
-   * The cached chart state with the content area size override.
+   * The cached chart state with the overridden content area size and zoom.
    * Reused as long as [cachedContentAreaSize] and [cachedOverrideChartStateDelegate] stay unchanged.
    */
   private var cachedOverrideChartState: ChartState? = null
 
   /**
-   * Returns the (cached) chart state with the content area size ([width] x [height]) override applied
+   * Returns the (cached) chart state with [width] x [height] as content area size. Its zoom is the default one, because
+   * [width] and [height] are already zoomed.
    */
   private fun overrideChartState(currentChartState: ChartState): ChartState {
     if (cachedContentAreaSize.width != width || cachedContentAreaSize.height != height) {
@@ -500,7 +508,7 @@ class StackedBarPaintable(
       }
     }
 
-    return currentChartState.withContentAreaSize(cachedContentAreaSize).also {
+    return currentChartState.withContentAreaSize(cachedContentAreaSize).withZoom(Zoom.default).also {
       cachedOverrideChartState = it
       cachedOverrideChartStateDelegate = currentChartState
     }
@@ -579,8 +587,7 @@ class StackedBarPaintable(
     @Zoomed var barMaxX: Double = Double.NaN
 
     configuration.valuesProvider.fastForEachIndexed { index, value: @Domain Double ->
-      if (value == 0.0) {
-        //Skip empty segments
+      if (hasNoSegment(value)) {
         return@fastForEachIndexed
       }
 
@@ -750,8 +757,7 @@ class StackedBarPaintable(
     @Zoomed var barMaxY: Double = Double.NaN
 
     configuration.valuesProvider.fastForEachIndexed { index, value: @Domain Double ->
-      if (value == 0.0) {
-        //Skip empty segments
+      if (hasNoSegment(value)) {
         return@fastForEachIndexed
       }
 

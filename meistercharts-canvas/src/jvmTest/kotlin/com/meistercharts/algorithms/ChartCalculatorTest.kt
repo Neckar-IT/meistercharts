@@ -20,7 +20,9 @@ import assertk.*
 import assertk.assertions.*
 import it.neckar.geometry.AxisOrientationX
 import it.neckar.geometry.AxisOrientationY
+import com.meistercharts.state.ChartState
 import com.meistercharts.state.DefaultChartState
+import com.meistercharts.state.DelegatingChartState
 import com.meistercharts.tile.TileIndex
 import com.meistercharts.annotations.ContentArea
 import com.meistercharts.annotations.ContentAreaRelative
@@ -78,6 +80,32 @@ internal class ChartCalculatorTest {
     assertThat(calculator.contentAreaDelta2windowX(100.0)).isEqualTo(200.0)
     // 200 window units / zoom 2 = 100 content-area units (translation must NOT be subtracted)
     assertThat(calculator.windowDelta2contentAreaX(200.0)).isEqualTo(100.0)
+  }
+
+  /** [ChartState.windowTranslation] may create a [Distance] per read, the values for x and y do not. */
+  @Test
+  internal fun `window conversions never read the translation as an object`() {
+    val state = object : DelegatingChartState(chartState) {
+      override val windowTranslationX: Double = 50.0
+      override val windowTranslationY: Double = 70.0
+      override val windowTranslation: Distance
+        get() = throw AssertionError("must not be read")
+    }
+    val calculator = ChartCalculator(state)
+
+    assertThat(calculator.zoomed2windowX(10.0)).isEqualTo(60.0)
+    assertThat(calculator.zoomed2windowY(10.0)).isEqualTo(80.0)
+    assertThat(calculator.window2zoomedX(60.0)).isEqualTo(10.0)
+    assertThat(calculator.window2zoomedY(80.0)).isEqualTo(10.0)
+  }
+
+  @Test
+  internal fun `the content area includes its bounds`() {
+    assertThat(ChartCalculator.inContentArea(0.0)).isTrue()
+    assertThat(ChartCalculator.inContentArea(1.0)).isTrue()
+    assertThat(ChartCalculator.inContentArea(-0.1)).isFalse()
+    assertThat(ChartCalculator.inContentArea(1.1)).isFalse()
+    assertThat(ChartCalculator.inContentArea(Double.NaN)).isFalse()
   }
 
   @Test

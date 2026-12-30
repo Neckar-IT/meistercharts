@@ -18,8 +18,8 @@ package com.meistercharts.algorithms.layers
 import com.meistercharts.canvas.paintable.ObjectFit
 import com.meistercharts.canvas.paintable.Paintable
 import it.neckar.geometry.Direction
-import it.neckar.open.annotations.Hot
-import it.neckar.open.annotations.HotAllocation
+import it.neckar.open.annotations.HotPath
+import it.neckar.open.annotations.HotPathAllocation
 
 /**
  * Paints a paintable in the content area
@@ -27,7 +27,7 @@ import it.neckar.open.annotations.HotAllocation
 class PaintableInContentAreaLayer(var backgroundImage: Paintable) : AbstractLayer() {
   override val type: LayerType = LayerType.Background
 
-  @Hot
+  @HotPath
   override fun paint(paintingContext: LayerPaintingContext) {
     val gc = paintingContext.gc
 
@@ -39,7 +39,7 @@ class PaintableInContentAreaLayer(var backgroundImage: Paintable) : AbstractLaye
     val width = chartCalculator.contentAreaRelative2zoomedX(1.0)
     val height = chartCalculator.contentAreaRelative2zoomedY(1.0)
 
-    @HotAllocation("static background paintable - one polymorphic Paintable.paintInBoundingBox per frame, not per data point")
+    @HotPathAllocation("static background paintable - one polymorphic Paintable.paintInBoundingBox per frame, not per data point")
     backgroundImage.paintInBoundingBox(paintingContext, x, y, Direction.TopLeft, 0.0, 0.0, width, height, ObjectFit.Contain)
   }
 }

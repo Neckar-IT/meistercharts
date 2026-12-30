@@ -21,7 +21,7 @@ import com.meistercharts.canvas.stroke
 import com.meistercharts.color.Color
 import com.meistercharts.color.ColorProvider
 import com.meistercharts.style.Palette
-import it.neckar.open.annotations.Hot
+import it.neckar.open.annotations.HotPath
 import it.neckar.open.unit.other.px
 import kotlin.jvm.JvmField
 import kotlin.jvm.JvmOverloads
@@ -40,7 +40,7 @@ data class LineStyle @JvmOverloads constructor(
   /**
    * Applies the given line style to the graphics context
    */
-  @Hot
+  @HotPath
   fun apply(gc: CanvasRenderingContext) {
     gc.stroke(color)
     gc.lineWidth = lineWidth
@@ -132,7 +132,7 @@ data class Dashes(
 /**
  * Applies the dash config to the rendering context; null means no dashes
  */
-@Hot
+@HotPath
 fun Dashes?.apply(gc: CanvasRenderingContext) {
   if (this == null) {
     gc.clearLineDash()

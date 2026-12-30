@@ -1038,10 +1038,6 @@ class TimeLineChartGestalt
    */
   @Suppress("unused")
   private val configurationSubscriptions: List<Disposable> = listOf(
-    configuration.minimumSamplingPeriodProperty.consumeImmediately {
-      //adjust the content area in order to display about 600 samples
-      configuration.applyMinimumSamplingPeriod(it)
-    },
     configuration.contentAreaTimeRangeProperty.consumeImmediately { newContentAreaTimeRange ->
       timeAxisLayer.configuration.contentAreaTimeRange = newContentAreaTimeRange
       tileProvider.clear()
@@ -1567,8 +1563,15 @@ class TimeLineChartGestalt
       contentAreaDuration = samplingPeriod.distance * 600 //600 samples
     }
 
+    /**
+     * Subscribed before the additional configuration runs: a [contentAreaDuration] set there must not be overwritten afterwards.
+     */
+    @Suppress("unused")
+    private val minimumSamplingPeriodSubscription: Disposable = minimumSamplingPeriodProperty.consumeImmediately {
+      applyMinimumSamplingPeriod(it)
+    }
+
     init {
-      applyMinimumSamplingPeriod()
       showAllDecimalSeries()
       showEnumSeriesAtMost(3)
     }

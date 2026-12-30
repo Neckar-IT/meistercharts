@@ -18,7 +18,7 @@ package com.meistercharts.canvas.layout.buffer
 import com.meistercharts.loop.PaintingLoopIndex
 import it.neckar.open.annotations.Allocates
 import it.neckar.open.annotations.AllocationCost
-import it.neckar.open.annotations.Hot
+import it.neckar.open.annotations.HotPath
 
 /**
  * Contains a layout variable for each key.
@@ -83,7 +83,7 @@ class MappedLayoutBuffer<Key, LayoutVariableType : LayoutVariable>(
    * Resets everything if the loop index has changed.
    * Remembers the new loop index.
    */
-  @Hot
+  @HotPath
   fun resetIfNewLoopIndex(paintingLoopIndex: PaintingLoopIndex) {
     if (currentLoopIndex == paintingLoopIndex) {
       return
@@ -99,7 +99,7 @@ class MappedLayoutBuffer<Key, LayoutVariableType : LayoutVariable>(
    * Trims [objectsStock] down to the high-water-mark target at epoch boundaries.
    * Keeps the keys used in the loop that just finished ([values]); evicts stale keys first.
    */
-  @Hot
+  @HotPath
   private fun trimStock(paintingLoopIndex: PaintingLoopIndex) {
     val targetCapacity: Int = trimmer.pollTrimTarget(
       paintingLoopIndex,

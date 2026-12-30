@@ -15,7 +15,6 @@
  */
 package com.meistercharts.algorithms.tile
 
-import com.meistercharts.Meistercharts
 import com.meistercharts.calc.TileChartCalculator
 import com.meistercharts.time.TimeRange
 import com.meistercharts.range.ValueRange
@@ -70,6 +69,8 @@ abstract class HistoryCanvasTilePainter(private val configuration: Configuration
     val visibleDecimalSeriesIndices = configuration.visibleDecimalSeriesIndices()
     if (visibleDecimalSeriesIndices.isEmpty()) {
       return TileCreationInfo(
+        creationTime = paintingContext.frameTimestamp,
+        creationMonotonicMillis = paintingContext.frameMonotonicMillis,
         isEmpty = true,
         values = creationInfoValues(visibleTimeRange, renderedSamplingPeriod, timeRangeToPaint, emptyReasonValue = "No visible data series indices")
       )
@@ -79,6 +80,8 @@ abstract class HistoryCanvasTilePainter(private val configuration: Configuration
 
     if (buckets.isEmpty()) {
       return TileCreationInfo(
+        creationTime = paintingContext.frameTimestamp,
+        creationMonotonicMillis = paintingContext.frameMonotonicMillis,
         isEmpty = true,
         values = creationInfoValues(visibleTimeRange, renderedSamplingPeriod, timeRangeToPaint, emptyReasonValue = "No buckets found")
       )
@@ -149,8 +152,8 @@ abstract class HistoryCanvasTilePainter(private val configuration: Configuration
     }
 
     return TileCreationInfo(
-      creationTime = Meistercharts.renderLoop.currentFrameTimestamp,
-      creationMonotonicMillis = Meistercharts.renderLoop.currentFrameMonotonicMillis,
+      creationTime = paintingContext.frameTimestamp,
+      creationMonotonicMillis = paintingContext.frameMonotonicMillis,
       values = creationInfoValues(visibleTimeRange, renderedSamplingPeriod, timeRangeToPaint, queryResultTimeRange = TimeRange(buckets.first().start, buckets.last().end))
     )
   }

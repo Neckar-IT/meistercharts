@@ -49,10 +49,10 @@ class GreedyCategoryAxisLabelPainter(styleConfiguration: Style.() -> Unit = {}) 
 
   val style: Style = Style().also(styleConfiguration)
 
-  //for horizontal axes (usually painted from left to right)
+  //for horizontal axes (usually painted from left to right); includes half of the label gap
   private var lastRight: @Window Double = 0.0
 
-  //for vertical axes (usually painted from top to bottom)
+  //for vertical axes (usually painted from top to bottom); includes half of the label gap
   private var lastBottom: @Window Double = 0.0
 
   override fun layout(categoryLayout: EquisizedBoxLayout, labelsProvider: SizedLabelsProvider, labelVisibleCondition: LabelVisibleCondition) {
@@ -122,7 +122,7 @@ class GreedyCategoryAxisLabelPainter(styleConfiguration: Style.() -> Unit = {}) 
       gc.saved {
         categoryPaintable.paintInBoundingBox(paintingContext, x, y, direction, 0.0, 0.0, style.imageSize.width, style.imageSize.height)
       }
-      lastRight = x + style.imageSize.width * 0.5
+      lastRight = x + style.imageSize.width * 0.5 + style.categoryLabelGap / 2.0
     }
 
     if (!label.isNullOrBlank()) {
@@ -133,7 +133,7 @@ class GreedyCategoryAxisLabelPainter(styleConfiguration: Style.() -> Unit = {}) 
         return
       }
       gc.fillText(label, x + imageLabelGapX, y + imageLabelGapY, direction, 0.0, 0.0)
-      lastRight = max(lastRight, x + imageLabelGapX + textSize.width * 0.5)
+      lastRight = max(lastRight, x + imageLabelGapX + textSize.width * 0.5 + style.categoryLabelGap / 2.0)
     }
   }
 
@@ -181,7 +181,7 @@ class GreedyCategoryAxisLabelPainter(styleConfiguration: Style.() -> Unit = {}) 
       gc.saved {
         categoryPaintable.paintInBoundingBox(paintingContext, x, y, direction, 0.0, 0.0, style.imageSize.width, style.imageSize.height)
       }
-      lastBottom = y + style.imageSize.height * 0.5
+      lastBottom = y + style.imageSize.height * 0.5 + style.categoryLabelGap / 2.0
     }
 
     if (!label.isNullOrBlank()) {
@@ -193,7 +193,7 @@ class GreedyCategoryAxisLabelPainter(styleConfiguration: Style.() -> Unit = {}) 
       }
       //enable the current string-shortener to do its job by passing the maximum width
       gc.fillText(label, x + imageLabelGapX, y + imageLabelGapY, direction, 0.0, 0.0, availableWidth - imageLabelGapX.abs())
-      lastBottom = max(lastBottom, y + imageLabelGapY + textHeight * 0.5)
+      lastBottom = max(lastBottom, y + imageLabelGapY + textHeight * 0.5 + style.categoryLabelGap / 2.0)
     }
   }
 

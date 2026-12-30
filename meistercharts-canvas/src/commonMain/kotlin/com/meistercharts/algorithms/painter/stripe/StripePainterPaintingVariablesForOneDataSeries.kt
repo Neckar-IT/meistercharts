@@ -21,8 +21,8 @@ import com.meistercharts.canvas.layout.buffer.LayoutVariable
 import com.meistercharts.canvas.layout.buffer.LayoutVariablesObjectBuffer
 import com.meistercharts.history.DataSeriesIndex
 import com.meistercharts.history.HistoryConfiguration
-import it.neckar.open.annotations.Hot
-import it.neckar.open.annotations.HotAllocation
+import it.neckar.open.annotations.HotPath
+import it.neckar.open.annotations.HotPathAllocation
 import it.neckar.open.unit.number.MayBeNaN
 import it.neckar.open.unit.si.ms
 
@@ -84,7 +84,7 @@ abstract class StripePainterPaintingVariablesForOneDataSeries<DataSeriesIndexTyp
   /**
    * Is called *once* in each painting loop
    */
-  @Hot
+  @HotPath
   fun prepareLayout(height: @Zoomed Double, historyConfiguration: HistoryConfiguration, dataSeriesIndex: DataSeriesIndexType) {
     this.height = height
     this.historyConfiguration = historyConfiguration
@@ -95,7 +95,7 @@ abstract class StripePainterPaintingVariablesForOneDataSeries<DataSeriesIndexTyp
    * Remembers the x/time state of a value change. The subclass stores the concrete next values itself before/after
    * calling this method.
    */
-  @Hot
+  @HotPath
   fun recordValueChange(startX: @Window Double, endX: @Window Double, startTime: @ms Double, endTime: @ms Double, activeTimeStamp: @ms @MayBeNaN Double) {
     nextStartX = startX
     nextEndX = endX
@@ -115,7 +115,7 @@ abstract class StripePainterPaintingVariablesForOneDataSeries<DataSeriesIndexTyp
    *
    * @return the geometrical center - if the active timestamp is within the segment, [Double.NaN] otherwise.
    */
-  @Hot
+  @HotPath
   fun layoutSegment(): @Window @MayBeNaN Double {
     @Window val startX = currentStartX
     @Window val endX = currentEndX
@@ -123,7 +123,7 @@ abstract class StripePainterPaintingVariablesForOneDataSeries<DataSeriesIndexTyp
     @Window val endTime = currentEndTime
     @ms @MayBeNaN val activeTimeStamp = activeTimeStamp
 
-    @HotAllocation("Object pool - allocates only when the segment pool grows beyond its high-water mark; steady-state frames reuse pooled segments")
+    @HotPathAllocation("Object pool - allocates only when the segment pool grows beyond its high-water mark; steady-state frames reuse pooled segments")
     val segment = segments.addNewElement()
     segment.startX = startX
     segment.endX = endX
@@ -146,7 +146,7 @@ abstract class StripePainterPaintingVariablesForOneDataSeries<DataSeriesIndexTyp
   /**
    * Writes the *current* values into the given segment.
    */
-  @Hot
+  @HotPath
   protected abstract fun writeCurrentValuesToSegment(segment: SegmentType)
 
   override fun reset() {
@@ -177,7 +177,7 @@ abstract class StripePainterPaintingVariablesForOneDataSeries<DataSeriesIndexTyp
   /**
    * Prepares for the next value
    */
-  @Hot
+  @HotPath
   fun prepareForNextValue() {
     //Save current to previous, next to current
     moveNextValuesToCurrentAndCurrentToPrevious()
@@ -195,16 +195,16 @@ abstract class StripePainterPaintingVariablesForOneDataSeries<DataSeriesIndexTyp
   /**
    * Copies the current values to previous and the next values to current.
    */
-  @Hot
+  @HotPath
   protected abstract fun moveNextValuesToCurrentAndCurrentToPrevious()
 
   /**
    * Resets the next values to their defaults.
    */
-  @Hot
+  @HotPath
   protected abstract fun resetNextValues()
 
-  @Hot
+  @HotPath
   private fun resetNextXTime() {
     nextStartX = Double.NaN
     nextEndX = Double.NaN
@@ -215,7 +215,7 @@ abstract class StripePainterPaintingVariablesForOneDataSeries<DataSeriesIndexTyp
   /**
    * Updates the end of the current segment
    */
-  @Hot
+  @HotPath
   fun updateCurrentEnd(endX: @Window Double, endTime: @ms Double) {
     currentEndX = endX
     currentEndTime = endTime

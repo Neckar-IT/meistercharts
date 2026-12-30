@@ -77,25 +77,7 @@ internal class LayerCollectionTest {
   }
 
   @Test
-  fun testAddWithoutKey() {
-    val layerCollection = Layers(ChartId(17))
-    assertThat(layerCollection.isEmpty()).isTrue()
-    assertThat(layerCollection.size).isEqualTo(0)
-
-    val layer1 = createLayer()
-    layerCollection.addLayer(layer1)
-    assertThat(layerCollection.size).isEqualTo(1)
-
-    val layer2 = createLayer()
-    layerCollection.addLayer(layer2)
-    assertThat(layerCollection.size).isEqualTo(2)
-
-    layerCollection.addLayer(layer2)
-    assertThat(layerCollection.size).isEqualTo(3)
-  }
-
-  @Test
-  fun testAddWithKey() {
+  fun testAddSameLayerTwice() {
     val layerCollection = Layers(ChartId(17))
     assertThat(layerCollection.isEmpty()).isTrue()
     assertThat(layerCollection.size).isEqualTo(0)
@@ -108,10 +90,13 @@ internal class LayerCollectionTest {
     val layer2 = createLayer()
     layerCollection.addLayer(layer2)
     assertThat(layerCollection.size).isEqualTo(2)
+
+    layerCollection.addLayer(layer2)
+    assertThat(layerCollection.size).isEqualTo(3)
   }
 
   @Test
-  fun testRemoveWithoutKey() {
+  fun testRemove() {
     val layerCollection = Layers(ChartId(17))
     assertThat(layerCollection.isEmpty()).isTrue()
     assertThat(layerCollection.size).isEqualTo(0)
@@ -140,7 +125,7 @@ internal class LayerCollectionTest {
   }
 
   @Test
-  fun testToTopWithoutKey() {
+  fun testToTop() {
     val layerCollection = Layers(ChartId(17))
     val layer1 = createLayer()
     val layer2 = createLayer()
@@ -153,22 +138,7 @@ internal class LayerCollectionTest {
   }
 
   @Test
-  fun testToTopWithKey() {
-    val layerCollection = Layers(ChartId(17))
-    val layer1 = createLayer()
-    val layer2 = createLayer()
-    val layer3 = createLayer()
-    layerCollection.addLayer(layer1)
-    layerCollection.addLayer(layer2)
-    layerCollection.addLayer(layer3)
-
-    assertThat(layerCollection.layers).containsExactly(layer1, layer2, layer3)
-    layerCollection.toTop(layer2)
-    assertThat(layerCollection.layers).containsExactly(layer1, layer3, layer2)
-  }
-
-  @Test
-  fun testToBottomWithoutKey() {
+  fun testToBottom() {
     val layerCollection = Layers(ChartId(17))
     val layer1 = createLayer()
     val layer2 = createLayer()
@@ -181,16 +151,40 @@ internal class LayerCollectionTest {
   }
 
   @Test
-  fun testToBottomWithKey() {
+  fun `a layer moved to the top or bottom is not removed`() {
+    val log = mutableListOf<String>()
+    val layer = RecordingLayer("moved", log)
     val layerCollection = Layers(ChartId(17))
-    val layer1 = createLayer()
-    val layer2 = createLayer()
-    val layer3 = createLayer()
-    layerCollection.addLayer(layer1)
-    layerCollection.addLayer(layer2)
-    layerCollection.addLayer(layer3)
-    layerCollection.toBottom(layer2)
-    assertThat(layerCollection.layers).containsExactly(layer2, layer1, layer3)
+    layerCollection.addLayer(layer)
+    layerCollection.addLayer(createLayer())
+
+    assertThat(layerCollection.toTop(layer)).isEqualTo(1)
+    assertThat(layerCollection.toBottom(layer)).isEqualTo(0)
+
+    assertThat(log).isEmpty()
   }
 
+  @Test
+  fun `the order for interaction follows a moved and a removed layer`() {
+    val lower = createLayer()
+    val upper = createLayer()
+    val layerCollection = Layers(ChartId(17))
+    layerCollection.addLayer(lower)
+    layerCollection.addLayer(upper)
+    assertThat(layerCollection.layersOrderedForInteraction).containsExactly(upper, lower)
+
+    layerCollection.toBottom(upper)
+    assertThat(layerCollection.layersOrderedForInteraction).containsExactly(lower, upper)
+
+    layerCollection.removeLayer(lower)
+    assertThat(layerCollection.layersOrderedForInteraction).containsExactly(upper)
+  }
+
+  @Test
+  fun `a layer that is not part of the collection cannot be moved`() {
+    val layerCollection = Layers(ChartId(17))
+
+    assertFailure { layerCollection.toTop(createLayer()) }.isInstanceOf(IllegalArgumentException::class)
+    assertFailure { layerCollection.toBottom(createLayer()) }.isInstanceOf(IllegalArgumentException::class)
+  }
 }

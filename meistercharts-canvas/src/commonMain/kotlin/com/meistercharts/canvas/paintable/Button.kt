@@ -119,13 +119,14 @@ class Button(
    * Notify this button about being released
    */
   fun onUp(chartSupport: ChartSupport, coordinates: Coordinates) {
-    if (state.disabled) {
-      //Can not release when disabled
+    if (state.pressed.not()) {
+      //Only fire action, if down has been on the same button
       return
     }
 
-    if (state.pressed.not()) {
-      //Only fire action, if down has been on the same button
+    if (state.disabled) {
+      //Disabled since down: end the press without firing
+      state = state.copy(pressed = false)
       return
     }
 
@@ -161,10 +162,10 @@ class Button(
   }
 
   /**
-   * Notify this button about the cursor/pointer leaving this button
+   * Notify this button about the cursor/pointer leaving this button. Also ends a press, even if [hover] has never been called.
    */
   fun noHover() {
-    if (state.hover.not()) {
+    if (state.hover.not() && state.pressed.not()) {
       return
     }
 

@@ -19,6 +19,7 @@ import assertk.*
 import assertk.assertions.*
 import assertk.assertions.support.*
 import com.meistercharts.calc.ChartCalculator
+import com.meistercharts.range.LinearValueRange
 import com.meistercharts.range.ValueRange
 import it.neckar.geometry.AxisOrientationX
 import it.neckar.geometry.AxisOrientationY
@@ -439,6 +440,35 @@ class StackedBarPaintableTest {
 
     assertThat(paintable.layout.segmentStart[1]).isCloseTo(paintable.layout.segmentEnd[0] - gap, 0.001)
     assertThat(paintable.layout.segmentEnd[1]).isCloseTo(0.598, 0.001)
+  }
+
+  @Test
+  fun `a full bar has no remainder in a value range above zero`() {
+    val layout = layoutWithRemainder(12.0, ValueRange.linear(5.0, 10.0))
+
+    assertThat(layout.visibleSegmentsCountPositive).isEqualTo(1)
+    assertThat(layout.remainderStartPositive).isEqualTo(Double.NaN)
+  }
+
+  @Test
+  fun `a full bar has no remainder in a value range below zero`() {
+    val layout = layoutWithRemainder(-12.0, ValueRange.linear(-10.0, -5.0))
+
+    assertThat(layout.visibleSegmentsCountNegative).isEqualTo(1)
+    assertThat(layout.remainderStartNegative).isEqualTo(Double.NaN)
+  }
+
+  private fun layoutWithRemainder(value: Double, valueRange: LinearValueRange): StackedBarPaintable.Layout {
+    val paintable = StackedBarPaintable(10.0, 50.0) {
+      valuesProvider = DoublesProvider.forDoubles(value)
+      this.valueRange = valueRange
+      showRemainderAsSegment = true
+    }
+
+    val chartState = DefaultChartState()
+    chartState.contentAreaSize = Size(800.0, 1000.0)
+    paintable.layout.calculateLayout(ChartCalculator(chartState))
+    return paintable.layout
   }
 }
 

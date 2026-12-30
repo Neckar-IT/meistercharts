@@ -49,10 +49,10 @@ import com.meistercharts.algorithms.painter.LabelPlacement
 import com.meistercharts.algorithms.tooltip.balloon.BalloonTooltipLayer
 import com.meistercharts.algorithms.tooltip.balloon.CategoryBalloonTooltipPlacementSupport
 import com.meistercharts.algorithms.tooltip.balloon.CategorySeriesModelBalloonTooltipSupport
-import com.meistercharts.annotations.ContentArea
 import com.meistercharts.annotations.Domain
 import com.meistercharts.annotations.DomainRelative
 import com.meistercharts.annotations.Window
+import com.meistercharts.annotations.Zoomed
 import com.meistercharts.calc.ChartCalculator
 import com.meistercharts.canvas.ConfigurationDsl
 import com.meistercharts.canvas.DirtyReason
@@ -277,8 +277,8 @@ class BarChartGroupedGestalt constructor(
       val categoryIndex = activeCategoryIndex
       val layout = categoryLayer.paintingVariables().layout
 
-      @ContentArea val centerOfCategory = layout.calculateCenter(BoxIndex(categoryIndex.value))
-      @Window val center = paintingContext.chartCalculator.contentArea2windowX(centerOfCategory)
+      @Zoomed val centerOfCategory = layout.calculateCenter(BoxIndex(categoryIndex.value))
+      @Window val center = paintingContext.chartCalculator.zoomed2windowX(centerOfCategory)
 
       val backgroundSize = categoryLayer.configuration.activeCategoryBackgroundSize(layout.boxSize)
 

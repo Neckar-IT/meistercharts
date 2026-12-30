@@ -19,8 +19,8 @@ import com.meistercharts.algorithms.layers.LayerPaintingContext
 import com.meistercharts.algorithms.layout.BoxIndex
 import com.meistercharts.algorithms.layout.EquisizedBoxLayout
 import com.meistercharts.model.category.CategoryIndex
-import com.meistercharts.annotations.ContentArea
 import com.meistercharts.annotations.Window
+import com.meistercharts.annotations.Zoomed
 import it.neckar.geometry.Orientation
 import it.neckar.geometry.Side
 import it.neckar.open.provider.CoordinatesProvider1
@@ -117,8 +117,8 @@ class CategoryBalloonTooltipPlacementSupport(
     private fun calculateXForHorizontalCategories(param1: LayerPaintingContext): Double {
       val layout: EquisizedBoxLayout = configuration.boxLayout()
 
-      @ContentArea val centerOfCategory = layout.calculateCenter(configuration.activeSegmentIndex())
-      @Window val center = param1.chartCalculator.contentArea2windowX(centerOfCategory)
+      @Zoomed val centerOfCategory = layout.calculateCenter(configuration.activeSegmentIndex())
+      @Window val center = param1.chartCalculator.zoomed2windowX(centerOfCategory)
 
       @px val categorySize = configuration.categorySize()
 
@@ -153,8 +153,8 @@ class CategoryBalloonTooltipPlacementSupport(
     private fun calculateYForVerticalCategories(param1: LayerPaintingContext): Double {
       val layout: EquisizedBoxLayout = configuration.boxLayout()
 
-      @ContentArea val centerOfCategory = layout.calculateCenter(configuration.activeSegmentIndex())
-      @Window val center = param1.chartCalculator.contentArea2windowY(centerOfCategory)
+      @Zoomed val centerOfCategory = layout.calculateCenter(configuration.activeSegmentIndex())
+      @Window val center = param1.chartCalculator.zoomed2windowY(centerOfCategory)
 
       @px val categorySize = configuration.categorySize()
 

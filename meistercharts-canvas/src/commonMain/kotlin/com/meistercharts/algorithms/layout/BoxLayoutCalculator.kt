@@ -16,8 +16,8 @@
 package com.meistercharts.algorithms.layout
 
 import com.meistercharts.annotations.Zoomed
-import it.neckar.open.annotations.Hot
-import it.neckar.open.annotations.HotAllocation
+import it.neckar.open.annotations.HotPath
+import it.neckar.open.annotations.HotPathAllocation
 import it.neckar.open.kotlin.lang.ceil
 import it.neckar.open.kotlin.lang.floor
 import it.neckar.open.unit.other.px
@@ -30,7 +30,7 @@ object BoxLayoutCalculator {
   /**
    * Calculates a box layout with (equisized boxes)
    */
-  @Hot
+  @HotPath
   fun layout(
     /**
      * The available space (for all boxes)
@@ -69,7 +69,7 @@ object BoxLayoutCalculator {
   ): EquisizedBoxLayout {
     val boxSize = calculateBoxSize(availableSpace, numberOfBoxes, minBoxSize, maxBoxSize, gapSize, layoutMode)
 
-    @HotAllocation("Once per layout call (per frame per layer) - a single small result object, not per box")
+    @HotPathAllocation("Once per layout call (per frame per layer) - a single small result object, not per box")
     val result = EquisizedBoxLayout(availableSpace, numberOfBoxes, boxSize, gapSize, layoutDirection)
     return result
   }
@@ -78,7 +78,7 @@ object BoxLayoutCalculator {
 /**
  * Calculates the size for each box
  */
-@Hot
+@HotPath
 internal fun calculateBoxSize(
   /**
    * the amount of space that is available
@@ -129,13 +129,13 @@ sealed interface LayoutMode {
   /**
    * Returns the ceil - or exact value
    */
-  @Hot
+  @HotPath
   fun ceil(value: @px Double): @px Double
 
-  @Hot
+  @HotPath
   fun floor(value: @px Double?): @px Double?
 
-  @Hot
+  @HotPath
   fun floor(value: @px Double): @px Double
 }
 
@@ -143,17 +143,17 @@ sealed interface LayoutMode {
  * Exact values - no rounding whatsoever
  */
 object Exact : LayoutMode {
-  @Hot
+  @HotPath
   override fun ceil(value: Double): Double {
     return value
   }
 
-  @Hot
+  @HotPath
   override fun floor(value: Double?): Double? {
     return value
   }
 
-  @Hot
+  @HotPath
   override fun floor(value: Double): Double {
     return value
   }
@@ -163,17 +163,17 @@ object Exact : LayoutMode {
  * Rounded to the nearest integer
  */
 object Rounded : LayoutMode {
-  @Hot
+  @HotPath
   override fun ceil(value: Double): Double {
     return value.ceil()
   }
 
-  @Hot
+  @HotPath
   override fun floor(value: Double?): Double? {
     return value?.floor()
   }
 
-  @Hot
+  @HotPath
   override fun floor(value: Double): Double {
     return value.floor()
   }

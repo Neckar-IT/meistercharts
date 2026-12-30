@@ -17,6 +17,7 @@ package com.meistercharts.state
 
 import com.meistercharts.annotations.ContentArea
 import com.meistercharts.annotations.Zoomed
+import it.neckar.open.annotations.AllocationFree
 import it.neckar.open.kotlin.lang.isPositiveOrZero
 
 /**
@@ -25,29 +26,34 @@ import it.neckar.open.kotlin.lang.isPositiveOrZero
  *
  */
 abstract class AbstractChartState : MutableChartState {
+  @AllocationFree
   override var contentViewportMarginTop: Double
     get() = contentViewportMargin.top
     set(value) {
       contentViewportMargin = contentViewportMargin.withTop(value)
     }
 
+  @AllocationFree
   override var contentViewportMarginRight: Double
     get() = contentViewportMargin.right
     set(value) {
       contentViewportMargin = contentViewportMargin.withRight(value)
     }
+  @AllocationFree
   override var contentViewportMarginBottom: Double
     get() = contentViewportMargin.bottom
     set(value) {
       contentViewportMargin = contentViewportMargin.withBottom(value)
     }
 
+  @AllocationFree
   override var contentViewportMarginLeft: Double
     get() = contentViewportMargin.left
     set(value) {
       contentViewportMargin = contentViewportMargin.withLeft(value)
     }
 
+  @AllocationFree
   override var zoomX: Double
     get() = zoom.scaleX
     set(value) {
@@ -55,6 +61,7 @@ abstract class AbstractChartState : MutableChartState {
       zoom = zoom.withX(value)
     }
 
+  @AllocationFree
   override var zoomY: Double
     get() = zoom.scaleY
     set(value) {
@@ -62,6 +69,7 @@ abstract class AbstractChartState : MutableChartState {
       zoom = zoom.withY(value)
     }
 
+  @AllocationFree
   override var windowTranslationX: @Zoomed Double
     get() = windowTranslation.x
     set(value) {
@@ -69,6 +77,7 @@ abstract class AbstractChartState : MutableChartState {
       windowTranslation = windowTranslation.withX(value)
     }
 
+  @AllocationFree
   override var windowTranslationY: @Zoomed Double
     get() = windowTranslation.y
     set(value) {
@@ -77,6 +86,7 @@ abstract class AbstractChartState : MutableChartState {
     }
 
   @ContentArea
+  @AllocationFree
   override var contentAreaWidth: Double
     get() = contentAreaSize.width
     set(value) {
@@ -85,6 +95,7 @@ abstract class AbstractChartState : MutableChartState {
     }
 
   @ContentArea
+  @AllocationFree
   override var contentAreaHeight: Double
     get() = contentAreaSize.height
     set(value) {
@@ -93,6 +104,7 @@ abstract class AbstractChartState : MutableChartState {
     }
 
   @Zoomed
+  @AllocationFree
   override var windowWidth: Double
     get() = windowSize.width
     set(value) {
@@ -101,6 +113,7 @@ abstract class AbstractChartState : MutableChartState {
     }
 
   @Zoomed
+  @AllocationFree
   override var windowHeight: Double
     get() = windowSize.height
     set(value) {

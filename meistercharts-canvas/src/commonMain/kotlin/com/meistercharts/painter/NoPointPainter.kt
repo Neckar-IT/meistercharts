@@ -16,13 +16,13 @@
 package com.meistercharts.painter
 
 import com.meistercharts.canvas.CanvasRenderingContext
-import it.neckar.open.annotations.Hot
+import it.neckar.open.annotations.HotPath
 
 /**
  * A [PointPainter] that paints nothing
  */
 object NoPointPainter : PointPainter {
-  @Hot
+  @HotPath
   override fun paintPoint(gc: CanvasRenderingContext, x: Double, y: Double) {
     // do nothing
   }

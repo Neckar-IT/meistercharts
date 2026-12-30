@@ -20,6 +20,7 @@ import com.meistercharts.algorithms.layers.LayerPaintingContext
 import com.meistercharts.algorithms.layers.LoopIndexAwarePaintingVariables
 import com.meistercharts.algorithms.layers.PaintingVariables
 import com.meistercharts.annotations.Zoomed
+import com.meistercharts.canvas.saved
 import it.neckar.geometry.Rectangle
 
 /**
@@ -52,7 +53,10 @@ abstract class AbstractPaintable : Paintable2 {
 
     //Reset the bounding box (and all other values)
     paintingVariables.reset()
-    paintingVariables.calculate(paintingContext)
+    //A paintable is also measured while another one is painted, so the font set to measure must not remain
+    paintingContext.gc.saved {
+      paintingVariables.calculate(paintingContext)
+    }
 
     //Verify that the bounding box has been calculated
     require(paintingVariables.boundingBox.isFinite()) {

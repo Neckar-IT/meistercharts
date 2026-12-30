@@ -20,7 +20,7 @@ import com.meistercharts.canvas.layout.buffer.CoordinatesMultiBuffer
 import it.neckar.geometry.Coordinates
 import it.neckar.open.annotations.Allocates
 import it.neckar.open.annotations.AllocationCost
-import it.neckar.open.annotations.Hot
+import it.neckar.open.annotations.HotPath
 import it.neckar.open.collections.IntArrayList
 import it.neckar.open.unit.other.px
 
@@ -34,7 +34,7 @@ class Path : PathActions, SupportsPathActions {
 
   override var fillRule: FillRule = FillRule.NonZero
 
-  @Hot
+  @HotPath
   override fun fillRule(fillRule: FillRule) {
     this.fillRule = fillRule
   }
@@ -53,17 +53,17 @@ class Path : PathActions, SupportsPathActions {
   override val actionCount: Int
     get() = actionTypeOrdinals.size
 
-  @Hot
+  @HotPath
   override fun actionTypeAt(actionIndex: Int): PathActionType {
     return PathActionType.entries[actionTypeOrdinals.getAt(actionIndex)]
   }
 
-  @Hot
+  @HotPath
   override fun coordinateXAt(coordinatePairIndex: Int): @px Double {
     return coordinates.x(coordinatePairIndex)
   }
 
-  @Hot
+  @HotPath
   override fun coordinateYAt(coordinatePairIndex: Int): @px Double {
     return coordinates.y(coordinatePairIndex)
   }
@@ -146,7 +146,7 @@ class Path : PathActions, SupportsPathActions {
    * Returns the x value of the current point of the path - without allocating [Coordinates].
    * Returns [Double.NaN] if the path is empty.
    */
-  @Hot
+  @HotPath
   fun currentPointXOrNaN(): @px Double {
     return coordinates.lastXOrNaN()
   }
@@ -155,7 +155,7 @@ class Path : PathActions, SupportsPathActions {
    * Returns the y value of the current point of the path - without allocating [Coordinates].
    * Returns [Double.NaN] if the path is empty.
    */
-  @Hot
+  @HotPath
   fun currentPointYOrNaN(): @px Double {
     return coordinates.lastYOrNaN()
   }
@@ -185,7 +185,7 @@ class Path : PathActions, SupportsPathActions {
    * Returns the x value of the end point of the first action - without allocating [Coordinates].
    * Returns [Double.NaN] if the path is empty.
    */
-  @Hot
+  @HotPath
   fun firstPointXOrNaN(): @px Double {
     if (isEmpty()) {
       return Double.NaN
@@ -197,7 +197,7 @@ class Path : PathActions, SupportsPathActions {
    * Returns the y value of the end point of the first action - without allocating [Coordinates].
    * Returns [Double.NaN] if the path is empty.
    */
-  @Hot
+  @HotPath
   fun firstPointYOrNaN(): @px Double {
     if (isEmpty()) {
       return Double.NaN
@@ -221,7 +221,7 @@ class Path : PathActions, SupportsPathActions {
   /**
    * Returns the coordinate-pair index of the last [PathActionType.MoveTo] action - or -1 if there is none
    */
-  @Hot
+  @HotPath
   private fun lastMoveToCoordinatePairIndex(): Int {
     var coordinatePairIndex = coordinates.size
 
@@ -237,19 +237,19 @@ class Path : PathActions, SupportsPathActions {
     return -1
   }
 
-  @Hot
+  @HotPath
   override fun beginPath() {
     actionTypeOrdinals.clear()
     coordinates.resize(0)
   }
 
-  @Hot
+  @HotPath
   override fun moveTo(x: Double, y: Double) {
     actionTypeOrdinals.add(PathActionType.MoveTo.ordinal)
     coordinates.add(x, y)
   }
 
-  @Hot
+  @HotPath
   override fun lineTo(x: Double, y: Double) {
     actionTypeOrdinals.add(PathActionType.LineTo.ordinal)
     coordinates.add(x, y)
@@ -258,7 +258,7 @@ class Path : PathActions, SupportsPathActions {
   /**
    * Adds a quadratic curve
    */
-  @Hot
+  @HotPath
   override fun quadraticCurveTo(control1X: Double, control1Y: Double, x: Double, y: Double) {
     actionTypeOrdinals.add(PathActionType.QuadraticCurveTo.ordinal)
     coordinates.add(control1X, control1Y, x, y)
@@ -267,13 +267,13 @@ class Path : PathActions, SupportsPathActions {
   /**
    * Adds a bezier curve
    */
-  @Hot
+  @HotPath
   override fun bezierCurveTo(control1X: Double, control1Y: Double, control2X: Double, control2Y: Double, x: Double, y: Double) {
     actionTypeOrdinals.add(PathActionType.BezierCurveTo.ordinal)
     coordinates.add(control1X, control1Y, control2X, control2Y, x, y)
   }
 
-  @Hot
+  @HotPath
   @Deprecated("not yet implemented!")
   override fun arcTo(controlX: Double, controlY: Double, x: Double, y: Double, radius: Double) {
     TODO("Not yet implemented")
@@ -287,7 +287,7 @@ class Path : PathActions, SupportsPathActions {
     //When implementing, store the additional arc parameters out of band (e.g. in a separate buffer).
   }
 
-  @Hot
+  @HotPath
   fun isEmpty(): Boolean {
     return actionTypeOrdinals.isEmpty()
   }
@@ -296,7 +296,7 @@ class Path : PathActions, SupportsPathActions {
    * Removes the last [count] actions - including their coordinate pairs.
    * E.g. used to strip temporary fill-closing segments after filling ([BinaryPainter]).
    */
-  @Hot
+  @HotPath
   fun removeLastActions(count: Int) {
     repeat(count) {
       val lastActionType = actionTypeAt(actionCount - 1)
@@ -320,7 +320,7 @@ class Path : PathActions, SupportsPathActions {
   /**
    * Closes the path
    */
-  @Hot
+  @HotPath
   override fun closePath() {
     val coordinatePairIndex = lastMoveToCoordinatePairIndex()
     if (coordinatePairIndex < 0) {

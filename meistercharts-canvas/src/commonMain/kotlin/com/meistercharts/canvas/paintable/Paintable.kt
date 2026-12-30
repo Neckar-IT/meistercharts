@@ -101,8 +101,8 @@ interface Paintable {
    * * x/y = -width/-height: the alignment point coincides with the lower right corner of the bounding box
    *
    * Marked [Allocates]: `Paintable` is a polymorphic boundary — implementations give no
-   * allocation guarantee, and the returned [Rectangle] is a fresh object on most paths. A `@Hot`
-   * caller acknowledges the query deliberately with `@HotAllocation("reason")` at the call site.
+   * allocation guarantee, and the returned [Rectangle] is a fresh object on most paths. A `@HotPath`
+   * caller acknowledges the query deliberately with `@HotPathAllocation("reason")` at the call site.
    */
   @Allocates(AllocationCost.Constant)
   fun boundingBox(paintingContext: LayerPaintingContext): @Zoomed Rectangle
@@ -114,8 +114,8 @@ interface Paintable {
    *
    * Marked [Allocates]: `Paintable` is a polymorphic boundary — implementations give no
    * allocation guarantee (image scaling, path building, text layout). Coloring the interface
-   * `@Hot` would cascade the contract onto every implementation. A `@Hot` caller therefore
-   * acknowledges the painting deliberately with `@HotAllocation("reason")` at the call site.
+   * `@HotPath` would cascade the contract onto every implementation. A `@HotPath` caller therefore
+   * acknowledges the painting deliberately with `@HotPathAllocation("reason")` at the call site.
    */
   @Allocates(AllocationCost.Constant)
   fun paint(
@@ -251,8 +251,8 @@ interface Paintable {
    *
    * Marked [Allocates]: `Paintable` is a polymorphic boundary — implementations give no
    * allocation guarantee (image scaling, path building, text layout). Coloring the interface
-   * `@Hot` would cascade the contract onto every implementation. A `@Hot` caller therefore
-   * acknowledges the painting deliberately with `@HotAllocation("reason")` at the call site.
+   * `@HotPath` would cascade the contract onto every implementation. A `@HotPath` caller therefore
+   * acknowledges the painting deliberately with `@HotPathAllocation("reason")` at the call site.
    */
   @Allocates(AllocationCost.Constant)
   fun paintInBoundingBox(

@@ -17,7 +17,7 @@ package com.meistercharts.canvas
 
 import com.meistercharts.algorithms.layers.LayerPaintingContext
 import it.neckar.open.observable.ObservableObject
-import it.neckar.open.annotations.Hot
+import it.neckar.open.annotations.HotPath
 
 /**
  * Contains the debug configuration.
@@ -34,6 +34,7 @@ class DebugConfiguration {
   /**
    * Returns the configuration for the given feature
    */
+  @HotPath
   operator fun get(feature: DebugFeature): Boolean {
     return enabledFeatures.contains(feature)
   }
@@ -157,7 +158,7 @@ enum class DebugFeature {
   /**
    * Returns true if the debug feature is enabled in the given painting context
    */
-  @Hot
+  @HotPath
   fun enabled(paintingContext: LayerPaintingContext): Boolean {
     return enabled(paintingContext.debug)
   }
@@ -169,7 +170,7 @@ enum class DebugFeature {
   /**
    * Returns true if this debug feature is enabled in the given debug configuration
    */
-  @Hot
+  @HotPath
   fun enabled(debugConfiguration: DebugConfiguration): Boolean {
     return debugConfiguration[this]
   }

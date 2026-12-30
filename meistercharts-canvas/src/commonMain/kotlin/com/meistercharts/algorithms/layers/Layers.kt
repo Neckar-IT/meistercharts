@@ -21,9 +21,9 @@ import com.meistercharts.canvas.LayerPaintDurations
 import com.meistercharts.canvas.PaintingStats
 import com.meistercharts.canvas.saved
 import com.meistercharts.charts.ChartId
-import it.neckar.open.annotations.Hot
-import it.neckar.open.annotations.HotAllocation
-import it.neckar.open.annotations.HotBoundary
+import it.neckar.open.annotations.HotPath
+import it.neckar.open.annotations.HotPathAllocation
+import it.neckar.open.annotations.HotPathBoundary
 import it.neckar.open.collections.fastForEach
 import it.neckar.open.collections.fastForEachIndexed
 import kotlin.time.DurationUnit
@@ -78,7 +78,7 @@ class Layers(val chartId: ChartId) {
   /**
    * @return whether this [Layers] is empty or not
    */
-  @Hot
+  @HotPath
   fun isEmpty(): Boolean = layersListPainting.isEmpty()
 
   /**
@@ -182,13 +182,21 @@ class Layers(val chartId: ChartId) {
    */
   @IgnorableReturnValue
   fun removeLayer(layer: Layer): Boolean {
-    layersListLayout.remove(layer)
-    return this.layersListPainting.remove(layer).also {
+    return takeOut(layer).also {
       if (it) {
-        layersOrderedForInteractionCache = null
         layer.removed()
       }
     }
+  }
+
+  /**
+   * Takes the first occurrence of [layer] out of the lists without calling [Layer.removed], which disposes the layer
+   * @return true if the layer has been found
+   */
+  private fun takeOut(layer: Layer): Boolean {
+    layersListLayout.remove(layer)
+    layersOrderedForInteractionCache = null
+    return layersListPainting.remove(layer)
   }
 
   /**
@@ -213,8 +221,7 @@ class Layers(val chartId: ChartId) {
    * @return the new index of the layer
    */
   fun toTop(layer: Layer): @PaintingOrder Int {
-    val removed = removeLayer(layer)
-    require(removed) { "Layer <$layer> not found" }
+    require(takeOut(layer)) { "Layer <$layer> not found" }
 
     return addLayer(layer)
   }
@@ -224,8 +231,7 @@ class Layers(val chartId: ChartId) {
    * (that [Layer] will be drawn first)
    */
   fun toBottom(layer: Layer): @PaintingOrder Int {
-    val removed = removeLayer(layer)
-    require(removed) { "Layer <$layer> not found" }
+    require(takeOut(layer)) { "Layer <$layer> not found" }
 
     this.layersListPainting.add(0, layer)
     this.layersListLayout.add(0, layer)
@@ -255,21 +261,21 @@ class Layers(val chartId: ChartId) {
   /**
    * Paints all layers - records Repaint stats.
    */
-  @Hot
+  @HotPath
   fun paintLayersWithStats(paintingContext: LayerPaintingContext): PaintingStats {
     //Layout first - in layout order and with the layout index, same as paintLayers
     layersListLayout.fastForEachIndexed { layerIndexForLayout, layerToLayout ->
       paintingContext.gc.saved {
-        @HotBoundary("polymorphic layer dispatch - each layer's layout is colored where it is implemented")
+        @HotPathBoundary("polymorphic layer dispatch - each layer's layout is colored where it is implemented")
         layerToLayout.layout(paintingContext.withLayoutIndex(LayerIndex(layerIndexForLayout)))
       }
     }
 
-    @HotAllocation("statistics path (opt-in via recordPaintStatistics): one duration list plus one LayerPaintDuration per layer per frame")
+    @HotPathAllocation("statistics path (opt-in via recordPaintStatistics): one duration list plus one LayerPaintDuration per layer per frame")
     val layerRepaintDurations = layersListPainting.map { layer ->
       val measureTime = measureTime {
         paintingContext.gc.saved {
-          @HotBoundary("polymorphic layer dispatch - each layer's paint is colored where it is implemented")
+          @HotPathBoundary("polymorphic layer dispatch - each layer's paint is colored where it is implemented")
           layer.paint(paintingContext)
         }
       }
@@ -283,12 +289,12 @@ class Layers(val chartId: ChartId) {
   /**
    * Paints all layers - does not record the paint stats
    */
-  @Hot
+  @HotPath
   fun paintLayers(paintingContext: LayerPaintingContext) {
     //Layout first
     layersListLayout.fastForEachIndexed { layerIndexForLayout, layerToLayout ->
       paintingContext.gc.saved {
-        @HotBoundary("polymorphic layer dispatch - each layer's layout is colored where it is implemented")
+        @HotPathBoundary("polymorphic layer dispatch - each layer's layout is colored where it is implemented")
         layerToLayout.layout(paintingContext.withLayoutIndex(LayerIndex(layerIndexForLayout)))
 
         /**
@@ -305,7 +311,7 @@ class Layers(val chartId: ChartId) {
     //Now paint all layers
     layersListPainting.fastForEachIndexed { layerIndexForPaint, layerToPaint ->
       paintingContext.gc.saved {
-        @HotBoundary("polymorphic layer dispatch - each layer's paint is colored where it is implemented")
+        @HotPathBoundary("polymorphic layer dispatch - each layer's paint is colored where it is implemented")
         layerToPaint.paint(paintingContext.withPaintIndex(LayerIndex(layerIndexForPaint)))
       }
     }

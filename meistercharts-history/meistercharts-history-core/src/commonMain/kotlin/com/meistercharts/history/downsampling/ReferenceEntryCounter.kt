@@ -200,5 +200,6 @@ class ReferenceEntryCounter {
     countsPerId.clear()
     containsNoValue = false
     differentIdsCount = ReferenceEntryDifferentIdsCount.Pending
+    lastReferenceEntryId = ReferenceEntryId.Pending
   }
 }

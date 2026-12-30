@@ -27,10 +27,8 @@ import com.meistercharts.model.Insets
 import com.meistercharts.range.LinearValueRange
 import com.meistercharts.range.ValueRange
 import com.meistercharts.style.BoxStyle
-import it.neckar.geometry.Coordinates
 import it.neckar.geometry.Direction
 import it.neckar.geometry.Rectangle
-import it.neckar.geometry.Size
 import it.neckar.open.kotlin.lang.asProvider
 import it.neckar.open.provider.DefaultDoublesProvider
 import it.neckar.open.provider.DoublesProvider
@@ -72,7 +70,10 @@ class StackedBarWithLabelPaintable(
     this.height = height
   }
 
-  override fun boundingBox(paintingContext: LayerPaintingContext): Rectangle = Rectangle(Coordinates.origin, Size(stackedBarPaintable.width, stackedBarPaintable.height))
+  /**
+   * The bounding box of the bar, without the label
+   */
+  override fun boundingBox(paintingContext: LayerPaintingContext): Rectangle = stackedBarPaintable.boundingBox(paintingContext)
 
   override fun paint(paintingContext: LayerPaintingContext, x: Double, y: Double) {
     val gc = paintingContext.gc

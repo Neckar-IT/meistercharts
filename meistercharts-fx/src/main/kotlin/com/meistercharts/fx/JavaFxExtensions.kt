@@ -25,7 +25,7 @@ import it.neckar.geometry.HorizontalAlignment
 import it.neckar.geometry.VerticalAlignment
 import it.neckar.open.annotations.Allocates
 import it.neckar.open.annotations.AllocationCost
-import it.neckar.open.annotations.Hot
+import it.neckar.open.annotations.HotPath
 import javafx.geometry.VPos
 import javafx.scene.canvas.GraphicsContext
 import javafx.scene.paint.Color
@@ -152,7 +152,7 @@ fun CanvasRenderingContext.asFxContext(): GraphicsContext {
 /**
  * Returns the JavaFX fill rule
  */
-@Hot
+@HotPath
 fun FillRule.toFx(): javafx.scene.shape.FillRule {
   return when (this) {
     FillRule.NonZero -> javafx.scene.shape.FillRule.NON_ZERO

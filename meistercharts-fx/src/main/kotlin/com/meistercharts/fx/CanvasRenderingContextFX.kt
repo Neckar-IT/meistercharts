@@ -46,8 +46,8 @@ import it.neckar.geometry.HorizontalAlignment
 import it.neckar.geometry.Rectangle
 import it.neckar.geometry.Size
 import it.neckar.geometry.VerticalAlignment
-import it.neckar.open.annotations.Hot
-import it.neckar.open.annotations.HotAllocation
+import it.neckar.open.annotations.HotPath
+import it.neckar.open.annotations.HotPathAllocation
 import it.neckar.open.kotlin.lang.isPositiveOrZero
 import it.neckar.open.kotlin.lang.round
 import it.neckar.open.unit.number.MayBeNegative
@@ -131,41 +131,41 @@ class CanvasRenderingContextFX(
       return context.font.toFontDescriptor()
     }
 
-  @Hot
+  @HotPath
   override fun shadow(color: com.meistercharts.color.Color, blurRadius: Double, offsetX: Double, offsetY: Double) {
-    @HotAllocation("warm shadow cache - one capturing lambda per call, DropShadow only on miss")
+    @HotPathAllocation("warm shadow cache - one capturing lambda per call, DropShadow only on miss")
     val shadow = ShadowFxCache.shadow(blurRadius, offsetX, offsetY, color)
     context.setEffect(shadow)
   }
 
-  @Hot
+  @HotPath
   override fun clearShadow() {
     context.setEffect(null)
   }
 
-  @Hot
+  @HotPath
   override fun strokeStyle(color: CanvasPaint) {
     context.stroke = ColorCache.getPaint(color)
   }
 
-  @Hot
+  @HotPath
   override fun fillStyle(color: CanvasPaint) {
     context.fill = ColorCache.getPaint(color)
   }
 
-  @Hot
+  @HotPath
   override fun setLineDash(vararg dashes: Double) {
     context.setLineDashes(*dashes)
   }
 
-  @Hot
+  @HotPath
   override fun setLineDashes(dashes: DoubleArray) {
     //Via Java interop: a Kotlin spread (*dashes) would copy the array on every call.
     //GraphicsContext.setLineDashes copies the values into its own state internally.
     GraphicsContextInterop.setLineDashes(context, dashes)
   }
 
-  @Hot
+  @HotPath
   override fun strokeLine(startX: Double, startY: Double, endX: Double, endY: Double) {
     if (PlausibilityCheckEnabled) {
       requirePlausiblePaintingValues(startX, startY, endX, endY)
@@ -175,7 +175,7 @@ class CanvasRenderingContextFX(
     context.strokeLine(startX, startY, endX, endY)
   }
 
-  @Hot
+  @HotPath
   private fun requirePlausiblePaintingValues(value0: Double, value1: Double, value2: Double, value3: Double) {
     requirePlausiblePaintingValue(value0)
     requirePlausiblePaintingValue(value1)
@@ -183,14 +183,14 @@ class CanvasRenderingContextFX(
     requirePlausiblePaintingValue(value3)
   }
 
-  @Hot
+  @HotPath
   private fun requirePlausiblePaintingValue(value: Double) {
     require(value in -10_000.0..10_000.0) {
       "Unplausible value: $value"
     }
   }
 
-  @Hot
+  @HotPath
   override fun fillRectInternal(x: Double, y: Double, width: Double, height: Double) {
     context.fillRect(x, y, width, height)
   }
@@ -200,7 +200,7 @@ class CanvasRenderingContextFX(
     context.transform = emptyAffine
   }
 
-  @Hot
+  @HotPath
   override fun strokeRectInternal(x: Double, y: Double, width: Double, height: Double) {
     context.strokeRect(x, y, width, height)
   }
@@ -213,18 +213,18 @@ class CanvasRenderingContextFX(
     context.fillOval(x, y, width, height)
   }
 
-  @Hot
+  @HotPath
   override fun ovalCenter(centerX: Double, centerY: Double, width: Double, height: Double) {
     context.moveTo(centerX + width / 2.0, centerY)
     context.arc(centerX, centerY, width / 2.0, height / 2.0, 0.0, -360.0)
   }
 
-  @Hot
+  @HotPath
   override fun strokeOvalCenter(x: Double, y: Double, width: Double, height: Double) {
     context.strokeOval(x - width / 2.0, y - height / 2.0, width, height)
   }
 
-  @Hot
+  @HotPath
   override fun fillOvalCenter(x: Double, y: Double, width: Double, height: Double) {
     context.fillOval(x - width / 2.0, y - height / 2.0, width, height)
   }
@@ -239,37 +239,37 @@ class CanvasRenderingContextFX(
     context.fillArc(x - radius, y - radius, radius * 2, radius * 2, -Math.toDegrees(startAngle), -Math.toDegrees(arcExtent), arcType.toFx())
   }
 
-  @Hot
+  @HotPath
   override fun beginPath() {
     context.beginPath()
   }
 
-  @Hot
+  @HotPath
   override fun closePath() {
     context.closePath()
   }
 
-  @Hot
+  @HotPath
   override fun moveTo(x: Double, y: Double) {
     context.moveTo(x, y)
   }
 
-  @Hot
+  @HotPath
   override fun lineTo(x: Double, y: Double) {
     context.lineTo(x, y)
   }
 
-  @Hot
+  @HotPath
   override fun bezierCurveTo(controlX1: Double, controlY1: Double, controlX2: Double, controlY2: Double, x2: Double, y2: Double) {
     context.bezierCurveTo(controlX1, controlY1, controlX2, controlY2, x2, y2)
   }
 
-  @Hot
+  @HotPath
   override fun quadraticCurveTo(controlX: Double, controlY: Double, x: Double, y: Double) {
     context.quadraticCurveTo(controlX, controlY, x, y)
   }
 
-  @Hot
+  @HotPath
   override fun arcTo(controlX: Double, controlY: Double, x: Double, y: Double, radius: @PositiveOrZero Double) {
     require(radius.isPositiveOrZero()) { "Radius must be >= 0 but was <$radius>" }
 
@@ -280,29 +280,29 @@ class CanvasRenderingContextFX(
     context.arc(centerX, centerY, radius, radius, -Math.toDegrees(startAngle), -Math.toDegrees(extend))
   }
 
-  @Hot
+  @HotPath
   override fun stroke() {
     context.stroke()
   }
 
-  @Hot
+  @HotPath
   override fun fill() {
     context.fill()
   }
 
-  @Hot
+  @HotPath
   override fun translate(deltaX: Double, deltaY: Double) {
     super.translate(deltaX, deltaY)
     context.translate(deltaX, deltaY)
   }
 
-  @Hot
+  @HotPath
   override fun translatePhysical(deltaX: Double, deltaY: Double) {
     super.translatePhysical(deltaX, deltaY)
     context.translate(deltaX / scaleX, deltaY / scaleY)
   }
 
-  @Hot
+  @HotPath
   override fun rotateRadians(@rad angleInRadians: Double) {
     super.rotateRadians(angleInRadians)
     context.rotate(angleInRadians * 180.0 / PI)
@@ -331,7 +331,7 @@ class CanvasRenderingContextFX(
       context.textAlign = value.toFx()
     }
 
-  @Hot
+  @HotPath
   override fun fillRule(fillRule: FillRule) {
     context.fillRule = fillRule.toFx()
   }
@@ -540,9 +540,9 @@ class CanvasRenderingContextFX(
     return NativeFontMetricsCache[context.font]
   }
 
-  @Hot
+  @HotPath
   override fun getFontMetrics(): com.meistercharts.font.FontMetrics {
-    @HotAllocation("warm font-metrics cache - one capturing lambda per call, computation only on miss")
+    @HotPathAllocation("warm font-metrics cache - one capturing lambda per call, computation only on miss")
     val metrics = FontMetricsCacheFX.get(font)
     return metrics
   }
@@ -551,9 +551,9 @@ class CanvasRenderingContextFX(
     return TextBoundsFX.calculateBounds(text, context.font).size()
   }
 
-  @Hot
+  @HotPath
   override fun calculateTextWidth(text: String): Double {
-    @HotAllocation("warm text-width cache - one capturing lambda per call, layout only on miss")
+    @HotPathAllocation("warm text-width cache - one capturing lambda per call, layout only on miss")
     val width = TextBoundsFX.calculateWidth(text, context.font)
     return width
   }
@@ -568,17 +568,17 @@ class CanvasRenderingContextFX(
     context.restore()
   }
 
-  @Hot
+  @HotPath
   override fun clearRect(x: Double, y: Double, width: Double, height: Double) {
     context.clearRect(x, y, width, height)
   }
 
-  @Hot
+  @HotPath
   override fun rect(x: Double, y: Double, width: @MayBeNegative Double, height: @MayBeNegative Double) {
     context.rect(x, y, width, height)
   }
 
-  @Hot
+  @HotPath
   override fun clip(x: Double, y: Double, width: Double, height: Double) {
     context.beginPath()
     context.rect(x, y, width, height)

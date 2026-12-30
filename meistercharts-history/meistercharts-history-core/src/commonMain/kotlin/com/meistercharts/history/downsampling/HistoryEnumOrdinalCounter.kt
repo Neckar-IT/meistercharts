@@ -107,5 +107,6 @@ class HistoryEnumOrdinalCounter {
     counts.fastForEachIndexed { index, _ ->
       counts[index] = 0
     }
+    containsNoValue = false
   }
 }

@@ -22,6 +22,7 @@ import com.meistercharts.axis.IntermediateValuesMode
 import com.meistercharts.axis.LinearAxisTickCalculator
 import com.meistercharts.axis.LinearAxisTickCalculator.calculateTickValues
 import org.junit.jupiter.api.Test
+import kotlin.math.roundToInt
 
 /**
  */
@@ -206,19 +207,8 @@ class LinearAxisTickCalculatorTest {
   @Test
   internal fun calculateFirstTick() {
     assertThat(LinearAxisTickCalculator.calculateTickBase(0.0, 10.0)).isEqualTo(0.0)
-    assertThat(LinearAxisTickCalculator.calculateTickBase(0.0, 10.0)).isEqualTo(0.0)
-    assertThat(LinearAxisTickCalculator.calculateTickBase(0.0, 10.0)).isEqualTo(0.0)
-    assertThat(LinearAxisTickCalculator.calculateTickBase(0.0, 10.0)).isEqualTo(0.0)
-    assertThat(LinearAxisTickCalculator.calculateTickBase(0.0, 10.0)).isEqualTo(0.0)
-    assertThat(LinearAxisTickCalculator.calculateTickBase(0.0, 10.0)).isEqualTo(0.0)
-    assertThat(LinearAxisTickCalculator.calculateTickBase(0.0, 10.0)).isEqualTo(0.0)
-    assertThat(LinearAxisTickCalculator.calculateTickBase(0.0, 10.0)).isEqualTo(0.0)
-    assertThat(LinearAxisTickCalculator.calculateTickBase(0.0, 10.0)).isEqualTo(0.0)
-
     assertThat(LinearAxisTickCalculator.calculateTickBase(9.0, 10.0)).isEqualTo(10.0)
     assertThat(LinearAxisTickCalculator.calculateTickBase(10.0, 10.0)).isEqualTo(10.0)
-    assertThat(LinearAxisTickCalculator.calculateTickBase(11.0, 10.0)).isEqualTo(20.0)
-    assertThat(LinearAxisTickCalculator.calculateTickBase(11.0, 10.0)).isEqualTo(20.0)
     assertThat(LinearAxisTickCalculator.calculateTickBase(11.0, 10.0)).isEqualTo(20.0)
   }
 
@@ -253,5 +243,72 @@ class LinearAxisTickCalculatorTest {
     assertThat(LinearAxisTickCalculator.calculateTickValues(0.0, 35.0, AxisEndConfiguration.Default, 11, 0.0, IntermediateValuesMode.Also5)).containsExactly(0.0, 5.0, 10.0, 15.0, 20.0, 25.0, 30.0, 35.0)
     assertThat(LinearAxisTickCalculator.calculateTickValues(0.0, 35.0, AxisEndConfiguration.Default, 11, 0.0, IntermediateValuesMode.Also2)).containsExactly(0.0, 10.0, 20.0, 30.0)
     assertThat(LinearAxisTickCalculator.calculateTickValues(0.0, 35.0, AxisEndConfiguration.Default, 11, 0.0, IntermediateValuesMode.Also5and2)).containsExactly(0.0, 5.0, 10.0, 15.0, 20.0, 25.0, 30.0, 35.0)
+  }
+
+  @Test
+  fun `a distance that exactly fits the maximum tick count is used`() {
+    assertThat(calculateTickValues(0.0, 100.0, AxisEndConfiguration.Default, 6, 0.0, IntermediateValuesMode.Also5and2)).containsExactly(0.0, 20.0, 40.0, 60.0, 80.0, 100.0)
+    assertThat(calculateTickValues(0.0, 100.0, AxisEndConfiguration.Default, 3, 0.0, IntermediateValuesMode.Also5and2)).containsExactly(0.0, 50.0, 100.0)
+    assertThat(calculateTickValues(0.0, 100.0, AxisEndConfiguration.Default, 6, 0.0, IntermediateValuesMode.Also5)).containsExactly(0.0, 50.0, 100.0)
+    assertThat(calculateTickValues(0.0, 100.0, AxisEndConfiguration.Default, 6, 0.0, IntermediateValuesMode.Only10)).containsExactly(0.0, 100.0)
+  }
+
+  @Test
+  fun `every hundredth of a range between two hundredths has a tick`() {
+    // 0.07 / 0.01 is above 7 and 3 * 0.1 is above 0.3: the rounding of Double must not drop the first or the last tick
+    val ranges = (0..40).flatMap { lower -> (lower + 2..40).map { upper -> lower to upper } }
+
+    val rangesWithoutEveryTick = ranges.filter { (lower, upper) ->
+      val ticks = calculateTickValues(lower / 100.0, upper / 100.0, AxisEndConfiguration.Default, maxTickCount = 1_000, minTickDistance = 0.01, intermediateValuesMode = IntermediateValuesMode.Only10)
+      ticks.map { (it * 100.0).roundToInt() } != (lower..upper).toList()
+    }
+
+    assertThat(rangesWithoutEveryTick).isEmpty()
+  }
+
+  @Test
+  fun `the ticks stay within the bounds`() {
+    assertThat(calculateTickValues(0.0, 0.3, AxisEndConfiguration.Default, 4, 0.0, IntermediateValuesMode.Only10)).containsExactly(0.0, 0.1, 0.2, 0.3)
+    assertThat(calculateTickValues(0.0, 0.3, AxisEndConfiguration.Exact, 4, 0.0, IntermediateValuesMode.Only10)).containsExactly(0.0, 0.1, 0.2, 0.3)
+  }
+
+  @Test
+  fun `the tick at zero has no negative sign`() {
+    assertThat(calculateTickValues(-0.5, 2.0, AxisEndConfiguration.Default, 4, 0.0, IntermediateValuesMode.Only10)).containsExactly(0.0, 1.0, 2.0)
+  }
+
+  @Test
+  fun `an axis without room for a tick has none`() {
+    assertThat(calculateTickValues(0.0, 100.0, AxisEndConfiguration.Exact, 0, 0.0, IntermediateValuesMode.Also5and2)).isEmpty()
+  }
+
+  @Test
+  fun `one tick is allowed and none is round so the lower bound has the tick`() {
+    assertThat(calculateTickValues(3.0, 4.0, AxisEndConfiguration.Default, 1, 10.0, IntermediateValuesMode.Also5and2)).containsExactly(3.0)
+  }
+
+  @Test
+  fun `the bounds have the ticks if no value between them is round`() {
+    assertThat(calculateTickValues(3.0, 4.0, AxisEndConfiguration.Default, 5, 10.0, IntermediateValuesMode.Also5and2)).containsExactly(3.0, 4.0)
+  }
+
+  @Test
+  fun `a single round tick on a bound gets the other bound beside it`() {
+    assertThat(calculateTickValues(10.0, 13.0, AxisEndConfiguration.Default, 5, 10.0, IntermediateValuesMode.Also5and2)).containsExactly(10.0, 13.0)
+    assertThat(calculateTickValues(7.0, 10.0, AxisEndConfiguration.Default, 5, 10.0, IntermediateValuesMode.Also5and2)).containsExactly(7.0, 10.0)
+    assertThat(calculateTickValues(7.0, 13.0, AxisEndConfiguration.Default, 5, 10.0, IntermediateValuesMode.Also5and2)).containsExactly(10.0)
+  }
+
+  @Test
+  fun `unusable bounds and limits are refused by name`() {
+    fun messageFor(lower: Double = 0.0, upper: Double = 1.0, maxTickCount: Int = 5, minTickDistance: Double = 0.0): String? {
+      return runCatching { calculateTickValues(lower, upper, AxisEndConfiguration.Default, maxTickCount, minTickDistance, IntermediateValuesMode.Also5and2) }.exceptionOrNull()?.message
+    }
+
+    assertThat(messageFor(maxTickCount = -1)).isEqualTo("Max tick count must be greater than 0 but was <-1>")
+    assertThat(messageFor(minTickDistance = -1.0)).isEqualTo("Min tick distance must be greater than or equal to 0 but was <-1.0>")
+    assertThat(messageFor(lower = Double.NaN)).isEqualTo("Lower must be finite but was <NaN>")
+    assertThat(messageFor(upper = Double.POSITIVE_INFINITY)).isEqualTo("Upper must be finite but was <Infinity>")
+    assertThat(messageFor(lower = 2.0)).isEqualTo("Lower 2.0 must be smaller than upper: 1.0")
   }
 }

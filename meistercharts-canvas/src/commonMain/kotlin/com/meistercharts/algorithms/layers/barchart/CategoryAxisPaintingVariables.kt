@@ -18,7 +18,7 @@ package com.meistercharts.algorithms.layers.barchart
 import com.meistercharts.algorithms.layers.AxisPaintingVariables
 import com.meistercharts.algorithms.layers.AxisPaintingVariablesImpl
 import com.meistercharts.algorithms.layout.EquisizedBoxLayout
-import it.neckar.open.annotations.Hot
+import it.neckar.open.annotations.HotPath
 
 interface CategoryAxisPaintingVariables : AxisPaintingVariables {
   /**
@@ -38,7 +38,7 @@ abstract class CategoryAxisPaintingVariablesImpl : CategoryAxisPaintingVariables
   /**
    * Resets all variables to their default values
    */
-  @Hot
+  @HotPath
   override fun reset() {
     super.reset()
 

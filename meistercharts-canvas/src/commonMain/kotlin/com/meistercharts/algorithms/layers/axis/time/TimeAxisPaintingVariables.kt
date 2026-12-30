@@ -24,7 +24,7 @@ import com.meistercharts.annotations.Domain
 import com.meistercharts.axis.time.DistanceMillis
 import it.neckar.open.unit.number.MayBeNaN
 import com.meistercharts.canvas.layout.buffer.TickLabelsBuffer
-import it.neckar.open.annotations.Hot
+import it.neckar.open.annotations.HotPath
 import it.neckar.open.unit.quantity.Time
 import it.neckar.open.unit.si.ms
 
@@ -105,7 +105,7 @@ abstract class TimeAxisPaintingVariablesImpl : AxisPaintingVariablesImpl(), Time
 
   override val tickLabels: @MayBeNaN @ms @Domain TickLabelsBuffer = TickLabelsBuffer()
 
-  @Hot
+  @HotPath
   override fun reset() {
     super.reset()
 

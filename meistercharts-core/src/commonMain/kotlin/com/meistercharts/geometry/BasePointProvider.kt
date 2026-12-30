@@ -20,7 +20,8 @@ import it.neckar.geometry.Coordinates
 import it.neckar.geometry.Direction
 import it.neckar.geometry.Distance
 import it.neckar.geometry.Rectangle
-import it.neckar.open.annotations.Hot
+import it.neckar.open.annotations.Allocates
+import it.neckar.open.annotations.AllocationCost
 import it.neckar.open.unit.other.pct
 
 
@@ -31,7 +32,7 @@ fun interface BasePointProvider {
   /**
    * Returns the coordinates for a given bounding box
    */
-  @Hot
+  @Allocates(AllocationCost.Constant)
   fun calculateBasePoint(boundingBox: Rectangle): Coordinates
 }
 
@@ -58,7 +59,7 @@ class DirectionBasedBasePointProvider(
     direction = { direction }
   )
 
-  @Hot
+  @Allocates(AllocationCost.Constant)
   override fun calculateBasePoint(boundingBox: Rectangle): Coordinates {
     return boundingBox.findCoordinates(direction()).plus(translation)
   }
@@ -71,7 +72,7 @@ class RelativeBasePointProvider(
   val xPercentage: @pct Double,
   val yPercentage: @pct Double,
 ) : BasePointProvider {
-  @Hot
+  @Allocates(AllocationCost.Constant)
   override fun calculateBasePoint(boundingBox: Rectangle): Coordinates {
     return boundingBox.findCoordinatesRelative(xPercentage, yPercentage)
   }

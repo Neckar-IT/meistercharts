@@ -17,15 +17,15 @@ package com.meistercharts.range
 
 import com.meistercharts.annotations.Domain
 import com.meistercharts.annotations.DomainRelative
-import it.neckar.open.annotations.Hot
+import it.neckar.open.annotations.AllocationFree
 
 /**
  * Special class that offers additional methods for binary value range (0..1)
  *
  */
 object BinaryValueRange : LinearValueRange(0.0, 1.0) {
-  @Hot
   @DomainRelative
+  @AllocationFree
   fun toDomainRelative(@Domain value: Boolean): Double {
     return if (value) {
       1.0
@@ -33,6 +33,7 @@ object BinaryValueRange : LinearValueRange(0.0, 1.0) {
   }
 
   @Domain
+  @AllocationFree
   fun toDomainBoolean(@DomainRelative domainRelative: Double): Boolean {
     if (domainRelative == 1.0) {
       return true

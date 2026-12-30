@@ -18,10 +18,10 @@ package com.meistercharts.algorithms.layers
 import com.meistercharts.algorithms.layout.BoxIndex
 import com.meistercharts.algorithms.layout.EquisizedBoxLayout
 import com.meistercharts.model.category.CategoryIndex
-import com.meistercharts.annotations.ContentArea
 import com.meistercharts.annotations.ContentAreaRelative
 import com.meistercharts.annotations.TimeRelative
 import com.meistercharts.annotations.Window
+import com.meistercharts.annotations.Zoomed
 import com.meistercharts.canvas.ChartSupport
 import com.meistercharts.canvas.ConfigurationDsl
 import com.meistercharts.canvas.events.CanvasKeyEventHandler
@@ -149,12 +149,12 @@ class TooltipInteractionLayer<T>(
 
           val boxIndex: BoxIndex? = when (orientation()) {
             Orientation.Horizontal -> {
-              @ContentArea val xZoomed = chartSupport.chartCalculator.window2contentAreaX(coordinates.x)
+              @Zoomed val xZoomed = chartSupport.chartCalculator.window2zoomedX(coordinates.x)
               layout.boxIndexFor(xZoomed)
             }
 
             Orientation.Vertical -> {
-              @ContentArea val yZoomed = chartSupport.chartCalculator.window2contentAreaY(coordinates.y)
+              @Zoomed val yZoomed = chartSupport.chartCalculator.window2zoomedY(coordinates.y)
               layout.boxIndexFor(yZoomed)
             }
           }
@@ -199,8 +199,8 @@ class TooltipInteractionLayer<T>(
 
           val layout: EquisizedBoxLayout = layoutProvider()
 
-          @ContentArea val yContentArea = chartCalculator.window2contentAreaY(coordinates.y)
-          val boxIndex: BoxIndex? = layout.boxIndexFor(yContentArea)
+          @Zoomed val yZoomed = chartCalculator.window2zoomedY(coordinates.y)
+          val boxIndex: BoxIndex? = layout.boxIndexFor(yZoomed)
 
           if (boxIndex == null) {
             selectionSink(timeRelative, null, chartSupport)

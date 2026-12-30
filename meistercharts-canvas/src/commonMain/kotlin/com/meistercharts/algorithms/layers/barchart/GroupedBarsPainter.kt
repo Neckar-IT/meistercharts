@@ -58,6 +58,7 @@ import it.neckar.geometry.VerticalAlignment
 import it.neckar.open.formatting.CachedNumberFormat
 import it.neckar.open.formatting.decimalFormat
 import it.neckar.open.kotlin.lang.isNegative
+import it.neckar.open.unit.number.MayBeNaN
 import it.neckar.open.unit.other.px
 import kotlin.math.max
 import kotlin.math.min
@@ -135,7 +136,12 @@ class GroupedBarsPainter(
       @Snapped val boxSizeSnapped = snapConfiguration.snapXSize(layout.boxSize)
 
       for (index in 0 until numberOfSeries) {
-        @Domain val barValue = categoryModel.valueAt(categoryIndex, SeriesIndex(index))
+        @Domain @MayBeNaN val barValue = categoryModel.valueAt(categoryIndex, SeriesIndex(index))
+        if (barValue.isNaN()) {
+          //The value is missing
+          continue
+        }
+
         @Window @px val barEndUnbound = domain2windowY(barValue, valueRange)
 
         outOfBoundsIndicatorsSelection.reset()
@@ -281,7 +287,12 @@ class GroupedBarsPainter(
       @Snapped val boxSizeSnapped = snapConfiguration.snapYSize(layout.boxSize)
 
       for (index in 0 until numberOfSeries) {
-        @Domain val barValue = categoryModel.valueAt(categoryIndex, SeriesIndex(index))
+        @Domain @MayBeNaN val barValue = categoryModel.valueAt(categoryIndex, SeriesIndex(index))
+        if (barValue.isNaN()) {
+          //The value is missing
+          continue
+        }
+
         @Window @px val barEndUnbound = domain2windowX(barValue, valueRange)
         outOfBoundsIndicatorsSelection.reset()
         outOfBoundsIndicatorsSelection.updateHorizontal(barStartUnbound, chartCalculator)

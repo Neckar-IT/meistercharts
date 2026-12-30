@@ -15,6 +15,9 @@
  */
 package com.meistercharts.tile
 
+import it.neckar.open.annotations.Allocates
+import it.neckar.open.annotations.AllocationCost
+import it.neckar.open.annotations.AllocationFree
 import it.neckar.open.formatting.NumberFormat
 import it.neckar.open.formatting.intFormat
 import it.neckar.open.i18n.CurrentI18nConfiguration
@@ -27,34 +30,42 @@ import kotlin.jvm.JvmInline
  */
 @JvmInline
 value class MainIndex(val value: Int) : Comparable<MainIndex> {
+  @Allocates(AllocationCost.Constant)
   fun format(format: NumberFormat = intFormat, i18nConfiguration: I18nConfiguration = CurrentI18nConfiguration): String {
     return format.format(value.toDouble(), i18nConfiguration)
   }
 
+  @AllocationFree
   fun increment(): MainIndex {
     return MainIndex(value + 1)
   }
 
+  @AllocationFree
   fun decrement(): MainIndex {
     return MainIndex(value - 1)
   }
 
+  @AllocationFree
   fun atMin(): Boolean {
     return value == Int.MIN_VALUE
   }
 
+  @AllocationFree
   fun atMax(): Boolean {
     return value == Int.MAX_VALUE
   }
 
+  @AllocationFree
   override fun compareTo(other: MainIndex): Int {
     return this.value.compareTo(other.value)
   }
 
+  @AllocationFree
   operator fun times(factor: Double): Double {
     return factor * value
   }
 
+  @Allocates(AllocationCost.Constant)
   override fun toString(): String {
     return value.toString()
   }
@@ -67,6 +78,7 @@ value class MainIndex(val value: Int) : Comparable<MainIndex> {
     /**
      * Calculate the sub index from an exact index
      */
+    @AllocationFree
     fun calculateMainTileIndexPart(indexAsDouble: Double): Int {
       return (indexAsDouble / TileIndex.SubIndexFactor).toIntFloor()
     }

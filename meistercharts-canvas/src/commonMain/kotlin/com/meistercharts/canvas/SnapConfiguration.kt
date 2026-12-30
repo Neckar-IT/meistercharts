@@ -18,7 +18,7 @@ package com.meistercharts.canvas
 import com.meistercharts.model.Insets
 import it.neckar.open.annotations.Allocates
 import it.neckar.open.annotations.AllocationCost
-import it.neckar.open.annotations.Hot
+import it.neckar.open.annotations.HotPath
 import it.neckar.open.unit.other.px
 
 /**
@@ -45,7 +45,7 @@ enum class SnapConfiguration(
   /**
    * Snaps the value to *physical* pixels
    */
-  @Hot
+  @HotPath
   @px
   fun snapXValue(@px value: Double): Double {
     return PaintingUtils.snapPosition(value, snapX)
@@ -54,7 +54,7 @@ enum class SnapConfiguration(
   /**
    * Snaps the value to *physical* pixels
    */
-  @Hot
+  @HotPath
   @px
   fun snapXSize(@px size: Double): Double {
     return PaintingUtils.snapSize(size, snapX)
@@ -63,7 +63,7 @@ enum class SnapConfiguration(
   /**
    * Snaps the value to *physical* pixels
    */
-  @Hot
+  @HotPath
   @px
   fun snapYValue(@px value: Double): Double {
     return PaintingUtils.snapPosition(value, snapY)
@@ -72,7 +72,7 @@ enum class SnapConfiguration(
   /**
    * Snaps the value to *physical* pixels
    */
-  @Hot
+  @HotPath
   @px
   fun snapYSize(@px size: Double): Double {
     return PaintingUtils.snapSize(size, snapY)
@@ -96,7 +96,7 @@ enum class SnapConfiguration(
 /**
  * Snaps to the physical pixels - depending on the snap configuration
  */
-@Hot
+@HotPath
 fun CanvasRenderingContext.snapPhysicalTranslation(snapConfiguration: SnapConfiguration) {
   this.snapPhysicalTranslation(snapX = snapConfiguration.snapX, snapY = snapConfiguration.snapY)
 }

@@ -192,8 +192,8 @@ class CanvasTouchZoomAndPanSupport {
               //
               // ATTENTION! Order matters! Remember the old values before `storeCoordinates()` is called
               //
-              val oldCenter = center
-              requireNotNull(oldCenter) { "the center should have been set in onStart" }
+              // Without a center no gesture is running: another handler consumed the start, or a cancel or an unknown touch ended the gesture
+              val oldCenter = center ?: return reset()
 
               val oldCoordinates0: Coordinates = coordinates(newTouch0.touchId) ?: return reset()
               val oldCoordinates1: Coordinates = coordinates(newTouch1.touchId) ?: return reset()

@@ -17,12 +17,15 @@
 
 package com.meistercharts.time
 
-import com.meistercharts.range.LinearValueRange
 import com.meistercharts.annotations.TimeRelative
+import com.meistercharts.range.LinearValueRange
+import it.neckar.datetime.minimal.TimeConstants
+import it.neckar.open.annotations.Allocates
+import it.neckar.open.annotations.AllocationCost
+import it.neckar.open.annotations.AllocationFree
 import it.neckar.open.collections.fastForEachIndexed
 import it.neckar.open.formatting.formatUtc
 import it.neckar.open.kotlin.lang.setLast
-import it.neckar.datetime.minimal.TimeConstants
 import it.neckar.open.time.nowMillis
 import it.neckar.open.unit.number.IsFinite
 import it.neckar.open.unit.other.Inclusive
@@ -49,6 +52,7 @@ class TimeRange(
   /**
    * Returns the span between start and end
    */
+  @AllocationFree
   inline val span: @ms Double
     get() {
       return delta
@@ -57,8 +61,10 @@ class TimeRange(
   /**
    * Returns true if both timestamps fit within the time range
    */
+  @AllocationFree
   fun contains(timestamp0: @Time @ms Double, timestamp1: @Time @ms Double): Boolean = timestamp0 in start..end && timestamp1 in start..end
 
+  @AllocationFree
   override fun compareTo(other: TimeRange): Int {
     //Order primarily by end, then by start, to guarantee a consistent total order (antisymmetric + transitive).
     //Ordering by end matches the disjoint-range case (a range that ends earlier is "less"), and the start
@@ -70,6 +76,7 @@ class TimeRange(
   /**
    * Determines whether this time-range overlaps with [other]
    */
+  @AllocationFree
   fun isOverlapping(other: TimeRange): Boolean {
     return isNotOverlapping(other).not()
   }
@@ -80,6 +87,7 @@ class TimeRange(
    * There are two possible states where the time ranges do not overlap:
    * This is left or right of the other time range.
    */
+  @AllocationFree
   fun isNotOverlapping(other: TimeRange): Boolean {
     return this.end < other.start || this.start > other.end
   }
@@ -87,6 +95,7 @@ class TimeRange(
   /**
    * Determines whether the duration between this time-range and the [other] is less than or equal to [maxDuration]
    */
+  @AllocationFree
   fun isAdjacent(other: TimeRange, @ms maxDuration: Double = 0.0): Boolean {
     // is this before other?
     if (this.end <= other.start + maxDuration && this.end >= other.start - maxDuration) {
@@ -102,6 +111,7 @@ class TimeRange(
   /**
    * Converts a domain value to domain relative
    */
+  @AllocationFree
   inline fun time2relative(@Time @ms timeValue: Double): @TimeRelative @pct Double {
     return toDomainRelative(timeValue)
   }
@@ -109,6 +119,7 @@ class TimeRange(
   /**
    * Calculates a delta for a time duration
    */
+  @AllocationFree
   inline fun time2relativeDelta(@Time @ms duration: Double): @TimeRelative @pct Double {
     return deltaToDomainRelative(duration)
   }
@@ -116,6 +127,7 @@ class TimeRange(
   /**
    * Converts a domain relative value back to a domain value
    */
+  @AllocationFree
   inline fun relative2time(@TimeRelative @pct timeRelative: Double): @Time Double {
     return toDomain(timeRelative)
   }
@@ -125,6 +137,7 @@ class TimeRange(
    */
   @ms
   @Time
+  @AllocationFree
   inline fun relative2timeDelta(@TimeRelative @pct durationRelative: Double): Double {
     return deltaToDomain(durationRelative)
   }
@@ -132,6 +145,7 @@ class TimeRange(
   /**
    * Formats the time range
    */
+  @Allocates(AllocationCost.Constant)
   fun format(): String {
     return "${start.formatUtc()} - ${end.formatUtc()}"
   }
@@ -139,6 +153,7 @@ class TimeRange(
   /**
    * Merges two time ranges that overlap each other
    */
+  @Allocates(AllocationCost.Constant)
   fun merge(other: TimeRange): TimeRange {
     //require overlap
     require(isOverlapping(other)) {
@@ -152,10 +167,12 @@ class TimeRange(
    * Returns a time range that spans two time ranges:
    * Starts at the earliest start (of both time range) and ends at the latest end (of both time ranges)
    */
+  @Allocates(AllocationCost.Constant)
   fun spanning(other: TimeRange): TimeRange {
     return TimeRange(min(start, other.start), max(end, other.end))
   }
 
+  @Allocates(AllocationCost.Constant)
   override fun toString(): String {
     return "TimeRange[${start.formatUtc()} - ${end.formatUtc()}]"
   }
@@ -163,6 +180,7 @@ class TimeRange(
   /**
    * Returns a time range that respects the given bounds
    */
+  @Allocates(AllocationCost.Constant)
   fun fitWithin(earliestStart: @ms Double, latestEnd: @ms Double): TimeRange {
     if (earliestStart <= start && latestEnd >= end) {
       return this
@@ -174,6 +192,7 @@ class TimeRange(
   /**
    * Returns a time range that has been extended by the given amount - on both sides
    */
+  @Allocates(AllocationCost.Constant)
   fun extend(extend: @ms Double): TimeRange {
     return TimeRange(start - extend, end + extend)
   }
@@ -182,10 +201,12 @@ class TimeRange(
     /**
      * Creates a new time range using the provided *end* and duration
      */
+    @Allocates(AllocationCost.Constant)
     fun fromEndAndDuration(end: @ms Double, duration: @ms Double): TimeRange {
       return TimeRange(end - duration, end)
     }
 
+    @Allocates(AllocationCost.Constant)
     fun fromEndAndDuration(end: @ms Double, duration: @ms Duration): TimeRange {
       return TimeRange(end - duration.toDouble(DurationUnit.MILLISECONDS), end)
     }
@@ -193,10 +214,12 @@ class TimeRange(
     /**
      * Creates a new time range using the provided *end* and duration
      */
+    @Allocates(AllocationCost.Constant)
     fun fromStartAndDuration(start: @ms Double, duration: @ms Double): TimeRange {
       return TimeRange(start, start + duration)
     }
 
+    @Allocates(AllocationCost.Constant)
     fun fromStartAndDuration(start: @ms Double, duration: @ms Duration): TimeRange {
       return TimeRange(start, start + duration.toDouble(DurationUnit.MILLISECONDS))
     }
@@ -204,6 +227,7 @@ class TimeRange(
     /**
      * Returns a new time range that ends now and starts one minute before
      */
+    @Allocates(AllocationCost.Constant)
     fun oneMinuteUntilNow(now: @ms Double = nowMillis()): TimeRange {
       return fromEndAndDuration(now, 60 * 1000.0)
     }
@@ -211,6 +235,7 @@ class TimeRange(
     /**
      * Returns a new time range that ends now and starts one hour before
      */
+    @Allocates(AllocationCost.Constant)
     fun oneHourUntilNow(now: @ms Double = nowMillis()): TimeRange {
       return fromEndAndDuration(now, 60 * 60 * 1000.0)
     }
@@ -218,6 +243,7 @@ class TimeRange(
     /**
      * Returns a new time range that ends now and starts one day before
      */
+    @Allocates(AllocationCost.Constant)
     fun oneDayUntilNow(now: @ms Double = nowMillis()): TimeRange {
       return fromEndAndDuration(now, 60 * 60 * 1000.0 * 24)
     }
@@ -240,6 +266,7 @@ class TimeRange(
     /**
      * Creates a new time range from two values that may be unsorted (value1 might be smaller or larger than value 0)
      */
+    @Allocates(AllocationCost.Constant)
     fun fromUnsorted(value0: @ms Double, value1: @ms Double): TimeRange {
       if (value0 < value1) {
         return TimeRange(value0, value1)
@@ -258,6 +285,7 @@ class TimeRange(
      * @param maxAcceptedGap: If the gap between two gap is smaller/equal to [maxAcceptedGap] the time ranges are merged
      * @return List of compressed time ranges
      */
+    @Allocates(AllocationCost.Linear)
     fun compress(uncompressed: List<@Sorted TimeRange>, maxAcceptedGap: @ms Double = 0.0): List<@Sorted TimeRange> {
       if (uncompressed.size <= 1) {
         return uncompressed
@@ -299,6 +327,7 @@ class TimeRange(
  *
  * Beware that this method treats all values as integer values.
  */
+@Allocates(AllocationCost.Constant)
 fun TimeRange.align(@ms timeSpan: Double): TimeRange {
   val oldStart = floor(this.start)
   val newStart = floor(oldStart / timeSpan) * timeSpan

@@ -34,6 +34,7 @@ import com.meistercharts.history.valueAt
 import com.meistercharts.time.TimeRange
 import it.neckar.logging.Logger
 import it.neckar.logging.LoggerFactory
+import it.neckar.logging.debug
 import it.neckar.open.annotations.Allocates
 import it.neckar.open.annotations.AllocationCost
 import it.neckar.open.annotations.TestOnly
@@ -43,6 +44,7 @@ import it.neckar.open.provider.MultiProvider
 import it.neckar.open.time.nowMillis
 import it.neckar.open.unit.number.IsFinite
 import it.neckar.open.unit.si.ms
+import kotlin.math.floor
 
 /**
  * Generates [HistoryChunk]s with sample data.
@@ -142,15 +144,20 @@ class HistoryChunkGenerator(
     get() = historyConfiguration.totalDataSeriesCount
 
   /**
-   * The timestamp of the last created sample
+   * The timestamp after which [next] continues: the latest timestamp of all created samples.
+   * A generator created with lists of value generators starts at the time of its creation and never falls below it.
+   * Every other generator has null before the first sample.
    */
   var lastCreatedTimeStamp: @ms Double? = null
     private set
 
   /**
-   * Creates a [HistoryChunk] that contains samples for timestamps from [lastCreatedTimeStamp] to [nowMillis] with each timestamp being [samplingPeriod] apart.
+   * Creates a [HistoryChunk] that contains the samples after [lastCreatedTimeStamp] up to and including [until], each [samplingPeriod] apart.
    *
-   * @return null if [historyStorage] already contains samples for the computed timestamps or if no value generator are defined
+   * Creates one sample at [until] if [lastCreatedTimeStamp] is null.
+   *
+   * @return null if [until] is less than one [samplingPeriod] after [lastCreatedTimeStamp] or if there is no data series
+   * @throws IllegalStateException if more than [MaxTimestampsCount] samples are missing
    */
   @Allocates(AllocationCost.Linear)
   override fun next(until: @ms Double): HistoryChunk? {
@@ -164,9 +171,9 @@ class HistoryChunkGenerator(
       timestamps.add(until)
     } else {
       @ms val deltaTime = until - lastTimestamp
-      val count = deltaTime / samplingPeriod.distance
-      logger.debug("Generating $count entries from ${lastTimestamp.formatUtc()} to ${until.formatUtc()}")
-      if (count > 100_000) {
+      val count = floor(deltaTime / samplingPeriod.distance)
+      logger.debug { "Generating $count entries from ${lastTimestamp.formatUtc()} to ${until.formatUtc()}" }
+      if (count > MaxTimestampsCount) {
         throw IllegalStateException("Too many timestamps to generate - $count. lastTimestamp: ${lastTimestamp.formatUtc()}, until: ${until.formatUtc()}")
       }
 
@@ -175,10 +182,6 @@ class HistoryChunkGenerator(
       while (timestampToAdd <= until) {
         timestamps.add(timestampToAdd)
         timestampToAdd += samplingPeriod.distance
-
-        require(timestamps.size < 10_0000) {
-          "Too many timestamps to generate"
-        }
       }
     }
     return generate(timestamps)
@@ -190,7 +193,7 @@ class HistoryChunkGenerator(
    * * Start of the time range is inclusive
    * * end of the time range is exclusive
    *
-   * @return null if [historyStorage] already contains samples for the time range or if no value generator are defined
+   * @return null if the time range is empty or if there is no data series
    */
   @Allocates(AllocationCost.Linear)
   fun forTimeRange(timeRange: TimeRange): HistoryChunk? {
@@ -211,7 +214,7 @@ class HistoryChunkGenerator(
   /**
    * Creates a [HistoryChunk] that contains a sample for the current time.
    *
-   * @return null if [historyStorage] already contains a sample for the computed timestamp
+   * @return null if there is no data series
    */
   @Allocates(AllocationCost.Linear)
   fun forNow(): HistoryChunk? {
@@ -220,7 +223,7 @@ class HistoryChunkGenerator(
 
   @Allocates(AllocationCost.Linear)
   private fun generate(timestamps: List<@ms @IsFinite Double>): HistoryChunk? {
-    logger.debug("Generating chunk for ${timestamps.size} timestamps: ${timestamps.joinToString { it.formatUtc() }}")
+    logger.debug { "Generating chunk for ${timestamps.size} timestamps: ${timestamps.joinToString { it.formatUtc() }}" }
 
     if (timestamps.isEmpty()) {
       return null
@@ -250,11 +253,17 @@ class HistoryChunkGenerator(
       )
     }
 
-    lastCreatedTimeStamp = maxOf(chunk.lastTimeStamp(), lastCreatedTimeStamp ?: Double.MIN_VALUE)
+    @ms val lastTimestamp = chunk.lastTimeStamp()
+    lastCreatedTimeStamp = maxOf(lastTimestamp, lastCreatedTimeStamp ?: lastTimestamp)
     return chunk
   }
 
   companion object {
+    /**
+     * The largest number of samples a call of [next] creates
+     */
+    const val MaxTimestampsCount: Int = 100_000
+
     private val logger: Logger = LoggerFactory.getLogger("com.meistercharts.history.generator.HistoryChunkGenerator")
   }
 }

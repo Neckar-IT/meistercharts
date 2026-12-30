@@ -46,8 +46,8 @@ import it.neckar.datetime.minimal.TimeZone
 import it.neckar.geometry.Size
 import it.neckar.open.annotations.Allocates
 import it.neckar.open.annotations.AllocationCost
-import it.neckar.open.annotations.Hot
-import it.neckar.open.annotations.HotAllocation
+import it.neckar.open.annotations.HotPath
+import it.neckar.open.annotations.HotPathAllocation
 import it.neckar.open.http.Url
 import it.neckar.open.i18n.I18nConfiguration
 import it.neckar.open.i18n.TextKey
@@ -187,11 +187,11 @@ data class LayerPaintingContext(
   /**
    * Creates a new copy of this context with given [layerLayoutIndex].
    *
-   * Explicit constructor call (not the generated `copy`): the generated `copy` cannot carry `@Hot`.
+   * Explicit constructor call (not the generated `copy`): the generated `copy` cannot carry `@HotPath`.
    */
-  @Hot
+  @HotPath
   fun withLayoutIndex(layerIndexForLayout: LayerIndex): LayerPaintingContext {
-    @HotAllocation("one small context copy per layer per frame - bounded by the layer count, not by data points")
+    @HotPathAllocation("one small context copy per layer per frame - bounded by the layer count, not by data points")
     val contextWithLayoutIndex = LayerPaintingContext(
       gc = gc,
       layerSupport = layerSupport,
@@ -210,11 +210,11 @@ data class LayerPaintingContext(
   /**
    * Creates a new copy of this context with given [layerPaintIndex].
    *
-   * Explicit constructor call (not the generated `copy`): the generated `copy` cannot carry `@Hot`.
+   * Explicit constructor call (not the generated `copy`): the generated `copy` cannot carry `@HotPath`.
    */
-  @Hot
+  @HotPath
   fun withPaintIndex(layerIndex: LayerIndex): LayerPaintingContext {
-    @HotAllocation("one small context copy per layer per frame - bounded by the layer count, not by data points")
+    @HotPathAllocation("one small context copy per layer per frame - bounded by the layer count, not by data points")
     val contextWithPaintIndex = LayerPaintingContext(
       gc = gc,
       layerSupport = layerSupport,

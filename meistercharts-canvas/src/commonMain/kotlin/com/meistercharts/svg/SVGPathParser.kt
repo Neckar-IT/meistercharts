@@ -218,7 +218,8 @@ class SVGPathParser(private val svgPathAsString: String) {
 
     while (!this.isDone) {
       this.allowComma = false
-      when (val commandChar: Char = this.char) {
+      val commandChar: Char = this.char
+      when (commandChar) {
         //Move to absolute
         'M' -> {
           x = this.fValue()
@@ -482,6 +483,12 @@ class SVGPathParser(private val svgPathAsString: String) {
         else -> throw IllegalArgumentException("""invalid command ($commandChar) in SVG polygon at pos=${this.currentPosition}. Path: <$svgPathAsString>""")
       }
       this.allowComma = (false)
+
+      if (commandChar !in "CcSs") {
+        //Only a curve has a control point to mirror: a smooth curve behind any other command starts with the current point
+        lastC2X = lastX
+        lastC2Y = lastY
+      }
     }
 
     return path

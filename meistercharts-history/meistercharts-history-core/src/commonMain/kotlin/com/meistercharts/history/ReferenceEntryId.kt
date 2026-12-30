@@ -15,7 +15,7 @@
  */
 package com.meistercharts.history
 
-import it.neckar.open.annotations.Hot
+import it.neckar.open.annotations.HotPath
 import it.neckar.open.provider.MultiProvider
 import kotlinx.serialization.Serializable
 import kotlin.jvm.JvmInline
@@ -26,12 +26,12 @@ import kotlin.jvm.JvmInline
 @Serializable
 @JvmInline
 value class ReferenceEntryId(val id: Int) {
-  @Hot
+  @HotPath
   fun isPending(): Boolean {
     return this == Pending
   }
 
-  @Hot
+  @HotPath
   fun isNoValue(): Boolean {
     return this == NoValue
   }

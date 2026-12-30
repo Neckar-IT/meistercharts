@@ -17,7 +17,7 @@ package com.meistercharts.canvas.layout.buffer
 
 import it.neckar.open.annotations.Allocates
 import it.neckar.open.annotations.AllocationCost
-import it.neckar.open.annotations.Hot
+import it.neckar.open.annotations.HotPath
 import it.neckar.open.collections.fastForEach
 import it.neckar.open.collections.fastForEachFiltered
 import it.neckar.open.collections.fastForEachReversed
@@ -93,7 +93,7 @@ abstract class AbstractObjectMultiBuffer<T>(
    *
    * Does *NOT* reset the values
    */
-  @Hot
+  @HotPath
   override fun resize(size: Int) {
     //Increase the size of the object pool if necessary
     while (objectPool.size < size) {
@@ -127,6 +127,7 @@ abstract class AbstractObjectMultiBuffer<T>(
   /**
    * Returns the element at the given index.
    */
+  @HotPath
   operator fun get(index: Int): T {
     return values[index]
   }
@@ -164,7 +165,7 @@ abstract class AbstractObjectMultiBuffer<T>(
   /**
    * Sorts the list using the given comparator
    */
-  @Hot
+  @HotPath
   fun sortWith(comparator: Comparator<T>) {
     values.sortWith(comparator)
   }

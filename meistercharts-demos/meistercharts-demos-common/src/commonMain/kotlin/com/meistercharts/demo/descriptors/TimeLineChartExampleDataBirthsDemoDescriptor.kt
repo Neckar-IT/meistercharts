@@ -40,7 +40,6 @@ import it.neckar.open.formatting.cached
 import it.neckar.open.formatting.intFormat
 import it.neckar.open.formatting.percentageFormat
 import it.neckar.open.provider.MultiProvider
-import it.neckar.datetime.minimal.TimeConstants
 import it.neckar.datetime.minimal.TimeZone
 import it.neckar.datetime.minimal.toMillisAtStartOfDay
 import it.neckar.open.unit.si.ms
@@ -82,8 +81,6 @@ class TimeLineChartExampleDataBirthsDemoDescriptor : MeisterchartsDemoDescriptor
         onDispose(historyStorage)
 
         val gestalt = TimeLineChartGestalt(historyStorage, historyConfiguration) {
-          this.contentAreaDuration = TimeConstants.millisPerDecade
-
           this.lineValueRanges = MultiProvider.cached {
             when (it) {
               0 -> ValueRange.linear(40_000.0, 130_000.0) //birth total

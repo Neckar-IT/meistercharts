@@ -56,12 +56,12 @@ class SymbolAndImagePaintable(
     x: @Window Double,
     y: @Window Double,
   ) {
-    val boundingBox = boundingBox(paintingContext)
+    val symbolBoundingBox = symbol.boundingBox(paintingContext)
 
     paintingContext.gc.saved {
-      symbol.paintInBoundingBox(paintingContext, x, y, Direction.CenterRight, style.gapHorizontal / 2.0, style.gapVertical / 2.0, boundingBox.getWidth(), boundingBox.getHeight())
+      symbol.paintInBoundingBox(paintingContext, x, y, Direction.CenterRight, style.gapHorizontal / 2.0, style.gapVertical / 2.0, symbolBoundingBox.getWidth(), symbolBoundingBox.getHeight())
     }
-    image.paintInBoundingBox(paintingContext, x, y, Direction.CenterLeft, style.gapHorizontal / 2.0, style.gapVertical / 2.0, boundingBox.getWidth(), boundingBox.getHeight())
+    image.paintInBoundingBox(paintingContext, x, y, Direction.CenterLeft, style.gapHorizontal / 2.0, style.gapVertical / 2.0, style.imageSize.width, style.imageSize.height)
   }
 
   @StyleDsl

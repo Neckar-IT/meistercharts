@@ -21,6 +21,7 @@ import com.meistercharts.annotations.Window
 import com.meistercharts.calc.ChartCalculator
 import com.meistercharts.canvas.StyleDsl
 import com.meistercharts.canvas.paintable.Paintable
+import com.meistercharts.canvas.saved
 import com.meistercharts.color.Color
 import com.meistercharts.color.ColorProviderNullable
 import com.meistercharts.resources.svg.PathPaintable
@@ -42,22 +43,31 @@ class OverflowIndicatorPainter(
    * Paints the overflow marker at/to the top
    */
   fun paintOverflowMarkerTop(paintingContext: LayerPaintingContext, contentViewportMinY: @Window @px Double) {
-    style.topIndicator.paint(paintingContext, 0.0, contentViewportMinY)
+    paintIndicator(style.topIndicator, paintingContext, 0.0, contentViewportMinY)
   }
 
   fun paintOverflowMarkerLeft(paintingContext: LayerPaintingContext, contentViewportMinX: @Window @px Double) {
-    style.leftIndicator.paint(paintingContext, contentViewportMinX, 0.0)
+    paintIndicator(style.leftIndicator, paintingContext, contentViewportMinX, 0.0)
   }
 
   fun paintOverflowMarkerRight(paintingContext: LayerPaintingContext, contentViewportMaxX: @Window @px Double) {
-    style.rightIndicator.paint(paintingContext, contentViewportMaxX, 0.0)
+    paintIndicator(style.rightIndicator, paintingContext, contentViewportMaxX, 0.0)
   }
 
   /**
    * Paints the overflow marker at/to the bottom
    */
   fun paintOverflowMarkerBottom(paintingContext: LayerPaintingContext, contentViewportMaxY: @Window @px Double) {
-    style.bottomIndicator.paint(paintingContext, 0.0, contentViewportMaxY)
+    paintIndicator(style.bottomIndicator, paintingContext, 0.0, contentViewportMaxY)
+  }
+
+  /**
+   * A [Paintable] may leave its translation behind, which would move the indicator painted after it
+   */
+  private fun paintIndicator(indicator: Paintable, paintingContext: LayerPaintingContext, x: @Window @px Double, y: @Window @px Double) {
+    paintingContext.gc.saved {
+      indicator.paint(paintingContext, x, y)
+    }
   }
 
   fun paintIndicators(indicatorSelection: MutableOverflowIndicatorsSelection, paintingContext: LayerPaintingContext) {

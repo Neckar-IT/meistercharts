@@ -46,7 +46,7 @@ import it.neckar.geometry.Distance
 import it.neckar.geometry.Size
 import it.neckar.open.annotations.Allocates
 import it.neckar.open.annotations.AllocationCost
-import it.neckar.open.annotations.Hot
+import it.neckar.open.annotations.AllocationFree
 import it.neckar.open.unit.other.pct
 import it.neckar.open.unit.other.px
 import it.neckar.open.unit.quantity.Time
@@ -91,6 +91,7 @@ open class ChartCalculator(val chartState: ChartState) {
   /**
    * Creates a new `ChartCalculator` instance with an overridden content area size.
    */
+  @Allocates(AllocationCost.Constant)
   fun withContentAreaSize(sizeOverride: @ContentArea Size): ChartCalculator {
     return withChartState(chartState.withContentAreaSize(sizeOverride))
   }
@@ -98,6 +99,7 @@ open class ChartCalculator(val chartState: ChartState) {
   /**
    * Creates a new `ChartCalculator` instance with an overridden window size.
    */
+  @Allocates(AllocationCost.Constant)
   fun withWindowSize(sizeOverride: @Zoomed Size): ChartCalculator {
     return withChartState(chartState.withWindowSize(sizeOverride))
   }
@@ -105,6 +107,7 @@ open class ChartCalculator(val chartState: ChartState) {
   /**
    * Creates a new `ChartCalculator` instance with an overridden translation.
    */
+  @Allocates(AllocationCost.Constant)
   fun withTranslation(translationOverride: @Zoomed Distance): ChartCalculator {
     return withChartState(chartState.withTranslation(translationOverride))
   }
@@ -112,6 +115,7 @@ open class ChartCalculator(val chartState: ChartState) {
   /**
    * Creates a new `ChartCalculator` instance with an overridden zoom factor.
    */
+  @Allocates(AllocationCost.Constant)
   fun withZoom(zoomOverride: Zoom): ChartCalculator {
     return withChartState(chartState.withZoom(zoomOverride))
   }
@@ -120,6 +124,7 @@ open class ChartCalculator(val chartState: ChartState) {
    * Creates a new `ChartCalculator` instance with additional translation applied on top of
    * the existing translation.
    */
+  @Allocates(AllocationCost.Constant)
   fun withAdditionalTranslation(additionalTranslation: @Zoomed Distance): ChartCalculator {
     return withChartState(chartState.withAdditionalTranslation(additionalTranslation))
   }
@@ -127,6 +132,7 @@ open class ChartCalculator(val chartState: ChartState) {
   /**
    * Creates a new `ChartCalculator` instance with overridden axis orientations.
    */
+  @Allocates(AllocationCost.Constant)
   fun withAxisOrientation(
     axisOrientationXOverride: AxisOrientationX?,
     axisOrientationYOverride: AxisOrientationY?,
@@ -137,6 +143,7 @@ open class ChartCalculator(val chartState: ChartState) {
   /**
    * Creates a new `ChartCalculator` instance with a new chart state.
    */
+  @Allocates(AllocationCost.Constant)
   fun withChartState(newChartState: ChartState): ChartCalculator {
     return ChartCalculator(newChartState)
   }
@@ -146,7 +153,7 @@ open class ChartCalculator(val chartState: ChartState) {
   /**
    * Converts a domain-relative X value to a content-area-relative X value.
    */
-  @Hot
+  @AllocationFree
   fun domainRelative2contentAreaRelativeX(
     /**
      * the X value relative to the domain, where 0.0 is the start and 1.0 is the end.
@@ -159,7 +166,7 @@ open class ChartCalculator(val chartState: ChartState) {
   /**
    * Converts a domain-relative Y value to a content-area-relative Y value.
    */
-  @Hot
+  @AllocationFree
   fun domainRelative2contentAreaRelativeY(
     /**
      * the Y value relative to the domain, where 0.0 is the start and 1.0 is the end.
@@ -172,6 +179,7 @@ open class ChartCalculator(val chartState: ChartState) {
   /**
    * Converts domain-relative coordinates to content-area-relative coordinates.
    */
+  @Allocates(AllocationCost.Constant)
   fun domainRelative2contentAreaRelative(
     /**
      * the coordinates relative to the domain, where 0.0 is the start and 1.0 is the end.
@@ -195,7 +203,7 @@ open class ChartCalculator(val chartState: ChartState) {
   /**
    * Converts a content-area-relative X value to a pixel value in the content area.
    */
-  @Hot
+  @AllocationFree
   open fun contentAreaRelative2contentAreaX(
     /**
      * the X value relative to the content area, where 0.0 is the start and 1.0 is the end.
@@ -208,7 +216,7 @@ open class ChartCalculator(val chartState: ChartState) {
   /**
    * Converts a content-area-relative Y value to a pixel value in the content area.
    */
-  @Hot
+  @AllocationFree
   open fun contentAreaRelative2contentAreaY(
     /**
      * the Y value relative to the content area, where 0.0 is the start and 1.0 is the end.
@@ -245,7 +253,7 @@ open class ChartCalculator(val chartState: ChartState) {
   /**
    * Converts a content-area X value to a zoomed X value, applying the current zoom factor.
    */
-  @Hot
+  @AllocationFree
   fun contentArea2zoomedX(@ContentArea @px x: Double): @Zoomed Double {
     return InternalCalculations.contentArea2zoomed(x, chartState.zoomX)
   }
@@ -253,7 +261,7 @@ open class ChartCalculator(val chartState: ChartState) {
   /**
    * Converts a content-area Y value to a zoomed Y value, applying the current zoom factor.
    */
-  @Hot
+  @AllocationFree
   fun contentArea2zoomedY(@ContentArea @px y: Double): @Zoomed Double {
     return InternalCalculations.contentArea2zoomed(y, chartState.zoomY)
   }
@@ -285,17 +293,17 @@ open class ChartCalculator(val chartState: ChartState) {
   /**
    * Converts a zoomed X value to a window X value.
    */
-  @Hot
+  @AllocationFree
   fun zoomed2windowX(@Zoomed @px x: Double): @Window Double {
-    return InternalCalculations.zoomed2window(x, chartState.windowTranslation.x)
+    return InternalCalculations.zoomed2window(x, chartState.windowTranslationX)
   }
 
   /**
    * Converts a zoomed Y value to a window Y value.
    */
-  @Hot
+  @AllocationFree
   fun zoomed2windowY(@Zoomed @px y: Double): @Window Double {
-    return InternalCalculations.zoomed2window(y, chartState.windowTranslation.y)
+    return InternalCalculations.zoomed2window(y, chartState.windowTranslationY)
   }
 
   /**
@@ -329,7 +337,7 @@ open class ChartCalculator(val chartState: ChartState) {
   /**
    * Converts a domain-relative X value directly to a zoomed X value.
    */
-  @Hot
+  @AllocationFree
   fun domainRelative2zoomedX(@DomainRelative @pct x: Double): @Zoomed Double {
     return contentAreaRelative2zoomedX(domainRelative2contentAreaRelativeX(x))
   }
@@ -337,7 +345,7 @@ open class ChartCalculator(val chartState: ChartState) {
   /**
    * Converts a domain-relative Y value directly to a zoomed Y value.
    */
-  @Hot
+  @AllocationFree
   fun domainRelative2zoomedY(@DomainRelative @pct y: Double): @Zoomed Double {
     return contentAreaRelative2zoomedY(domainRelative2contentAreaRelativeY(y))
   }
@@ -362,6 +370,7 @@ open class ChartCalculator(val chartState: ChartState) {
   /**
    * Converts a domain X value directly to a zoomed X value.
    */
+  @AllocationFree
   fun domain2zoomedX(@Domain x: Double, valueRange: ValueRange): @Zoomed Double {
     @ContentArea val contentAreaX = domainRelative2contentAreaX(valueRange.toDomainRelative(x))
     return contentArea2zoomedX(contentAreaX)
@@ -370,6 +379,7 @@ open class ChartCalculator(val chartState: ChartState) {
   /**
    * Converts a domain Y value directly to a zoomed Y value.
    */
+  @AllocationFree
   fun domain2zoomedY(@Domain y: Double, valueRange: ValueRange): @Zoomed Double {
     @ContentArea val contentAreaY = domainRelative2contentAreaY(valueRange.toDomainRelative(y))
     return contentArea2zoomedY(contentAreaY)
@@ -378,6 +388,7 @@ open class ChartCalculator(val chartState: ChartState) {
   /**
    * Converts a domain X delta (distance) to a zoomed X delta.
    */
+  @AllocationFree
   fun domainDelta2zoomedX(@Domain deltaX: Double, valueRange: LinearValueRange): @Zoomed Double {
     @DomainRelative val delta = valueRange.deltaToDomainRelative(deltaX)
 
@@ -387,6 +398,7 @@ open class ChartCalculator(val chartState: ChartState) {
   /**
    * Converts a domain-relative X delta to a zoomed X delta.
    */
+  @AllocationFree
   fun domainRelativeDelta2ZoomedX(delta: @DomainRelative Double): @Zoomed Double {
     @Zoomed val base = contentArea2zoomedX(domainRelative2contentAreaX(0.0))
     @Zoomed val deltaZoomed = contentArea2zoomedX(domainRelative2contentAreaX(delta))
@@ -397,6 +409,7 @@ open class ChartCalculator(val chartState: ChartState) {
   /**
    * Converts a domain Y delta (distance) to a zoomed Y delta.
    */
+  @AllocationFree
   fun domainDelta2zoomedY(@Domain deltaY: Double, valueRange: LinearValueRange): @Zoomed Double {
     @DomainRelative val delta = valueRange.deltaToDomainRelative(deltaY)
 
@@ -406,6 +419,7 @@ open class ChartCalculator(val chartState: ChartState) {
   /**
    * Converts a domain-relative Y delta to a zoomed Y delta.
    */
+  @AllocationFree
   fun domainRelativeDelta2ZoomedY(delta: @DomainRelative Double): @Zoomed Double {
     @Zoomed val base = contentArea2zoomedY(domainRelative2contentAreaY(0.0))
     @Zoomed val deltaZoomed = contentArea2zoomedY(domainRelative2contentAreaY(delta))
@@ -427,12 +441,12 @@ open class ChartCalculator(val chartState: ChartState) {
 
   // DomainRelative -> (ContentAreaRelative) --> ContentArea
 
-  @Hot
+  @AllocationFree
   fun domainRelative2contentAreaX(@DomainRelative @pct x: Double): @ContentArea Double {
     return contentAreaRelative2contentAreaX(domainRelative2contentAreaRelativeX(x))
   }
 
-  @Hot
+  @AllocationFree
   fun domainRelative2contentAreaY(@DomainRelative @pct y: Double): @ContentArea Double {
     return contentAreaRelative2contentAreaY(domainRelative2contentAreaRelativeY(y))
   }
@@ -447,12 +461,12 @@ open class ChartCalculator(val chartState: ChartState) {
 
   // ContentAreaRelative --> (ContentArea) --> Zoomed
 
-  @Hot
+  @AllocationFree
   fun contentAreaRelative2zoomedX(@ContentAreaRelative @pct x: Double): @Zoomed Double {
     return contentArea2zoomedX(contentAreaRelative2contentAreaX(x))
   }
 
-  @Hot
+  @AllocationFree
   fun contentAreaRelative2zoomedY(@ContentAreaRelative @pct y: Double): @Zoomed Double {
     return contentArea2zoomedY(contentAreaRelative2contentAreaY(y))
   }
@@ -467,12 +481,12 @@ open class ChartCalculator(val chartState: ChartState) {
 
   // ContentArea --> (Zoomed) --> Window
 
-  @Hot
+  @AllocationFree
   fun contentArea2windowX(@ContentArea x: Double): @Window Double {
     return zoomed2windowX(contentArea2zoomedX(x))
   }
 
-  @Hot
+  @AllocationFree
   fun contentArea2windowY(@ContentArea y: Double): @Window Double {
     return zoomed2windowY(contentArea2zoomedY(y))
   }
@@ -488,6 +502,7 @@ open class ChartCalculator(val chartState: ChartState) {
   /**
    * Converts a delta in content area X coordinates to window X coordinates.
    */
+  @AllocationFree
   fun contentAreaDelta2windowX(@ContentArea deltaX: Double): @Window Double {
     //A delta must only be scaled, never translated: the window translation cancels out
     //(f(delta) - f(0)). Applying zoomed2windowX directly would add the translation.
@@ -497,6 +512,7 @@ open class ChartCalculator(val chartState: ChartState) {
   /**
    * Converts a delta in window X coordinates to content area X coordinates.
    */
+  @AllocationFree
   fun windowDelta2contentAreaX(@Window deltaX: Double): @ContentArea Double {
     //A delta must only be scaled, never translated (f(delta) - f(0)).
     return window2contentAreaX(deltaX) - window2contentAreaX(0.0)
@@ -504,7 +520,7 @@ open class ChartCalculator(val chartState: ChartState) {
 
   // ContentAreaRelative --> (ContentArea --> Zoomed) --> Window
 
-  @Hot
+  @AllocationFree
   fun contentAreaRelative2windowX(@ContentAreaRelative @pct x: Double): @Window @px Double {
     @ContentArea val zoomedX = contentAreaRelative2zoomedX(x)
     return zoomed2windowX(zoomedX)
@@ -513,13 +529,12 @@ open class ChartCalculator(val chartState: ChartState) {
   /**
    * Returns the window value for the given content area *within* the content viewport
    */
-  @Hot
+  @AllocationFree
   fun contentAreaRelative2windowXInViewport(@ContentAreaRelative @pct x: Double): @Window @px Double {
-    return contentAreaRelative2windowX(x)
-      .coerceIn(contentViewportMinX(), contentViewportMaxX())
+    return coerceInViewportX(contentAreaRelative2windowX(x))
   }
 
-  @Hot
+  @AllocationFree
   fun contentAreaRelative2windowY(@ContentAreaRelative @pct y: Double): @Window @px Double {
     @ContentArea val zoomedY = contentAreaRelative2zoomedY(y)
     return zoomed2windowY(zoomedY)
@@ -528,10 +543,9 @@ open class ChartCalculator(val chartState: ChartState) {
   /**
    * Returns the window value for the given content area *within* the content viewport
    */
-  @Hot
+  @AllocationFree
   fun contentAreaRelative2windowYInViewport(@ContentAreaRelative @pct y: Double): @Window @px Double {
-    return contentAreaRelative2windowY(y)
-      .coerceIn(contentViewportMinY(), contentViewportMaxY())
+    return coerceInViewportY(contentAreaRelative2windowY(y))
   }
 
   @Allocates(AllocationCost.Constant)
@@ -547,7 +561,7 @@ open class ChartCalculator(val chartState: ChartState) {
   /**
    * Converts a domain-relative X value directly to a window X value.
    */
-  @Hot
+  @AllocationFree
   fun domainRelative2windowX(
     /**
      * the X value relative to the domain, where 0.0 is the start and 1.0 is the end.
@@ -558,7 +572,7 @@ open class ChartCalculator(val chartState: ChartState) {
     return contentAreaRelative2windowX(contentAreaRelativeX)
   }
 
-  @Hot
+  @AllocationFree
   fun domainRelative2windowY(@DomainRelative @pct y: Double): @Window @px Double {
     @ContentAreaRelative val contentAreaRelativeY = domainRelative2contentAreaRelativeY(y)
     return contentAreaRelative2windowY(contentAreaRelativeY)
@@ -572,10 +586,12 @@ open class ChartCalculator(val chartState: ChartState) {
     )
   }
 
+  @AllocationFree
   fun domain2contentAreaX(@Domain x: Double, valueRange: ValueRange): @ContentArea Double {
     return domainRelative2contentAreaX(valueRange.toDomainRelative(x))
   }
 
+  @AllocationFree
   fun domain2contentAreaY(@Domain y: Double, valueRange: ValueRange): @ContentArea Double {
     return domainRelative2contentAreaY(valueRange.toDomainRelative(y))
   }
@@ -589,18 +605,19 @@ open class ChartCalculator(val chartState: ChartState) {
   }
 
 
-  @Hot
+  @AllocationFree
   fun domain2windowX(@Domain x: Double, valueRange: ValueRange): @Window @px Double {
     @ContentArea val contentAreaX = domainRelative2contentAreaX(valueRange.toDomainRelative(x))
     return contentArea2windowX(contentAreaX)
   }
 
-  @Hot
+  @AllocationFree
   fun domain2windowY(@Domain y: Double, valueRange: ValueRange): @Window @px Double {
     @ContentArea val contentAreaY = domainRelative2contentAreaY(valueRange.toDomainRelative(y))
     return contentArea2windowY(contentAreaY)
   }
 
+  @AllocationFree
   fun domain2windowYInViewport(@Domain y: Double, valueRange: ValueRange): @Window @px Double {
     return coerceInViewportY(domain2windowY(y, valueRange))
   }
@@ -624,16 +641,16 @@ open class ChartCalculator(val chartState: ChartState) {
 
   // Window --> Zoomed
 
-  @Hot
+  @AllocationFree
   fun window2zoomedX(@Window @px x: Double): @Zoomed Double {
-    @Zoomed val translateX = chartState.windowTranslation.x
+    @Zoomed val translateX = chartState.windowTranslationX
 
     return InternalCalculations.window2zoomed(x, translateX)
   }
 
-  @Hot
+  @AllocationFree
   fun window2zoomedY(@Window @px y: Double): @Zoomed Double {
-    @Zoomed val translateY = chartState.windowTranslation.y
+    @Zoomed val translateY = chartState.windowTranslationY
 
     return InternalCalculations.window2zoomed(y, translateY)
   }
@@ -656,13 +673,13 @@ open class ChartCalculator(val chartState: ChartState) {
 
   // Zoomed --> ContentArea
 
-  @Hot
+  @AllocationFree
   fun zoomed2contentAreaX(@Zoomed @px x: Double): @ContentArea Double {
     @px val zoomFactorX = chartState.zoomX
     return InternalCalculations.zoomed2contentArea(x, zoomFactorX)
   }
 
-  @Hot
+  @AllocationFree
   fun zoomed2contentAreaY(@Zoomed @px y: Double): @ContentArea Double {
     @px val zoomFactorY = chartState.zoomY
     return InternalCalculations.zoomed2contentArea(y, zoomFactorY)
@@ -686,12 +703,12 @@ open class ChartCalculator(val chartState: ChartState) {
 
 
   // ContentArea --> ContentAreaRelative
-  @Hot
+  @AllocationFree
   open fun contentArea2contentAreaRelativeX(@ContentArea @px x: Double): @ContentAreaRelative Double {
     return InternalCalculations.contentArea2contentAreaRelative(x, chartState.contentAreaWidth)
   }
 
-  @Hot
+  @AllocationFree
   open fun contentArea2contentAreaRelativeY(@ContentArea @px y: Double): @ContentAreaRelative Double {
     return InternalCalculations.contentArea2contentAreaRelative(y, chartState.contentAreaHeight)
   }
@@ -714,12 +731,12 @@ open class ChartCalculator(val chartState: ChartState) {
 
   // ContentAreaRelative --> DomainRelative
 
-  @Hot
+  @AllocationFree
   fun contentAreaRelative2domainRelativeX(@ContentAreaRelative @px x: Double): @DomainRelative Double {
     return InternalCalculations.contentAreaRelative2domainRelative(x, chartState.axisOrientationX)
   }
 
-  @Hot
+  @AllocationFree
   fun contentAreaRelative2domainRelativeY(@ContentAreaRelative @px y: Double): @DomainRelative Double {
     return InternalCalculations.contentAreaRelative2domainRelative(y, chartState.axisOrientationY)
   }
@@ -750,6 +767,7 @@ open class ChartCalculator(val chartState: ChartState) {
    * Converts a relative horizontal position to an absolute horizontal position
    * @see windowRelative2WindowY
    */
+  @AllocationFree
   fun windowRelative2WindowX(@WindowRelative @pct relativePosition: Double): @Window Double {
     return chartState.windowWidth * relativePosition
   }
@@ -758,19 +776,20 @@ open class ChartCalculator(val chartState: ChartState) {
    * Converts a relative vertical position to an absolute vertical position
    * @see windowRelative2WindowX
    */
+  @AllocationFree
   fun windowRelative2WindowY(@WindowRelative @pct relativePosition: Double): @Window Double {
     return chartState.windowHeight * relativePosition
   }
 
   // Window --> (Zoomed) --> ContentArea
 
-  @Hot
+  @AllocationFree
   fun window2contentAreaX(@Window @px x: Double): @ContentArea Double {
     @ContentArea val zoomedX = window2zoomedX(x)
     return zoomed2contentAreaX(zoomedX)
   }
 
-  @Hot
+  @AllocationFree
   fun window2contentAreaY(@Window @px y: Double): @ContentArea Double {
     @ContentArea val zoomedY = window2zoomedY(y)
     return zoomed2contentAreaY(zoomedY)
@@ -795,12 +814,12 @@ open class ChartCalculator(val chartState: ChartState) {
 
   // Window --> (Zoomed --> ContentArea) --> ContentAreaRelative
 
-  @Hot
+  @AllocationFree
   fun window2contentAreaRelativeX(@Window @px x: Double): @ContentAreaRelative Double {
     return contentArea2contentAreaRelativeX(window2contentAreaX(x))
   }
 
-  @Hot
+  @AllocationFree
   fun window2contentAreaRelativeY(@Window @px y: Double): @ContentAreaRelative Double {
     return contentArea2contentAreaRelativeY(window2contentAreaY(y))
   }
@@ -823,12 +842,12 @@ open class ChartCalculator(val chartState: ChartState) {
 
   // Window --> (Zoomed --> ContentArea --> ContentAreaRelative ) --> DomainRelative
 
-  @Hot
+  @AllocationFree
   fun window2domainRelativeX(@Window @px x: Double): @DomainRelative Double {
     return contentAreaRelative2domainRelativeX(window2contentAreaRelativeX(x))
   }
 
-  @Hot
+  @AllocationFree
   fun window2domainRelativeY(@Window @px y: Double): @DomainRelative Double {
     return contentAreaRelative2domainRelativeY(window2contentAreaRelativeY(y))
   }
@@ -849,12 +868,12 @@ open class ChartCalculator(val chartState: ChartState) {
     )
   }
 
-  @Hot
+  @AllocationFree
   fun window2domainX(@Window @px x: Double, valueRange: ValueRange): @Domain Double {
     return valueRange.toDomain(window2domainRelativeX(x))
   }
 
-  @Hot
+  @AllocationFree
   fun window2domainY(@Window @px y: Double, valueRange: ValueRange): @Domain Double {
     return valueRange.toDomain(window2domainRelativeY(y))
   }
@@ -894,6 +913,7 @@ open class ChartCalculator(val chartState: ChartState) {
   /**
    * Zoomed 2 domain delta
    */
+  @AllocationFree
   fun zoomed2domainDeltaX(@Zoomed @px x: Double, contentAreaDomainRange: LinearValueRange): @Domain Double {
     @ContentAreaRelative val contentAreaRelative = zoomed2contentAreaRelativeX(x)
     return contentAreaDomainRange.deltaToDomain(contentAreaRelative)
@@ -902,6 +922,7 @@ open class ChartCalculator(val chartState: ChartState) {
   /**
    * Zoomed 2 domain delta
    */
+  @AllocationFree
   fun zoomed2domainDeltaY(@Zoomed @px y: Double, contentAreaDomainRange: LinearValueRange): @Domain Double {
     @ContentAreaRelative val contentAreaRelative = zoomed2contentAreaRelativeY(y)
     return contentAreaDomainRange.deltaToDomain(contentAreaRelative)
@@ -910,6 +931,7 @@ open class ChartCalculator(val chartState: ChartState) {
   /**
    * Returns the currently visible value range - on the x axis
    */
+  @Allocates(AllocationCost.Constant)
   fun visibleDomainRangeXinWindow(contentAreaValueRange: LinearValueRange): LinearValueRange {
     return TimeRange.fromUnsorted(
       window2domainX(0.0, contentAreaValueRange),
@@ -920,6 +942,7 @@ open class ChartCalculator(val chartState: ChartState) {
   /**
    * Returns the currently visible value range - on the y axis
    */
+  @Allocates(AllocationCost.Constant)
   fun visibleDomainRangeYinWindow(contentAreaValueRange: LinearValueRange): LinearValueRange {
     return TimeRange.fromUnsorted(
       window2domainY(0.0, contentAreaValueRange),
@@ -931,11 +954,12 @@ open class ChartCalculator(val chartState: ChartState) {
 
   //  Zoomed --> (ContentArea) --> ContentAreaRelative
 
-  @Hot
+  @AllocationFree
   fun zoomed2contentAreaRelativeX(@Zoomed @px x: Double): @ContentAreaRelative Double {
     return contentArea2contentAreaRelativeX(zoomed2contentAreaX(x))
   }
 
+  @AllocationFree
   fun zoomed2contentAreaRelativeY(@Zoomed @px y: Double): @ContentAreaRelative Double {
     return contentArea2contentAreaRelativeY(zoomed2contentAreaY(y))
   }
@@ -950,10 +974,12 @@ open class ChartCalculator(val chartState: ChartState) {
 
   //  Zoomed --> (ContentArea --> ContentAreaRelative) --> DomainRelative
 
+  @AllocationFree
   fun zoomed2domainRelativeX(@Zoomed @px x: Double): @DomainRelative Double {
     return contentAreaRelative2domainRelativeX(zoomed2contentAreaRelativeX(x))
   }
 
+  @AllocationFree
   fun zoomed2domainRelativeY(@Zoomed @px y: Double): @DomainRelative Double {
     return contentAreaRelative2domainRelativeY(zoomed2contentAreaRelativeY(y))
   }
@@ -966,6 +992,7 @@ open class ChartCalculator(val chartState: ChartState) {
     )
   }
 
+  @AllocationFree
   fun zoomedDelta2domainRelativeX(@Zoomed @px x: Double): @DomainRelative Double {
     val contentAreaRelativeX = contentAreaRelative2domainRelativeX(zoomed2contentAreaRelativeX(x))
     val contentAreaRelativeBase = contentAreaRelative2domainRelativeX(zoomed2contentAreaRelativeX(0.0))
@@ -973,6 +1000,7 @@ open class ChartCalculator(val chartState: ChartState) {
     return contentAreaRelativeX - contentAreaRelativeBase
   }
 
+  @AllocationFree
   fun zoomedDelta2domainRelativeY(@Zoomed @px y: Double): @DomainRelative Double {
     val contentAreaRelativeY = contentAreaRelative2domainRelativeY(zoomed2contentAreaRelativeY(y))
     val contentAreaRelativeBase = contentAreaRelative2domainRelativeY(zoomed2contentAreaRelativeY(0.0))
@@ -983,10 +1011,12 @@ open class ChartCalculator(val chartState: ChartState) {
 
   //  ContentArea --> (ContentAreaRelative) --> DomainRelative
 
+  @AllocationFree
   fun contentArea2domainRelativeX(@ContentArea @px x: Double): @DomainRelative Double {
     return contentAreaRelative2domainRelativeX(contentArea2contentAreaRelativeX(x))
   }
 
+  @AllocationFree
   fun contentArea2domainRelativeY(@ContentArea @px y: Double): @DomainRelative Double {
     return contentAreaRelative2domainRelativeY(contentArea2contentAreaRelativeY(y))
   }
@@ -1002,6 +1032,7 @@ open class ChartCalculator(val chartState: ChartState) {
   /**
    * Returns the tile index for window coordinates
    */
+  @Allocates(AllocationCost.Constant)
   fun window2tileIndex(window: @Window Coordinates, tileSize: @Zoomed Size): TileIndex {
     return InternalCalculations.calculateTileIndex(window2contentArea(window), zoomed2contentArea(tileSize))
   }
@@ -1018,10 +1049,12 @@ open class ChartCalculator(val chartState: ChartState) {
   /**
    * Returns the tile index for a content area coordinates
    */
+  @Allocates(AllocationCost.Constant)
   fun contentArea2tileIndex(contentArea: @ContentArea Coordinates, tileSize: @Zoomed Size): TileIndex {
     return InternalCalculations.calculateTileIndex(contentArea, zoomed2contentArea(tileSize))
   }
 
+  @Allocates(AllocationCost.Constant)
   fun contentArea2tileIndex(contentAreaX: @ContentArea Double, contentAreaY: @ContentArea Double, tileSize: @Zoomed Size): TileIndex {
     return InternalCalculations.calculateTileIndex(contentAreaX, contentAreaY, zoomed2contentArea(tileSize))
   }
@@ -1041,42 +1074,56 @@ open class ChartCalculator(val chartState: ChartState) {
   // Time related methods
   //
   //
-  @Hot
+  @AllocationFree
   fun time2windowX(@Time @ms time: Double, contentAreaTimeRange: TimeRange): @px @Window Double {
     return timeRelative2windowX(contentAreaTimeRange.time2relative(time))
   }
 
-  fun timeDuration2zoomedX(@Time @ms duration: Double, contentAreaTimeRange: TimeRange): @px @Window Double {
-    return timeRelative2zoomedX(contentAreaTimeRange.time2relativeDelta(duration))
+  /**
+   * Converts a duration to a zoomed X delta, negative on an inverted axis.
+   */
+  @AllocationFree
+  fun timeDuration2zoomedX(@Time @ms duration: Double, contentAreaTimeRange: TimeRange): @px @Zoomed Double {
+    return domainRelativeDelta2ZoomedX(contentAreaTimeRange.time2relativeDelta(duration))
   }
 
-  fun timeDuration2zoomedY(@Time @ms duration: Double, contentAreaTimeRange: TimeRange): @px @Window Double {
-    return timeRelative2zoomedY(contentAreaTimeRange.time2relativeDelta(duration))
+  /**
+   * Converts a duration to a zoomed Y delta, negative on an inverted axis.
+   */
+  @AllocationFree
+  fun timeDuration2zoomedY(@Time @ms duration: Double, contentAreaTimeRange: TimeRange): @px @Zoomed Double {
+    return domainRelativeDelta2ZoomedY(contentAreaTimeRange.time2relativeDelta(duration))
   }
 
+  @AllocationFree
   fun time2windowY(@Time @ms time: Double, contentAreaTimeRange: TimeRange): @px @Window Double {
     return timeRelative2windowY(contentAreaTimeRange.time2relative(time))
   }
 
+  @AllocationFree
   fun window2timeX(@px @Window value: Double, contentAreaTimeRange: TimeRange): @Time @ms Double {
     @TimeRelative @pct val relativeTime = window2timeRelativeX(value)
     return contentAreaTimeRange.relative2time(relativeTime)
   }
 
+  @AllocationFree
   fun window2timeY(@px @Window value: Double, contentAreaTimeRange: TimeRange): @Time @ms Double {
     @TimeRelative @pct val relativeTime = window2timeRelativeY(value)
     return contentAreaTimeRange.relative2time(relativeTime)
   }
 
+  @AllocationFree
   fun contentAreaRelative2timeX(value: @ContentAreaRelative Double, contentAreaTimeRange: TimeRange): @Time @ms Double {
     @TimeRelative @pct val relativeTime = contentAreaRelative2timeRelativeX(value)
     return contentAreaTimeRange.relative2time(relativeTime)
   }
 
+  @AllocationFree
   fun contentAreaRelative2timeRelativeX(value: @ContentAreaRelative Double): @TimeRelative @pct Double {
     return contentAreaRelative2domainRelativeX(value)
   }
 
+  @AllocationFree
   fun contentAreaRelative2timeRelativeY(value: @ContentAreaRelative Double): @TimeRelative @pct Double {
     return contentAreaRelative2domainRelativeY(value)
   }
@@ -1084,7 +1131,7 @@ open class ChartCalculator(val chartState: ChartState) {
   /**
    * Zoomed 2 time delta
    */
-  @Hot
+  @AllocationFree
   fun zoomed2timeDeltaX(@Zoomed @px x: Double, contentAreaTimeRange: TimeRange): @Time Double {
     @ContentAreaRelative val contentAreaRelative = zoomed2contentAreaRelativeX(x)
     return contentAreaTimeRange.relative2timeDelta(contentAreaRelative)
@@ -1093,32 +1140,38 @@ open class ChartCalculator(val chartState: ChartState) {
   /**
    * Zoomed 2 time delta
    */
+  @AllocationFree
   fun zoomed2timeDeltaY(@Zoomed @px y: Double, contentAreaTimeRange: TimeRange): @Time Double {
     @ContentAreaRelative val contentAreaRelative = zoomed2contentAreaRelativeY(y)
     return contentAreaTimeRange.relative2timeDelta(contentAreaRelative)
   }
 
-  @Hot
+  @AllocationFree
   fun timeRelative2windowX(@TimeRelative @pct value: Double): @Window @px Double {
     return domainRelative2windowX(value)
   }
 
+  @AllocationFree
   fun timeRelative2zoomedX(@TimeRelative @pct value: Double): @Zoomed @px Double {
     return domainRelative2zoomedX(value)
   }
 
+  @AllocationFree
   fun timeRelative2zoomedY(@TimeRelative @pct value: Double): @Zoomed @px Double {
     return domainRelative2zoomedY(value)
   }
 
+  @AllocationFree
   fun timeRelative2windowY(@TimeRelative @pct value: Double): @Window @px Double {
     return domainRelative2windowY(value)
   }
 
+  @AllocationFree
   fun window2timeRelativeX(@Window @px value: Double): @TimeRelative @pct Double {
     return window2domainRelativeX(value)
   }
 
+  @AllocationFree
   fun window2timeRelativeY(@Window @px value: Double): @TimeRelative @pct Double {
     return window2domainRelativeY(value)
   }
@@ -1126,6 +1179,7 @@ open class ChartCalculator(val chartState: ChartState) {
   /**
    * Returns the currently visible time range - on the x axis
    */
+  @Allocates(AllocationCost.Constant)
   fun visibleTimeRangeXinWindow(contentAreaTimeRange: TimeRange): TimeRange {
     return TimeRange.fromUnsorted(
       window2timeX(0.0, contentAreaTimeRange),
@@ -1136,6 +1190,7 @@ open class ChartCalculator(val chartState: ChartState) {
   /**
    * Returns the currently visible time range - on the y axis
    */
+  @Allocates(AllocationCost.Constant)
   fun visibleTimeRangeYinWindow(contentAreaTimeRange: TimeRange): TimeRange {
     return TimeRange.fromUnsorted(
       window2timeY(0.0, contentAreaTimeRange),
@@ -1143,17 +1198,23 @@ open class ChartCalculator(val chartState: ChartState) {
     )
   }
 
+  @AllocationFree
   inline fun isInWindowY(y: @Window Double): Boolean {
     return chartState.isInWindowY(y)
   }
 
-  val contentViewportWidth: @Window Double by chartState::contentViewportWidth
-  val contentViewportHeight: @Window Double by chartState::contentViewportHeight
+  @AllocationFree
+  val contentViewportWidth: @Window Double
+    get() = chartState.contentViewportWidth
+
+  @AllocationFree
+  val contentViewportHeight: @Window Double
+    get() = chartState.contentViewportHeight
 
   /**
    * Returns the min x value for the content viewport
    */
-  @Hot
+  @AllocationFree
   fun contentViewportMinX(): @Window Double {
     return chartState.contentViewportMarginLeft
   }
@@ -1161,7 +1222,7 @@ open class ChartCalculator(val chartState: ChartState) {
   /**
    * Returns the min y value for the content viewport
    */
-  @Hot
+  @AllocationFree
   fun contentViewportMinY(): @Window Double {
     return chartState.contentViewportMarginTop
   }
@@ -1169,7 +1230,7 @@ open class ChartCalculator(val chartState: ChartState) {
   /**
    * Returns the min x value for the content viewport
    */
-  @Hot
+  @AllocationFree
   fun contentViewportMaxX(): @Window Double {
     return chartState.windowWidth - chartState.contentViewportMarginRight
   }
@@ -1177,7 +1238,7 @@ open class ChartCalculator(val chartState: ChartState) {
   /**
    * Returns the min y value for the content viewport
    */
-  @Hot
+  @AllocationFree
   fun contentViewportMaxY(): @Window Double {
     return chartState.windowHeight - chartState.contentViewportMarginBottom
   }
@@ -1185,42 +1246,60 @@ open class ChartCalculator(val chartState: ChartState) {
   /**
    * Returns true if the given x coordinates is in the viewport, false otherwise
    */
+  @AllocationFree
   fun isInViewportX(x: @Window Double): Boolean {
     return contentViewportMinX() <= x && x <= contentViewportMaxX()
   }
 
+  @AllocationFree
   fun isInViewportY(y: @Window Double): Boolean {
     return contentViewportMinY() <= y && y <= contentViewportMaxY()
   }
 
+  @AllocationFree
   fun isAboveViewportY(y: @Window Double): Boolean {
     return y < contentViewportMinY()
   }
 
+  @AllocationFree
   fun isBelowViewportY(y: @Window Double): Boolean {
     return y > contentViewportMaxY()
   }
 
+  @AllocationFree
   fun isLeftOfViewportX(x: @Window Double): Boolean {
     return x < contentViewportMinX()
   }
 
+  @AllocationFree
   fun isRightOfViewportX(x: @Window Double): Boolean {
     return x > contentViewportMaxX()
   }
 
-  @Hot
+  /**
+   * Returns the x value or the nearest edge of the content viewport.
+   *
+   * Returns [contentViewportMinX] for every value if the margin leaves no content viewport ([Double.coerceIn] throws then).
+   */
+  @AllocationFree
   fun coerceInViewportX(window: @Window @px Double): @Window @px Double {
-    return window.coerceIn(contentViewportMinX(), contentViewportMaxX())
+    return window.coerceAtMost(contentViewportMaxX()).coerceAtLeast(contentViewportMinX())
   }
 
+  /**
+   * Returns the y value or the nearest edge of the content viewport.
+   *
+   * Returns [contentViewportMinY] for every value if the margin leaves no content viewport ([Double.coerceIn] throws then).
+   */
+  @AllocationFree
   fun coerceInViewportY(window: @Window @px Double): @Window @px Double {
-    return window.coerceIn(contentViewportMinY(), contentViewportMaxY())
+    return window.coerceAtMost(contentViewportMaxY()).coerceAtLeast(contentViewportMinY())
   }
 
   /**
    * Returns the given x value - if it is in the viewport - or the fallback value if x is *not* in the content viewport
    */
+  @AllocationFree
   fun inViewportOrX(x: @Window @px Double, fallback: Double = Double.NaN): @Window Double {
     if (isInViewportX(x)) {
       return x
@@ -1228,6 +1307,7 @@ open class ChartCalculator(val chartState: ChartState) {
     return fallback
   }
 
+  @AllocationFree
   fun inViewportOrY(y: @Window @px Double, fallback: Double = Double.NaN): @Window Double {
     if (isInViewportY(y)) {
       return y
@@ -1242,6 +1322,7 @@ open class ChartCalculator(val chartState: ChartState) {
   /**
    * Converts a window-relative X position (0.0 to 1.0) to a content-area-relative X position.
    */
+  @AllocationFree
   fun windowRelative2contentAreaRelativeX(
     /**
      * the relative X position in the window, where 0.0 is the left edge and 1.0 is the right edge.
@@ -1255,6 +1336,7 @@ open class ChartCalculator(val chartState: ChartState) {
   /**
    * Converts a window-relative Y position (0.0 to 1.0) to a content-area-relative Y position.
    */
+  @AllocationFree
   fun windowRelative2contentAreaRelativeY(
     /**
      * the relative Y position in the window, where 0.0 is the top edge and 1.0 is the bottom edge.
@@ -1269,6 +1351,7 @@ open class ChartCalculator(val chartState: ChartState) {
   /**
    * Checks if a domain-relative X value is currently visible within the viewport.
    */
+  @AllocationFree
   fun isInViewportDomainRelativeX(
     /**
      * the relative X value in the domain, where 0.0 is the start and 1.0 is the end.
@@ -1283,6 +1366,7 @@ open class ChartCalculator(val chartState: ChartState) {
   /**
    * Checks if a domain-relative Y value is currently visible within the viewport.
    */
+  @AllocationFree
   fun isInViewportDomainRelativeY(
     /**
      * the relative Y value in the domain, where 0.0 is the start and 1.0 is the end.
@@ -1296,29 +1380,32 @@ open class ChartCalculator(val chartState: ChartState) {
 
 
   companion object {
-    val percentageRange: ClosedRange<Double> = 0.0..1.0
-
     /**
      * Returns true if the given value is within the content area
      */
+    @AllocationFree
     fun inContentArea(relative: @ContentAreaRelative @DomainRelative Double): Boolean {
-      return relative in percentageRange
+      return relative in 0.0..1.0
     }
   }
 }
 
+@AllocationFree
 fun @DomainRelative Double.domainRelative2WindowX(chartCalculator: ChartCalculator): Double {
   return chartCalculator.domainRelative2windowX(this)
 }
 
+@AllocationFree
 fun @DomainRelative Double.domainRelative2WindowY(chartCalculator: ChartCalculator): Double {
   return chartCalculator.domainRelative2windowY(this)
 }
 
+@AllocationFree
 fun @ContentAreaRelative Double.contentAreaRelative2WindowX(chartCalculator: ChartCalculator): Double {
   return chartCalculator.contentAreaRelative2windowX(this)
 }
 
+@AllocationFree
 fun @ContentAreaRelative Double.contentAreaRelative2WindowY(chartCalculator: ChartCalculator): Double {
   return chartCalculator.contentAreaRelative2windowY(this)
 }

@@ -28,6 +28,7 @@ import com.meistercharts.font.FontDescriptorFragment
 import com.meistercharts.style.Palette
 import it.neckar.geometry.Coordinates
 import it.neckar.geometry.Direction
+import it.neckar.geometry.HorizontalAlignment
 import it.neckar.geometry.Rectangle
 import it.neckar.geometry.Size
 import it.neckar.open.i18n.TextKey
@@ -57,7 +58,8 @@ class SymbolAndTextKeyPaintable(
     val textWidthForLayout = style.textWidthForLayout ?: gc.calculateTextWidth(text.resolve(chartSupport.textService, chartSupport.i18nConfiguration))
     val size = Size(symbolBoundingBox.getWidth() + style.gap + textWidthForLayout, max(symbolBoundingBox.getHeight(), style.textHeightForLayout))
 
-    return Rectangle(Coordinates(-symbolBoundingBox.getWidth() - style.gap / 2.0, -size.height / 2.0), size)
+    val widthOnLeft = if (style.symbolLocation.isPaintableOnLeft(HorizontalAlignment.Center)) symbolBoundingBox.getWidth() else textWidthForLayout
+    return Rectangle(Coordinates(-widthOnLeft - style.gap / 2.0, -size.height / 2.0), size)
   }
 
   override fun paint(

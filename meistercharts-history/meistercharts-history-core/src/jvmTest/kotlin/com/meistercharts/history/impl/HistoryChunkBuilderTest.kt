@@ -129,4 +129,20 @@ class HistoryChunkBuilderTest {
     assertThat(chunk.getDecimalValue(DecimalDataSeriesIndex(0), TimestampIndex(3))).isEqualTo(Int.MAX_VALUE + 1.0)
     assertThat(chunk.getDecimalValue(DecimalDataSeriesIndex(0), TimestampIndex(4))).isEqualTo(Int.MIN_VALUE - 1.0)
   }
+
+  @Test
+  fun `a builder that expects no timestamps grows with the first one`() {
+    val historyConfiguration = historyConfiguration {
+      decimalDataSeries(DataSeriesId(77), TextKey.simple("Label"))
+    }
+
+    val chunk = HistoryChunkBuilder(historyConfiguration, expectedTimestampsCount = 0).apply {
+      addDecimalValues(10.0, 1.0)
+      addDecimalValues(20.0, 2.0)
+    }.build()
+
+    assertThat(chunk.timeStamps).containsExactly(10.0, 20.0)
+    assertThat(chunk.getDecimalValue(DecimalDataSeriesIndex.zero, TimestampIndex(0))).isEqualTo(1.0)
+    assertThat(chunk.getDecimalValue(DecimalDataSeriesIndex.zero, TimestampIndex(1))).isEqualTo(2.0)
+  }
 }

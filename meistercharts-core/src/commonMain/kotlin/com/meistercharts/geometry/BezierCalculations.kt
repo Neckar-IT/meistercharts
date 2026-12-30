@@ -91,13 +91,13 @@ object BezierCalculations {
     val numSegments = coordinates.size - 1
     val t = percent * numSegments
 
-    val segmentIndex = t.toInt()
+    val segmentIndex = segmentIndexAt(percent, numSegments)
     val segmentT = t - segmentIndex
 
     val p0 = coordinates[segmentIndex]
     val p1 = controlCoordinates[segmentIndex * 2]
     val p2 = controlCoordinates[segmentIndex * 2 + 1]
-    val p3 = if (segmentIndex + 1 < coordinates.size) coordinates[segmentIndex + 1] else coordinates.last()
+    val p3 = coordinates[segmentIndex + 1]
 
     return calculateBezierTangent(segmentT, p0, p1, p2, p3)
   }
@@ -154,20 +154,33 @@ object BezierCalculations {
     return Coordinates(xCoordinate, yCoordinate)
   }
 
+  /**
+   * Calculates the coordinates at [percent] of the path through [points], counted in segments of equal weight.
+   *
+   * @throws IllegalArgumentException if [percent] is less than 0 or greater than 1.
+   */
   @Allocates(AllocationCost.Constant)
   fun calculateCoordinatesOnPath(percent: @pct Double, points: List<Coordinates>, controlPoints: List<Coordinates>): Coordinates {
     val numSegments = points.size - 1
     val t = percent * numSegments
 
-    val segmentIndex = t.toInt()
+    val segmentIndex = segmentIndexAt(percent, numSegments)
     val segmentT = t - segmentIndex
 
     val start = points[segmentIndex]
     val controlPoint1 = controlPoints[segmentIndex * 2]
     val controlPoint2 = controlPoints[segmentIndex * 2 + 1]
-    val end = if (segmentIndex + 1 < points.size) points[segmentIndex + 1] else points.last()
+    val end = points[segmentIndex + 1]
 
     return calculateBezierCoordinates(segmentT, start, controlPoint1, controlPoint2, end)
+  }
+
+  /**
+   * The segment that contains [percent]; the end of the path belongs to the last segment.
+   */
+  private fun segmentIndexAt(percent: @pct Double, numSegments: Int): Int {
+    require(percent in 0.0..1.0) { "percent must be between 0 and 1 but was <$percent>" }
+    return (percent * numSegments).toInt().coerceAtMost(numSegments - 1)
   }
 
   /**

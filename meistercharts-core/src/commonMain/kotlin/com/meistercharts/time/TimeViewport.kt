@@ -16,6 +16,7 @@
 package com.meistercharts.time
 
 import it.neckar.datetime.minimal.LocalDate
+import it.neckar.open.annotations.HotPath
 import it.neckar.open.unit.other.px
 import it.neckar.open.unit.si.ms
 import kotlin.math.max
@@ -63,10 +64,12 @@ class TimeViewport {
   val visibleTo: @ms Double
     get() = window2timeX(windowWidth)
 
+  @HotPath
   fun time2windowX(time: @ms Double): @px Double {
     return windowWidth / 2 + (time - centerMillis) / millisPerPixel
   }
 
+  @HotPath
   fun window2timeX(x: @px Double): @ms Double {
     return centerMillis + (x - windowWidth / 2) * millisPerPixel
   }
@@ -74,6 +77,7 @@ class TimeViewport {
   /**
    * Sets every value as given, without clamping; for a viewport that follows another coordinate system.
    */
+  @HotPath
   fun set(centerMillis: @ms Double, millisPerPixel: @ms Double, windowWidth: @px Double) {
     require(millisPerPixel > 0.0 && millisPerPixel.isFinite()) { "millisPerPixel must be positive and finite but was <$millisPerPixel>" }
     require(centerMillis.isFinite()) { "centerMillis must be finite but was <$centerMillis>" }

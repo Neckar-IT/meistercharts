@@ -40,11 +40,13 @@ import com.meistercharts.history.ReferenceEntryDataSeriesIndex
 import com.meistercharts.history.ReferenceEntryDifferentIdsCount
 import com.meistercharts.history.ReferenceEntryId
 import it.neckar.geometry.Direction
-import it.neckar.open.annotations.Hot
-import it.neckar.open.annotations.HotAllocation
+import it.neckar.open.annotations.HotPath
+import it.neckar.open.annotations.HotPathAllocation
 import it.neckar.open.formatting.intFormat
 import it.neckar.open.unit.number.MayBeNaN
 import it.neckar.open.unit.si.ms
+import kotlin.math.max
+import kotlin.math.min
 
 /**
  * Paints stripes using colored (filled) rectangles
@@ -69,7 +71,7 @@ class RectangleReferenceEntryStripePainter(
    * Applies [Configuration.labelFont] to the canvas - using [combinedLabelFont] to avoid the
    * per-call allocation of [CanvasRenderingContext.font].
    */
-  @Hot
+  @HotPath
   private fun applyLabelFont(gc: CanvasRenderingContext) {
     val fragment = configuration.labelFont
     val currentFont = gc.font
@@ -82,7 +84,7 @@ class RectangleReferenceEntryStripePainter(
       }
     }
 
-    @HotAllocation("cache miss - the combined font descriptor is cached until the base font or the label font changes")
+    @HotPathAllocation("cache miss - the combined font descriptor is cached until the base font or the label font changes")
     val combined = currentFont.combineWith(fragment)
     combinedLabelFontBase = currentFont
     combinedLabelFontFragment = fragment
@@ -90,7 +92,7 @@ class RectangleReferenceEntryStripePainter(
     gc.font = combined
   }
 
-  @Hot
+  @HotPath
   override fun paintSegment(
     paintingContext: LayerPaintingContext,
     dataSeriesIndex: ReferenceEntryDataSeriesIndex,
@@ -124,19 +126,25 @@ class RectangleReferenceEntryStripePainter(
 
     val historyConfiguration = paintingVariables.historyConfiguration
 
-    @Window val startXinViewport = chartCalculator.coerceInViewportX(startX)
-    @Window val endXinViewport = chartCalculator.coerceInViewportX(endX)
+    //The start lies on the right if the axis is inverted
+    @Window val leftInViewport = chartCalculator.coerceInViewportX(min(startX, endX))
+    @Window val rightInViewport = chartCalculator.coerceInViewportX(max(startX, endX))
 
     @Zoomed val rectangleHeight = forDataSeriesIndex(dataSeriesIndex).height
-    @Zoomed val rectangleWidth = endXinViewport - startXinViewport
+    @Zoomed val rectangleWidth = rightInViewport - leftInViewport
+
+    if (rectangleWidth <= 0.0) {
+      //The segment lies outside the content viewport
+      return
+    }
 
     if (idToPaint.isNoValue()) {
       if (gc.debug[DebugFeature.HistoryGaps]) {
         gc.fill(Color.red)
-        gc.fillRect(startXinViewport, 0.0, rectangleWidth, rectangleHeight)
+        gc.fillRect(leftInViewport, 0.0, rectangleWidth, rectangleHeight)
         gc.fill(Color.white)
-        @HotAllocation("DebugFeature.HistoryGaps only - text rendering allocates")
-        gc.fillText("-", startXinViewport + rectangleWidth / 2.0, rectangleHeight / 2.0, Direction.Center, maxWidth = rectangleWidth, maxHeight = rectangleHeight)
+        @HotPathAllocation("DebugFeature.HistoryGaps only - text rendering allocates")
+        gc.fillText("-", leftInViewport + rectangleWidth / 2.0, rectangleHeight / 2.0, Direction.Center, maxWidth = rectangleWidth, maxHeight = rectangleHeight)
       }
       return
     }
@@ -144,10 +152,10 @@ class RectangleReferenceEntryStripePainter(
     if (idToPaint.isPending()) {
       if (gc.debug[DebugFeature.HistoryGaps]) {
         gc.fill(Color.orange)
-        gc.fillRect(startXinViewport, 0.0, rectangleWidth, rectangleHeight)
+        gc.fillRect(leftInViewport, 0.0, rectangleWidth, rectangleHeight)
         gc.fill(Color.white)
-        @HotAllocation("DebugFeature.HistoryGaps only - text rendering allocates")
-        gc.fillText("?", startXinViewport + rectangleWidth / 2.0, rectangleHeight / 2.0, Direction.Center, maxWidth = rectangleWidth, maxHeight = rectangleHeight)
+        @HotPathAllocation("DebugFeature.HistoryGaps only - text rendering allocates")
+        gc.fillText("?", leftInViewport + rectangleWidth / 2.0, rectangleHeight / 2.0, Direction.Center, maxWidth = rectangleWidth, maxHeight = rectangleHeight)
       }
       return
     }
@@ -163,15 +171,15 @@ class RectangleReferenceEntryStripePainter(
         val snapConfiguration = configuration.snapConfiguration()
         gc.snapPhysicalTranslation(snapConfiguration)
         @Zoomed val rectangleWidth = snapConfiguration.snapXSize(rectangleWidth)
-        gc.fillRect(startXinViewport, 0.0, rectangleWidth, snapConfiguration.snapYSize(rectangleHeight))
+        gc.fillRect(leftInViewport, 0.0, rectangleWidth, snapConfiguration.snapYSize(rectangleHeight))
 
         //Stroke the left + right separators
         configuration.separatorStroke.get()?.let {
           if (configuration.separatorSize > 0) {
             gc.lineWidth = configuration.separatorSize
             gc.stroke(it)
-            gc.strokeLine(startXinViewport, 0.0, startXinViewport, rectangleHeight)
-            gc.strokeLine(startXinViewport + rectangleWidth, 0.0, startXinViewport + rectangleWidth, rectangleHeight)
+            gc.strokeLine(leftInViewport, 0.0, leftInViewport, rectangleHeight)
+            gc.strokeLine(leftInViewport + rectangleWidth, 0.0, leftInViewport + rectangleWidth, rectangleHeight)
           }
         }
 
@@ -179,8 +187,8 @@ class RectangleReferenceEntryStripePainter(
         entryData?.label?.resolve(paintingContext)?.let { label ->
           gc.fill(configuration.labelColorProvider(idToPaint, statusEnumSet, historyConfiguration))
           applyLabelFont(gc)
-          @HotAllocation("Label painting - text rendering allocates")
-          gc.fillText(label, startXinViewport + rectangleWidth / 2.0, rectangleHeight / 2.0, Direction.Center, maxWidth = rectangleWidth, maxHeight = rectangleHeight)
+          @HotPathAllocation("Label painting - text rendering allocates")
+          gc.fillText(label, leftInViewport + rectangleWidth / 2.0, rectangleHeight / 2.0, Direction.Center, maxWidth = rectangleWidth, maxHeight = rectangleHeight)
         }
       }
 
@@ -190,12 +198,14 @@ class RectangleReferenceEntryStripePainter(
 
         val snapConfiguration = configuration.snapConfiguration()
         gc.snapPhysicalTranslation(snapConfiguration)
-        gc.fillRect(startXinViewport, 0.0, snapConfiguration.snapXSize(rectangleWidth - 2.0), snapConfiguration.snapYSize(rectangleHeight))
+        //Leave a gap of 2 px to the next segment, but keep up to 1 px of a narrow one
+        @Zoomed val widthWithoutGap = (rectangleWidth - 2.0).coerceAtLeast(rectangleWidth.coerceAtMost(1.0))
+        gc.fillRect(leftInViewport, 0.0, snapConfiguration.snapXSize(widthWithoutGap), snapConfiguration.snapYSize(rectangleHeight))
 
         gc.fill(configuration.countLabelColor)
         applyLabelFont(gc)
-        @HotAllocation("Count-label painting - number formatting (cached, allocates on miss) and text rendering allocate")
-        gc.fillText(intFormat.format(count.value.toDouble()), startXinViewport + rectangleWidth / 2.0, rectangleHeight / 2.0, Direction.Center, maxWidth = rectangleWidth, maxHeight = rectangleHeight)
+        @HotPathAllocation("Count-label painting - number formatting (cached, allocates on miss) and text rendering allocate")
+        gc.fillText(intFormat.format(count.value.toDouble()), leftInViewport + rectangleWidth / 2.0, rectangleHeight / 2.0, Direction.Center, maxWidth = rectangleWidth, maxHeight = rectangleHeight)
       }
     }
   }

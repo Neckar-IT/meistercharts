@@ -17,8 +17,8 @@ package com.meistercharts.history
 
 import it.neckar.open.annotations.Allocates
 import it.neckar.open.annotations.AllocationCost
-import it.neckar.open.annotations.Hot
-import it.neckar.open.annotations.HotAllocation
+import it.neckar.open.annotations.HotPath
+import it.neckar.open.annotations.HotPathAllocation
 import it.neckar.open.collections.cache
 import it.neckar.open.collections.fastForEach
 import it.neckar.open.i18n.TextKey
@@ -36,7 +36,7 @@ sealed interface ReferenceEntriesDataMap {
   /**
    * Returns the reference data for the provided id
    */
-  @Hot
+  @HotPath
   fun get(id: ReferenceEntryId): ReferenceEntryData?
 
   /**
@@ -76,7 +76,7 @@ sealed interface ReferenceEntriesDataMap {
   @Serializable
   @SerialName("Empty")
   data object Empty : ReferenceEntriesDataMap {
-    @Hot
+    @HotPath
     override fun get(id: ReferenceEntryId): ReferenceEntryData? {
       return null
     }
@@ -90,9 +90,9 @@ sealed interface ReferenceEntriesDataMap {
   data object Generated : ReferenceEntriesDataMap {
     private val cache = cache<ReferenceEntryId, ReferenceEntryData>("ReferenceEntriesDataMap.generated", 100)
 
-    @Hot
+    @HotPath
     override fun get(id: ReferenceEntryId): ReferenceEntryData {
-      @HotAllocation("Cache miss only - the generated demo data is created once per id and cached")
+      @HotPathAllocation("Cache miss only - the generated demo data is created once per id and cached")
       val data = cache.getOrStore(id) {
         createGeneratedData(id)
       }
@@ -122,7 +122,7 @@ data class DefaultReferenceEntriesDataMap(
   internal val entries: Map<ReferenceEntryId, ReferenceEntryData>,
 ) : ReferenceEntriesDataMap {
 
-  @Hot
+  @HotPath
   override fun get(id: ReferenceEntryId): ReferenceEntryData? {
     return this.entries[id]
   }

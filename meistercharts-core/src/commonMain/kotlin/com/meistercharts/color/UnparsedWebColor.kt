@@ -15,7 +15,7 @@
  */
 package com.meistercharts.color
 
-import it.neckar.open.annotations.Hot
+import it.neckar.open.annotations.HotPath
 
 /**
  * Represents an unparsed web color.
@@ -31,7 +31,7 @@ data class UnparsedWebColor(override val web: String) : Color, CanvasPaint {
     }
   }
 
-  @Hot
+  @HotPath
   override fun toCanvasPaint(x0: Double, y0: Double, x1: Double, y1: Double): CanvasPaint {
     return this
   }

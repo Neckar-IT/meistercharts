@@ -17,7 +17,7 @@ package com.meistercharts.history
 
 import it.neckar.open.annotations.Allocates
 import it.neckar.open.annotations.AllocationCost
-import it.neckar.open.annotations.Hot
+import it.neckar.open.annotations.HotPath
 import it.neckar.open.kotlin.lang.fastFor
 import it.neckar.open.kotlin.lang.findLowestOneBit
 import it.neckar.open.kotlin.lang.isBitSet
@@ -32,12 +32,12 @@ value class HistoryEnumSet(val bitset: @HistoryEnumSetInt Int) {
     isValid(bitset)
   }
 
-  @Hot
+  @HotPath
   fun isNoValue(): Boolean {
     return isNoValue(bitset)
   }
 
-  @Hot
+  @HotPath
   fun isPending(): Boolean {
     return isPending(bitset)
   }
@@ -67,7 +67,7 @@ value class HistoryEnumSet(val bitset: @HistoryEnumSetInt Int) {
    *
    * Attention: Will return special values if [isPending] or [isNoValue]
    */
-  @Hot
+  @HotPath
   fun firstSetOrdinal(): @MayBeNoValueOrPending HistoryEnumOrdinal {
     if (isPending()) {
       return HistoryEnumOrdinal.Pending
@@ -124,12 +124,12 @@ value class HistoryEnumSet(val bitset: @HistoryEnumSetInt Int) {
       return HistoryEnumSet(1 shl enumOrdinal.value)
     }
 
-    @Hot
+    @HotPath
     fun isPending(value: @HistoryEnumSetInt Int): Boolean {
       return value == PendingAsInt
     }
 
-    @Hot
+    @HotPath
     fun isNoValue(value: @HistoryEnumSetInt Int): Boolean {
       return value == NoValueAsInt
     }

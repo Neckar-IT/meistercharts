@@ -66,10 +66,12 @@ import it.neckar.open.formatting.timeFormat
 import it.neckar.open.formatting.yearFormat
 import it.neckar.open.annotations.AllocationCost
 import it.neckar.open.annotations.Allocates
-import it.neckar.open.annotations.Hot
-import it.neckar.open.annotations.HotAllocation
+import it.neckar.open.annotations.HotPath
+import it.neckar.open.annotations.HotPathAllocation
 import it.neckar.open.i18n.I18nConfiguration
 import it.neckar.open.kotlin.lang.betweenInclusive
+import it.neckar.open.kotlin.lang.isCloseToOrLessThan
+import it.neckar.open.kotlin.lang.isCloseToOrMoreThan
 import it.neckar.open.provider.MultiProvider
 import it.neckar.open.time.nowMillis
 import it.neckar.open.unit.number.Positive
@@ -105,7 +107,7 @@ class TimeAxisLayer(
   override val type: LayerType
     get() = LayerType.Content
 
-  @Hot
+  @HotPath
   override fun paintingVariables(): TimeAxisPaintingVariables {
     return paintingVariables
   }
@@ -120,7 +122,7 @@ class TimeAxisLayer(
 
     var viewport: TimeViewport = contentAreaViewport
 
-    @Hot
+    @HotPath
     override fun calculateTickLabelsMaxWidthHorizontal(): @px Double {
       return configuration.tickLabelMaxWidth
     }
@@ -131,7 +133,7 @@ class TimeAxisLayer(
     /**
      * Clears all variables
      */
-    @Hot
+    @HotPath
     override fun calculate(paintingContext: LayerPaintingContext) {
       reset()
 
@@ -153,11 +155,11 @@ class TimeAxisLayer(
       calculateTickValues(paintingContext, configuration)
     }
 
-    @Hot
+    @HotPath
     private fun resolveViewport(paintingContext: LayerPaintingContext): TimeViewport {
       return when (val source = configuration.viewportSource) {
         TimeAxisViewportSource.ContentAreaTimeRange -> {
-          @HotAllocation("Once per frame per layer - calculator factory allocation. Fix candidate: cache in ChartState (TODO exists at the factory)")
+          @HotPathAllocation("Once per frame per layer - calculator factory allocation. Fix candidate: cache in ChartState (TODO exists at the factory)")
           val timeChartCalculator = paintingContext.chartSupport.timeChartCalculator(contentAreaTimeRange)
           contentAreaViewport.also {
             it.set(
@@ -175,7 +177,7 @@ class TimeAxisLayer(
     /**
      * Calculate the tick values that are painted
      */
-    @Hot
+    @HotPath
     private fun calculateTickValues(paintingContext: LayerPaintingContext, style: Configuration) {
       return when (style.orientation) {
         Orientation.Vertical -> throw UnsupportedOperationException("Only implemented for horizontal orientation at the moment!")
@@ -186,7 +188,7 @@ class TimeAxisLayer(
     /**
      * Calculates the tick values
      */
-    @Hot
+    @HotPath
     private fun calculateTickValuesValueRangeHorizontally(paintingContext: LayerPaintingContext, style: Configuration) {
       //Note: in order to know how many formatted ticks may be displayed along this axis
       //we need to know the text length of one formatted tick. However, to compute the
@@ -211,16 +213,16 @@ class TimeAxisLayer(
       /**
        * Calculate the offset ticks
        */
-      @HotAllocation("Once per frame per layer - allocates the selected TimeTickDistance instance")
+      @HotPathAllocation("Once per frame per layer - allocates the selected TimeTickDistance instance")
       val newOffsetTickDistance = TimeTickDistance.forOffsets(endTimestamp - startTimestamp).withYearNumbering(style.yearNumbering)
       offsetTickDistance = newOffsetTickDistance
 
-      @HotAllocation("Once per frame per layer - allocates the offset tick list (a handful of entries). Fix candidate: fill-into variant on TimeTickDistance")
+      @HotPathAllocation("Once per frame per layer - allocates the offset tick list (a handful of entries). Fix candidate: fill-into variant on TimeTickDistance")
       val offsetTicks = newOffsetTickDistance.calculateTicks(startTimestamp, endTimestamp, paintingContext.timeZone)
 
       offsetTickLabels.prepare(offsetTicks.size)
       offsetTicks.fastForEachIndexed { index, value ->
-        @HotAllocation("Once per offset tick per frame - formatted offset label string. Fix candidate: cache formatted labels per tick value; tick values only change on zoom/pan")
+        @HotPathAllocation("Once per offset tick per frame - formatted offset label string. Fix candidate: cache formatted labels per tick value; tick values only change on zoom/pan")
         val formatted = configuration.offsetTickFormat.format(value, newOffsetTickDistance, paintingContext.i18nConfiguration)
         offsetTickLabels.set(index, value, formatted)
       }
@@ -230,10 +232,10 @@ class TimeAxisLayer(
 
       val smallestPossibleTickDistance = newOffsetTickDistance.smallestPossibleTickDistance()
 
-      @HotAllocation("Once per frame per layer - allocates the selected TimeTickDistance instance")
+      @HotPathAllocation("Once per frame per layer - allocates the selected TimeTickDistance instance")
       val timeTickDistance: TimeTickDistance = TimeTickDistance.forTicks(minTickDistance).coerceAtLeast(smallestPossibleTickDistance).withYearNumbering(style.yearNumbering)
 
-      @HotAllocation("Once per frame per layer - allocates the tick list, size = visible tick count. Fix candidate: fill-into variant on TimeTickDistance")
+      @HotPathAllocation("Once per frame per layer - allocates the tick list, size = visible tick count. Fix candidate: fill-into variant on TimeTickDistance")
       val allTicks: @ms DoubleArrayList = timeTickDistance.calculateTicks(startTimestamp, endTimestamp, paintingContext.timeZone)
 
 
@@ -248,7 +250,7 @@ class TimeAxisLayer(
         if (offsetTicks.fastContains(value)) {
           tickLabels.set(index, Double.NaN, "-") //no value shall be painted, there is an offset tick already
         } else {
-          @HotAllocation("Once per tick per frame - formatted tick label string. Fix candidate: cache formatted labels per tick value; tick values only change on zoom/pan")
+          @HotPathAllocation("Once per tick per frame - formatted tick label string. Fix candidate: cache formatted labels per tick value; tick values only change on zoom/pan")
           val formatted = formatter.format(value, timeTickDistance, paintingContext.i18nConfiguration)
           tickLabels.set(index, value, formatted)
         }
@@ -256,12 +258,12 @@ class TimeAxisLayer(
     }
   }
 
-  @Hot
+  @HotPath
   override fun paintTicksWithLabelsVertically(paintingContext: LayerPaintingContext, direction: Direction) {
     throw UnsupportedOperationException("Not implemented vertically!")
   }
 
-  @Hot
+  @HotPath
   override fun paintTicksWithLabelsHorizontally(paintingContext: LayerPaintingContext, direction: Direction) {
     val viewport = paintingVariables.viewport
 
@@ -274,7 +276,7 @@ class TimeAxisLayer(
       gc.fillStyle(configuration.tickLabelColor())
       gc.strokeStyle(configuration.lineColor())
       gc.lineWidth = configuration.tickLineWidth
-      @HotAllocation("Once per frame per axis - the fragment-to-descriptor conversion is cached")
+      @HotPathAllocation("Once per frame per axis - the fragment-to-descriptor conversion is cached")
       gc.font(configuration.tickFont())
 
       paintingVariables.spaceForTickLabels = gc.getFontMetrics().totalHeight
@@ -296,7 +298,7 @@ class TimeAxisLayer(
 
         //Debug output the bounds
         val snappedX = paintingContext.snapConfiguration.snapXValue(currentX)
-        @HotAllocation("Once per tick per frame - platform text rendering; tick count is bounded by axis length / label width")
+        @HotPathAllocation("Once per tick per frame - platform text rendering; tick count is bounded by axis length / label width")
         gc.fillText(tickValueLabel, snappedX, 0.0, textAnchor, 0.0, 0.0, maxTickValueLabelWidth, stringShortener = CanvasStringShortener.AllOrNothing)
       }
     }
@@ -311,7 +313,7 @@ class TimeAxisLayer(
    * Paints the offset area.
    * GC at the *top* of the offset area
    */
-  @Hot
+  @HotPath
   private fun TimeViewport.paintOffsetAreaHorizontal(paintingContext: LayerPaintingContext) {
     val timeZone = paintingContext.timeZone
     val gc = paintingContext.gc
@@ -324,6 +326,10 @@ class TimeAxisLayer(
     }
 
     if (atLeastOneTickVisible) {
+      //The font also measures the labels
+      @HotPathAllocation("Once per frame per layer - the fragment-to-descriptor conversion is cached")
+      gc.font(configuration.offsetTickFont())
+
       //First paint the areas
       paintingVariables.offsetTickLabels.values.fastForEachIndexed { index, tickValue: @ms Double ->
         if (tickValue.isFinite().not()) {
@@ -343,13 +349,18 @@ class TimeAxisLayer(
           @ms val nextMillis = paintingVariables.offsetTickLabels.valueAt(index + 1)
           @Window val nextMillisLocation = time2windowX(nextMillis)
 
-          min(gc.width, nextMillisLocation)
+          min(paintingVariables.axisEnd, nextMillisLocation)
         } else {
           paintingVariables.axisEnd
         }
 
+        if (maxX <= minX) {
+          //The tick distance may return a tick behind the end of the axis
+          return@fastForEachIndexed
+        }
+
         //Paint the background
-        @HotAllocation("Once per offset tick per frame - date decomposition to estimate the global index; offset tick count is a handful per frame")
+        @HotPathAllocation("Once per offset tick per frame - date decomposition to estimate the global index; offset tick count is a handful per frame")
         val estimatedIndex = paintingVariables.offsetTickDistance.calculateEstimatedIndex(tickValue, timeZone)
         gc.fill(configuration.offsetAreaFills.valueAt(estimatedIndex))
         gc.fillRectCoordinates(minX, 0.0, maxX, configuration.offsetAreaSize)
@@ -363,11 +374,9 @@ class TimeAxisLayer(
         if (availableWidth > textWidth) {
           //We have enough space for the label, paint at center
           @Window val textCenter = minX + (maxX - minX) / 2.0
-          @HotAllocation("Once per offset tick per frame - the fragment-to-descriptor conversion is cached")
-          gc.font(configuration.offsetTickFont())
           gc.fill(configuration.offsetTickLabelColor)
           val snappedX = paintingContext.snapConfiguration.snapXValue(textCenter)
-          @HotAllocation("Once per offset tick per frame - platform text rendering; offset tick count is a handful per frame")
+          @HotPathAllocation("Once per offset tick per frame - platform text rendering; offset tick count is a handful per frame")
           gc.fillText(formatted, snappedX, configuration.offsetAreaSize / 2.0, Direction.Center)
         }
       }
@@ -377,7 +386,8 @@ class TimeAxisLayer(
         //The tick location of the *current* tick
         @Window val tickLocationX = time2windowX(millis)
 
-        if (tickLocationX >= paintingVariables.axisStart && tickLocationX <= paintingVariables.axisEnd) {
+        //The conversion from time to window moves a tick at the edge of the axis by a rounding error
+        if (tickLocationX.isCloseToOrMoreThan(paintingVariables.axisStart, 0.01) && tickLocationX.isCloseToOrLessThan(paintingVariables.axisEnd, 0.01)) {
           //paint the tick itself - if visible
           gc.lineWidth = configuration.tickLineWidth
           gc.stroke(configuration.lineColor())
@@ -392,24 +402,24 @@ class TimeAxisLayer(
     } else {
       //We do not have any tick visible
 
-      // Paint the last tick *before* the window in the middle of the window
+      // Paint the last tick *before* the window in the middle of the axis
       @ms val millis = paintingVariables.offsetTickLabels.values.lastOr(paintingVariables.startTimestamp) {
         it < paintingVariables.startTimestamp
       }
 
       //Paint the background
-      @HotAllocation("Once per frame per layer (no visible offset tick) - date decomposition to estimate the global index")
+      @HotPathAllocation("Once per frame per layer (no visible offset tick) - date decomposition to estimate the global index")
       val estimatedIndex = paintingVariables.offsetTickDistance.calculateEstimatedIndex(millis, timeZone)
       gc.fill(configuration.offsetAreaFills.valueAt(estimatedIndex))
       gc.fillRectCoordinates(paintingVariables.axisStart, 0.0, paintingVariables.axisEnd, configuration.offsetAreaSize)
 
-      val x = gc.width / 2.0
-      @HotAllocation("Once per frame per layer (no visible offset tick) - the fragment-to-descriptor conversion is cached")
+      val x = paintingVariables.axisCenter
+      @HotPathAllocation("Once per frame per layer (no visible offset tick) - the fragment-to-descriptor conversion is cached")
       gc.font(configuration.offsetTickFont())
       gc.fill(configuration.offsetTickLabelColor)
-      @HotAllocation("Once per frame per layer (no visible offset tick) - formatted offset label string")
+      @HotPathAllocation("Once per frame per layer (no visible offset tick) - formatted offset label string")
       val formattedOffset = configuration.offsetTickFormat.format(millis, paintingVariables.offsetTickDistance, paintingContext.i18nConfiguration)
-      @HotAllocation("Once per frame per layer (no visible offset tick) - platform text rendering")
+      @HotPathAllocation("Once per frame per layer (no visible offset tick) - platform text rendering")
       gc.fillText(formattedOffset, x, configuration.offsetAreaSize / 2.0, Direction.Center)
     }
   }
@@ -417,7 +427,7 @@ class TimeAxisLayer(
   /**
    * Returns the max width for the tick value labels depending on the side of the axis
    */
-  @Hot
+  @HotPath
   private fun calculateTickValueLabelWidth(): @px Double {
     return when (configuration.side) {
       Side.Bottom -> paintingVariables.tickValueLabelMaxWidth
@@ -609,12 +619,15 @@ object RelativeToNowTickFormat : RelativeTickFormat {
     //Suppress leading zero-value units - start appending at the first non-zero unit
     var valueAppended = false
     for (timeUnit in timeUnitsDescending) {
-      val timeUnitValue = (distanceAbsolute / timeUnit.span).toInt()
+      val timeUnitValue = (distanceAbsolute / timeUnit.span).toLong()
       if (timeUnitValue > 0 || valueAppended) {
         formattedDistance.append(timeUnitValue).append(' ').append(timeUnit.unit).append(' ')
         valueAppended = true
       }
       distanceAbsolute -= timeUnitValue * timeUnit.span
+    }
+    if (valueAppended.not()) {
+      return "0 ${TimeUnits.Millisecond.unit}"
     }
     return formattedDistance.toString().trim()
   }

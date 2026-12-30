@@ -31,7 +31,7 @@ import it.neckar.geometry.HorizontalAlignment
 import it.neckar.geometry.Side
 import it.neckar.geometry.VerticalAlignment
 import com.meistercharts.model.Vicinity
-import it.neckar.open.annotations.Hot
+import it.neckar.open.annotations.HotPath
 import it.neckar.open.collections.IterationOrder
 import it.neckar.open.kotlin.lang.asProvider
 import it.neckar.open.provider.CoordinatesProvider1
@@ -118,8 +118,9 @@ class DirectionalLinesLayer(
         val anchorGapX = direction.opposite().horizontalAlignment.calculateOffsetXForGap(configuration.anchorGapHorizontal.valueAt(index))
         val anchorGapY = direction.opposite().verticalAlignment.calculateOffsetYForGap(configuration.anchorGapVertical.valueAt(index))
 
-        startCoordinatesMultiBuffer.set(index, x + anchorGapX, y + anchorGapY)
-        //TODO check direction with gap!
+        val startX: @Window @MayBeNaN Double = x + anchorGapX
+        val startY: @Window @MayBeNaN Double = y + anchorGapY
+        startCoordinatesMultiBuffer.set(index, startX, startY)
 
         val endX: @Window Double = when (direction.horizontalAlignment) {
           HorizontalAlignment.Left -> minX
@@ -134,12 +135,28 @@ class DirectionalLinesLayer(
           VerticalAlignment.Bottom -> maxY
         }
 
-        endCoordinatesMultiBuffer.set(index, endX, endY)
+        val startsBeyondEndX = when (direction.horizontalAlignment) {
+          HorizontalAlignment.Left -> startX < endX
+          HorizontalAlignment.Right -> startX > endX
+          HorizontalAlignment.Center -> false
+        }
+        val startsBeyondEndY = when (direction.verticalAlignment) {
+          VerticalAlignment.Top -> startY < endY
+          VerticalAlignment.Bottom -> startY > endY
+          VerticalAlignment.Center, VerticalAlignment.Baseline -> false
+        }
+
+        if (startsBeyondEndX || startsBeyondEndY) {
+          //The line would run against its direction
+          endCoordinatesMultiBuffer.set(index, Double.NaN, Double.NaN)
+        } else {
+          endCoordinatesMultiBuffer.set(index, endX, endY)
+        }
       }
     }
   }
 
-  @Hot
+  @HotPath
   override fun paint(paintingContext: LayerPaintingContext) {
     val gc = paintingContext.gc
 
@@ -276,7 +293,8 @@ class DirectionalLinesLayer(
    *
    * Attention: The mode does *not* affect the start of the line.
    *
-   * Therefore, a line might start outside the content area, enter the content area and the end at the bounds of the content area
+   * Therefore, a line might start outside the content area, enter the content area and the end at the bounds of the content area.
+   * A line that starts beyond the edge its direction points to is not painted.
    */
   enum class LineEndsAtMode {
     /**
@@ -305,7 +323,7 @@ class DirectionalLinesLayer(
     val startCoordinatesMultiBuffer: @Window @MayBeNaN CoordinatesMultiBuffer
 
     /**
-     * The coordinates where the line ends
+     * The coordinates where the line ends. NaN if the line starts beyond the edge its direction points to.
      */
     val endCoordinatesMultiBuffer: @Window @MayBeNaN CoordinatesMultiBuffer
 

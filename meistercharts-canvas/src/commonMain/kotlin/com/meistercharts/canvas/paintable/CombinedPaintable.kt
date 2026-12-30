@@ -56,8 +56,8 @@ class CombinedPaintable(
     val mainBoundingBox = main.boundingBox(paintingContext)
     val secondaryBoundingBox = secondary.boundingBox(paintingContext)
 
-    val deltaX = (mainBoundingBox.getWidth() - secondaryBoundingBox.getWidth()) / 2.0 + secondaryOffset.x + mainBoundingBox.getX()
-    val deltaY = (mainBoundingBox.getHeight() - secondaryBoundingBox.getHeight()) / 2.0 + secondaryOffset.y + mainBoundingBox.getY()
+    val deltaX = (mainBoundingBox.getWidth() - secondaryBoundingBox.getWidth()) / 2.0 + secondaryOffset.x + mainBoundingBox.getX() - secondaryBoundingBox.getX()
+    val deltaY = (mainBoundingBox.getHeight() - secondaryBoundingBox.getHeight()) / 2.0 + secondaryOffset.y + mainBoundingBox.getY() - secondaryBoundingBox.getY()
 
     gc.saved {
       secondary.paint(paintingContext, x + deltaX, y + deltaY)

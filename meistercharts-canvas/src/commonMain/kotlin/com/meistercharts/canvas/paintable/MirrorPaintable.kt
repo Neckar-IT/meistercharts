@@ -17,16 +17,34 @@ package com.meistercharts.canvas.paintable
 
 import com.meistercharts.algorithms.layers.LayerPaintingContext
 import it.neckar.geometry.AxisSelection
+import it.neckar.geometry.Rectangle
 
 /**
- * Paints a paintable mirrored
+ * Paints [delegate] mirrored at its alignment point.
  * Can invert over both or only one axis
  */
 class MirrorPaintable(
-  override val delegate: Paintable,
+  val delegate: Paintable,
   val flippedAxisProvider: () -> AxisSelection,
-) : Paintable, AbstractDelegatingPaintable() {
-  //TODO implement layout! (if necessary)
+) : Paintable {
+  /**
+   * The bounding box of [delegate], mirrored at the alignment point
+   */
+  override fun boundingBox(paintingContext: LayerPaintingContext): Rectangle {
+    val original = delegate.boundingBox(paintingContext)
+    val flippedAxis = flippedAxisProvider()
+    if (flippedAxis == AxisSelection.None) {
+      return original
+    }
+
+    return Rectangle(
+      x = if (flippedAxis.containsX) -original.getX() - original.getWidth() else original.getX(),
+      y = if (flippedAxis.containsY) -original.getY() - original.getHeight() else original.getY(),
+      width = original.getWidth(),
+      height = original.getHeight(),
+    )
+  }
+
   override fun paint(paintingContext: LayerPaintingContext, x: Double, y: Double) {
     val flippedAxis = flippedAxisProvider()
     if (flippedAxis == AxisSelection.None) {
@@ -44,7 +62,13 @@ class MirrorPaintable(
       gc.scale(1.0, -1.0)
     }
 
-    delegate.paint(paintingContext, 0.0, 0.0)
+    val original = delegate.boundingBox(paintingContext)
+    if (original.getWidth() > 0.0 && original.getHeight() > 0.0) {
+      //An image in its natural size resets the scale of the canvas in paint and would lose the flip
+      delegate.paintSizeForced(paintingContext, original.getX(), original.getY(), original.size)
+    } else {
+      delegate.paint(paintingContext, 0.0, 0.0)
+    }
   }
 }
 

@@ -35,6 +35,7 @@ import com.meistercharts.canvas.strokeRect
 import it.neckar.geometry.Direction
 import it.neckar.geometry.Orientation
 import it.neckar.geometry.Size
+import it.neckar.geometry.VerticalAlignment
 import com.meistercharts.provider.SizedLabelsProvider
 import it.neckar.open.kotlin.lang.abs
 import it.neckar.open.kotlin.lang.centerIndexOf
@@ -140,12 +141,17 @@ class DefaultCategoryAxisLabelPainter(styleConfiguration: Style.() -> Unit = {})
           val firstLine = label.substring(0, spaceIndex)
           val lastLine = label.substr(spaceIndex + 1)
 
-          val y1 = y + gapY
+          @px val lineDistance = gc.getFontMetrics().totalHeight + style.twoLinesGap
 
-          val offset = gc.getFontMetrics().totalHeight / 2.0 + style.twoLinesGap / 2.0
+          //Both lines together are anchored at the tick
+          @px val firstLineOffset = when (tickDirection.verticalAlignment) {
+            VerticalAlignment.Top -> 0.0
+            VerticalAlignment.Center, VerticalAlignment.Baseline -> -lineDistance / 2.0
+            VerticalAlignment.Bottom -> -lineDistance
+          }
 
-          gc.fillText(firstLine, x + gapX, y1 - offset, tickDirection, maxWidth = maxWidth)
-          paintSingleLineLabel(gc, lastLine, x, gapX, y1, offset, tickDirection, maxWidth, maxHeight)
+          paintSingleLineLabel(gc, firstLine, x, gapX, y, gapY + firstLineOffset, tickDirection, maxWidth, maxHeight)
+          paintSingleLineLabel(gc, lastLine, x, gapX, y, gapY + firstLineOffset + lineDistance, tickDirection, maxWidth, maxHeight)
         } else {
           //No space found - paint a single line
           paintSingleLineLabel(gc, label, x, gapX, y, gapY, tickDirection, maxWidth, maxHeight)

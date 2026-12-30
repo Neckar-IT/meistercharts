@@ -45,8 +45,8 @@ import com.meistercharts.history.impl.timestampStart
 import com.meistercharts.history.valueAt
 import com.meistercharts.provider.TimeRangeProvider
 import com.meistercharts.time.TimeRange
-import it.neckar.open.annotations.Hot
-import it.neckar.open.annotations.HotAllocation
+import it.neckar.open.annotations.HotPath
+import it.neckar.open.annotations.HotPathAllocation
 import it.neckar.open.collections.fastForEach
 import it.neckar.open.kotlin.lang.requireFinite
 import it.neckar.open.provider.MultiProvider
@@ -71,7 +71,7 @@ abstract class AbstractHistoryStripeLayer<
 
   override val type: LayerType = LayerType.Content
 
-  @Hot
+  @HotPath
   abstract override fun paintingVariables(): HistoryStripeLayerPaintingVariables<DataSeriesIndexType, Value1Type, Value2Type, Value3Type, Value4Type>
 
   /**
@@ -128,7 +128,7 @@ abstract class AbstractHistoryStripeLayer<
           }
         }
 
-      @Hot
+      @HotPath
       override fun reset() {
         value1 = value1Default()
         value2 = value2Default()
@@ -139,11 +139,11 @@ abstract class AbstractHistoryStripeLayer<
       }
     }
 
-    @Hot
+    @HotPath
     override fun calculate(paintingContext: LayerPaintingContext) {
       val chartSupport = paintingContext.chartSupport
 
-      @HotAllocation("Once per frame per layer - calculator factory allocation, cached in currentTimeChartCalculator for reuse in paint. Fix candidate: cache in ChartState (TODO exists at the factory)")
+      @HotPathAllocation("Once per frame per layer - calculator factory allocation, cached in currentTimeChartCalculator for reuse in paint. Fix candidate: cache in ChartState (TODO exists at the factory)")
       val chartCalculator = paintingContext.chartSupport.timeChartCalculator(configuration.contentAreaTimeRange())
       currentTimeChartCalculator = chartCalculator
 
@@ -153,7 +153,7 @@ abstract class AbstractHistoryStripeLayer<
       visibleTimeRange = PaintingPropertyKey.VisibleTimeRangeX.retrieve(chartSupport)
       minGapDistance = PaintingPropertyKey.MinGapDistance.retrieve(chartSupport)
 
-      @HotAllocation("Once per frame per layer - not per data point. Allocates the descriptor and bucket lists, size = number of visible buckets (typically 1-3). The buckets themselves are cached in the storage; only the list wrappers are allocated per query")
+      @HotPathAllocation("Once per frame per layer - not per data point. Allocates the descriptor and bucket lists, size = number of visible buckets (typically 1-3). The buckets themselves are cached in the storage; only the list wrappers are allocated per query")
       val queriedBuckets = configuration.historyStorage.query(visibleTimeRange, currentSamplingPeriod)
       historyBuckets = queriedBuckets
 
@@ -251,11 +251,11 @@ abstract class AbstractHistoryStripeLayer<
     }
   }
 
-  @Hot
+  @HotPath
   override fun paint(paintingContext: LayerPaintingContext) {
     val gc = paintingContext.gc
 
-    @HotAllocation("Fallback only when paint runs without a preceding layout - the layout phase caches the calculator in currentTimeChartCalculator")
+    @HotPathAllocation("Fallback only when paint runs without a preceding layout - the layout phase caches the calculator in currentTimeChartCalculator")
     val chartCalculator = currentTimeChartCalculator ?: paintingContext.chartSupport.timeChartCalculator(configuration.contentAreaTimeRange())
 
     configuration.background?.let { background ->
@@ -294,16 +294,16 @@ abstract class AbstractHistoryStripeLayer<
   }
 
 
-  @Hot
+  @HotPath
   protected abstract fun value1Default(): Value1Type
 
-  @Hot
+  @HotPath
   protected abstract fun value2Default(): Value2Type
 
-  @Hot
+  @HotPath
   protected abstract fun value3Default(): Value3Type
 
-  @Hot
+  @HotPath
   protected abstract fun value4Default(): Value4Type
 
   /**
@@ -314,16 +314,16 @@ abstract class AbstractHistoryStripeLayer<
   /**
    * Extracts the value 1
    */
-  @Hot
+  @HotPath
   abstract fun HistoryChunk.getValue1(visibleDataSeriesIndex: DataSeriesIndexType, timestampIndex: TimestampIndex): Value1Type
 
-  @Hot
+  @HotPath
   abstract fun HistoryChunk.getValue2(visibleDataSeriesIndex: DataSeriesIndexType, timestampIndex: TimestampIndex): Value2Type
 
-  @Hot
+  @HotPath
   abstract fun HistoryChunk.getValue3(visibleDataSeriesIndex: DataSeriesIndexType, timestampIndex: TimestampIndex): Value3Type
 
-  @Hot
+  @HotPath
   abstract fun HistoryChunk.getValue4(visibleDataSeriesIndex: DataSeriesIndexType, timestampIndex: TimestampIndex): Value4Type
 
   /**
@@ -333,7 +333,7 @@ abstract class AbstractHistoryStripeLayer<
    *
    * @return the geometrical center of the segment - if the [activeTimeStamp] is within the segment, [Double.NaN] otherwise.
    */
-  @Hot
+  @HotPath
   protected abstract fun layoutDataPoint(
     paintingContext: LayerPaintingContext,
     stripePainter: StripePainterType,
@@ -473,7 +473,7 @@ abstract class AbstractHistoryStripeLayer<
       /**
        * Resets all values
        */
-      @Hot
+      @HotPath
       fun reset()
 
       /**

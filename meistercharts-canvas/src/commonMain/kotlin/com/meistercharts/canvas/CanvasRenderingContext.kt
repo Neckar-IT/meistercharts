@@ -48,7 +48,7 @@ import it.neckar.geometry.RightTriangleType
 import it.neckar.geometry.Size
 import it.neckar.open.annotations.Allocates
 import it.neckar.open.annotations.AllocationCost
-import it.neckar.open.annotations.Hot
+import it.neckar.open.annotations.HotPath
 import it.neckar.open.kotlin.lang.toRadians
 import it.neckar.open.unit.number.MayBeNegative
 import it.neckar.open.unit.number.MayBeZero
@@ -173,7 +173,7 @@ interface CanvasRenderingContext : SupportsPathActions {
    */
   fun paintImagePixelPerfect(image: Image, @Window x: Double, @Window y: Double)
 
-  @Hot
+  @HotPath
   fun strokeLine(@Window @px startX: Double, @Window @px startY: Double, @Window @px endX: Double, @Window @px endY: Double)
 
   /**
@@ -203,13 +203,13 @@ interface CanvasRenderingContext : SupportsPathActions {
     strokeLine(start.x, start.y, end.x, end.y)
   }
 
-  @Hot
+  @HotPath
   fun fillRectInternal(@Window @px x: Double, @Window @px y: Double, @px @Zoomed width: Double, @px @Zoomed height: Double)
 
   /**
    * Accepts negative width and height
    */
-  @Hot
+  @HotPath
   fun fillRect(
     @Window @px x: Double,
     @Window @px y: Double,
@@ -257,7 +257,7 @@ interface CanvasRenderingContext : SupportsPathActions {
     fillRect(bounds.left, bounds.top, bounds.widthAbs, bounds.heightAbs)
   }
 
-  @Hot
+  @HotPath
   fun strokeRect(@Window @px x: Double, @Window @px y: Double, @MayBeNegative @px @Zoomed width: Double, @MayBeNegative @px @Zoomed height: Double, strokeLocation: StrokeLocation = StrokeLocation.Center) {
     var calculatedWidth = width
     var calculatedX = x
@@ -304,7 +304,7 @@ interface CanvasRenderingContext : SupportsPathActions {
     strokeRectInternal(calculatedX, calculatedY, calculatedWidth, calculatedHeight)
   }
 
-  @Hot
+  @HotPath
   fun strokeRectInternal(@Window @px x: Double, @Window @px y: Double, @px @Zoomed width: Double, @px @Zoomed height: Double)
 
   fun strokeRect(@Window @px location: Coordinates, @px @Zoomed size: Size, strokeLocation: StrokeLocation = StrokeLocation.Center) {
@@ -472,7 +472,7 @@ interface CanvasRenderingContext : SupportsPathActions {
   /**
    * Appends an oval to the current path
    */
-  @Hot
+  @HotPath
   fun ovalCenter(@Window @px centerX: Double, @Window @px centerY: Double, @px @Zoomed width: Double, @px @Zoomed height: Double = width)
 
   /**
@@ -482,7 +482,7 @@ interface CanvasRenderingContext : SupportsPathActions {
    * @param width the width
    * @param height the height
    */
-  @Hot
+  @HotPath
   fun strokeOvalCenter(@Window @px x: Double, @Window @px y: Double, @px @Zoomed width: Double, @px @Zoomed height: Double = width) {
     ovalCenter(x, y, width, height)
     stroke()
@@ -516,7 +516,7 @@ interface CanvasRenderingContext : SupportsPathActions {
    * @param width the width
    * @param height the height
    */
-  @Hot
+  @HotPath
   fun fillOvalCenter(@Window @px x: Double, @Window @px y: Double, @px @Zoomed width: Double, @px @Zoomed height: Double = width)
 
   fun fillOvalCenter(@Window center: Coordinates, @px @Zoomed size: Size) {
@@ -558,13 +558,13 @@ interface CanvasRenderingContext : SupportsPathActions {
   /**
    * Stroke the current path
    */
-  @Hot
+  @HotPath
   fun stroke()
 
   /**
    * Stroke the given path
    */
-  @Hot
+  @HotPath
   fun stroke(pathActions: PathActions) {
     applyPathActions(pathActions)
     stroke()
@@ -573,7 +573,7 @@ interface CanvasRenderingContext : SupportsPathActions {
   /**
    * Activates the shadow
    */
-  @Hot
+  @HotPath
   fun shadow(
     color: Color = Shadow.Default.color(),
     blurRadius: @px Double = Shadow.Default.blurRadius,
@@ -585,7 +585,7 @@ interface CanvasRenderingContext : SupportsPathActions {
    * Activates the shadow.
    * If null is provided, the shadow is reset
    */
-  @Hot
+  @HotPath
   fun shadow(shadow: Shadow? = Shadow.Default) {
     if (shadow == null) {
       clearShadow()
@@ -597,13 +597,13 @@ interface CanvasRenderingContext : SupportsPathActions {
   /**
    * Clears the shadow
    */
-  @Hot
+  @HotPath
   fun clearShadow()
 
   /**
    * Applies the given path actions
    */
-  @Hot
+  @HotPath
   fun applyPathActions(pathActions: PathActions) {
     applyPathActions(pathActions, factorX = 1.0, factorY = 1.0)
 
@@ -618,7 +618,7 @@ interface CanvasRenderingContext : SupportsPathActions {
    * Begins a new path. Iterates the flat buffers of [PathActions] - does not allocate.
    * Does *not* apply the fill rule of [pathActions].
    */
-  @Hot
+  @HotPath
   fun applyPathActions(pathActions: PathActions, factorX: Double, factorY: Double) {
     beginPath()
 
@@ -680,13 +680,13 @@ interface CanvasRenderingContext : SupportsPathActions {
   /**
    * Fill the current path
    */
-  @Hot
+  @HotPath
   fun fill()
 
   /**
    * Fill the given path
    */
-  @Hot
+  @HotPath
   fun fill(pathActions: PathActions) {
     applyPathActions(pathActions)
     fill()
@@ -695,7 +695,7 @@ interface CanvasRenderingContext : SupportsPathActions {
   /**
    * Translates the canvas
    */
-  @Hot
+  @HotPath
   fun translate(deltaX: Double, deltaY: Double)
 
   fun translate(distance: Distance) {
@@ -705,7 +705,7 @@ interface CanvasRenderingContext : SupportsPathActions {
   /**
    * Translates by the physical pixel delta (does *not* respect the current [scale])
    */
-  @Hot
+  @HotPath
   fun translatePhysical(deltaX: @PhysicalPixel Double, deltaY: @PhysicalPixel Double)
 
   /**
@@ -736,7 +736,7 @@ interface CanvasRenderingContext : SupportsPathActions {
    *
    * For performance reasons [rotateRadians] with radian parameter should be preferred
    */
-  @Hot
+  @HotPath
   fun rotateDegrees(angleInDegrees: @deg Double) {
     rotateRadians(angleInDegrees.toRadians())
   }
@@ -744,7 +744,7 @@ interface CanvasRenderingContext : SupportsPathActions {
   /**
    * Rotates the canvas *clockwise*
    */
-  @Hot
+  @HotPath
   fun rotateRadians(angleInRadians: @rad Double)
 
   /**
@@ -870,7 +870,7 @@ interface CanvasRenderingContext : SupportsPathActions {
    * Calculates the width of [text] using the current font.
    * @see calculateTextSize
    */
-  @Hot
+  @HotPath
   fun calculateTextWidth(text: String): @px Double
 
   /**
@@ -882,7 +882,7 @@ interface CanvasRenderingContext : SupportsPathActions {
   /**
    * Adds the rect to the current path
    */
-  @Hot
+  @HotPath
   fun rect(@px x: Double, @px y: Double, width: @MayBeNegative Double, height: @MayBeNegative Double)
 
   /**
@@ -890,7 +890,7 @@ interface CanvasRenderingContext : SupportsPathActions {
    *
    * ATTENTION: Do *not* use this method to clear the complete canvas: use [ChartSupport.markAsDirty] instead.
    */
-  @Hot
+  @HotPath
   fun clearRect(x: @px Double, y: @px Double, width: @px Double, height: @px Double)
 
   /**
@@ -911,7 +911,7 @@ interface CanvasRenderingContext : SupportsPathActions {
   /**
    * Sets the color used for strokes
    */
-  @Hot
+  @HotPath
   fun strokeStyle(color: CanvasPaint)
 
   var strokeStyle: String
@@ -924,7 +924,7 @@ interface CanvasRenderingContext : SupportsPathActions {
   /**
    * Sets the stroke style
    */
-  @Hot
+  @HotPath
   fun stroke(color: CanvasPaint) {
     strokeStyle(color)
   }
@@ -932,10 +932,10 @@ interface CanvasRenderingContext : SupportsPathActions {
   /**
    * Sets the color used to fill the drawing
    */
-  @Hot
+  @HotPath
   fun fillStyle(color: CanvasPaint)
 
-  @Hot
+  @HotPath
   fun fill(color: CanvasPaint) {
     fillStyle(color)
   }
@@ -955,7 +955,7 @@ interface CanvasRenderingContext : SupportsPathActions {
    * For example, `[5, 15, 25]` will become `[5, 15, 25, 5, 15, 25]`.
    * An empty array clears the dashes, so that a solid line will be drawn.
    */
-  @Hot
+  @HotPath
   fun setLineDash(@px vararg dashes: Double)
 
   /**
@@ -966,7 +966,7 @@ interface CanvasRenderingContext : SupportsPathActions {
    * only call this with long-lived, effectively immutable arrays - every new array instance
    * creates a new cache entry, and mutating a passed array has no effect on the cached conversion.
    */
-  @Hot
+  @HotPath
   fun setLineDashes(dashes: @px DoubleArray) {
     setLineDash(*dashes)
   }
@@ -974,7 +974,7 @@ interface CanvasRenderingContext : SupportsPathActions {
   /**
    * Clears the line dash
    */
-  @Hot
+  @HotPath
   fun clearLineDash() {
     setLineDash()
   }
@@ -982,7 +982,7 @@ interface CanvasRenderingContext : SupportsPathActions {
   /**
    * Returns the font metrics for the current font.
    */
-  @Hot
+  @HotPath
   fun getFontMetrics(): FontMetrics
 
   /**
@@ -1001,13 +1001,13 @@ interface CanvasRenderingContext : SupportsPathActions {
   /**
    * Sets the clip
    */
-  @Hot
+  @HotPath
   fun clip(@px x: Double, @px y: Double, @px width: Double, @px height: Double)
 
   /**
    * Clears the complete canvas (physical size)
    */
-  @Hot
+  @HotPath
   fun clear() {
     clearRect(-translationX, -translationY, canvas.physicalWidth / scaleX, canvas.physicalHeight / scaleY)
   }
@@ -1019,7 +1019,7 @@ interface CanvasRenderingContext : SupportsPathActions {
    *
    * The additional values should be <1.0. They are only applied when [snapX] or [snapY] are set to true.
    */
-  @Hot
+  @HotPath
   fun snapPhysicalTranslation(additionalValueX: @PhysicalPixel Double = 0.0, additionalValueY: @PhysicalPixel Double = 0.0, snapX: Boolean = true, snapY: Boolean = true)
 
   /**
@@ -1030,13 +1030,13 @@ interface CanvasRenderingContext : SupportsPathActions {
   /**
    * Calculates a x value that should be added to the current translation to snap to the physical pixel on the x-axis
    */
-  @Hot
+  @HotPath
   fun calculatePhysicalSnapCorrectionX(translationX: Double, snapX: Boolean = true): @px Double
 
   /**
    * Calculates a y value that should be added to the current translation to snap to the physical pixel on the y-axis
    */
-  @Hot
+  @HotPath
   fun calculatePhysicalSnapCorrectionY(translationY: Double, snapY: Boolean = true): @px Double
 
   /**

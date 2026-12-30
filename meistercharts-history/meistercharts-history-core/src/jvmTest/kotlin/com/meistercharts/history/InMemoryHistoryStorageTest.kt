@@ -207,6 +207,32 @@ class InMemoryHistoryStorageTest {
   }
 
   @Test
+  fun `a chunk over two buckets keeps the values of its samples beside stored ones`() {
+    val configuration = historyConfiguration { decimalDataSeries(DataSeriesId(1), TextKey.simple("decimal")) }
+    val bucketEnd = descriptor.end
+    storage.storeWithoutCache(configuration.chunk(doubleArrayOf(bucketEnd, bucketEnd + 200.0), doubleArrayOf(1.0, 2.0)), samplingPeriod)
+
+    storage.storeWithoutCache(configuration.chunk(doubleArrayOf(bucketEnd - 200.0, bucketEnd - 100.0, bucketEnd + 100.0), doubleArrayOf(10.0, 20.0, 30.0)), samplingPeriod)
+
+    val stored = requireNotNull(storage.get(descriptor.next())).chunk
+    assertThat(stored.timeStamps).containsExactly(bucketEnd, bucketEnd + 100.0, bucketEnd + 200.0)
+    assertThat(List(3) { stored.getDecimalValue(DecimalDataSeriesIndex.zero, TimestampIndex(it)) }).containsExactly(1.0, 30.0, 2.0)
+  }
+
+  @Test
+  fun `start and end are the first and the last stored timestamp`() {
+    assertThat(storage.getStart()).isEqualTo(Double.NaN)
+    assertThat(storage.getEnd()).isEqualTo(Double.NaN)
+
+    val configuration = historyConfiguration { decimalDataSeries(DataSeriesId(1), TextKey.simple("decimal")) }
+    storage.storeWithoutCache(configuration.chunk(doubleArrayOf(descriptor.end + 300.0), doubleArrayOf(1.0)), samplingPeriod)
+    storage.storeWithoutCache(configuration.chunk(doubleArrayOf(1100.0, 1200.0), doubleArrayOf(1.0, 2.0)), samplingPeriod)
+
+    assertThat(storage.getStart()).isEqualTo(1100.0)
+    assertThat(storage.getEnd()).isEqualTo(descriptor.end + 300.0)
+  }
+
+  @Test
   fun testClear() {
     val chunk = createHistoryChunk(start, samplingPeriod)
     storage.storeWithoutCache(HistoryBucket(descriptor, chunk), HistoryUpdateInfo.fromChunk(chunk, samplingPeriod))

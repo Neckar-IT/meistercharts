@@ -17,7 +17,7 @@ package com.meistercharts.algorithms.painter
 
 import com.meistercharts.annotations.Window
 import it.neckar.open.unit.other.px
-import it.neckar.open.annotations.Hot
+import it.neckar.open.annotations.HotPath
 
 /**
  * Base class for a painter
@@ -39,7 +39,7 @@ interface Painter {
    */
   @px
   @Window
-  @Hot
+  @HotPath
   fun snapXPosition(@px @Window xValue: Double): Double
 
   /**
@@ -48,7 +48,7 @@ interface Painter {
    */
   @px
   @Window
-  @Hot
+  @HotPath
   fun snapWidth(@px @Window xValue: Double): Double
 
   /**
@@ -57,7 +57,7 @@ interface Painter {
    */
   @px
   @Window
-  @Hot
+  @HotPath
   fun snapYPosition(@px @Window yValue: Double): Double
 
   /**
@@ -66,6 +66,6 @@ interface Painter {
    */
   @px
   @Window
-  @Hot
+  @HotPath
   fun snapHeight(@px @Window yValue: Double): Double
 }

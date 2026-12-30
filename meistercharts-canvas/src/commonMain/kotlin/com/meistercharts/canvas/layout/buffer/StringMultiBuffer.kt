@@ -15,7 +15,7 @@
  */
 package com.meistercharts.canvas.layout.buffer
 
-import it.neckar.open.annotations.Hot
+import it.neckar.open.annotations.HotPath
 import it.neckar.open.collections.fastForEachWithIndex
 
 /**
@@ -25,13 +25,14 @@ class StringMultiBuffer : AbstractObjectMultiBuffer<String>({
   Uninitialized
 }) {
 
-  @Hot
+  @HotPath
   override fun reset() {
     values.fastForEachWithIndex { index, _ ->
       values[index] = Uninitialized
     }
   }
 
+  @HotPath
   operator fun set(index: Int, value: String) {
     values[index] = value
   }

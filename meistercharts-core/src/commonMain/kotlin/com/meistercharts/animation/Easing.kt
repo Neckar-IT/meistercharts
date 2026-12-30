@@ -69,7 +69,7 @@ fun interface Easing {
         val p = 0.3
         val s = p / 4.0
         val inv = it - 1
-        -1.0 * 2.0.pow(10.0 * inv) * sin((inv - s) * (2.0 * PI) / p)
+        -1.0 * 2.0.pow(10.0 * inv) * kotlin.math.sin((inv - s) * (2.0 * PI) / p)
       }
     }
 
@@ -77,7 +77,7 @@ fun interface Easing {
       if (it == 0.0 || it == 1.0) it else {
         val p = 0.3
         val s = p / 4.0
-        2.0.pow(-10.0 * it) * sin((it - s) * (2.0 * PI) / p) + 1
+        2.0.pow(-10.0 * it) * kotlin.math.sin((it - s) * (2.0 * PI) / p) + 1
       }
     }
 

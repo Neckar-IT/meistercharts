@@ -22,8 +22,8 @@ import com.meistercharts.loop.PaintingLoopIndex
 import com.meistercharts.canvas.layout.buffer.MappedLayoutBuffer
 import com.meistercharts.history.DataSeriesIndex
 import com.meistercharts.history.HistoryConfiguration
-import it.neckar.open.annotations.Hot
-import it.neckar.open.annotations.HotAllocation
+import it.neckar.open.annotations.HotPath
+import it.neckar.open.annotations.HotPathAllocation
 
 /**
  * Painting variables for [StripePainter]s.
@@ -62,9 +62,9 @@ abstract class StripePainterPaintingVariables<DataSeriesIndexType : DataSeriesIn
   /**
    * Returns the painting variables for the provided data series index
    */
-  @Hot
+  @HotPath
   fun forDataSeriesIndex(dataSeriesIndex: DataSeriesIndexType): PaintingVariablesForOneDataSeriesType {
-    @HotAllocation("First access per key and loop only - the per-loop map is re-populated once per data series, afterwards the lookup is allocation-free")
+    @HotPathAllocation("First access per key and loop only - the per-loop map is re-populated once per data series, afterwards the lookup is allocation-free")
     val paintingVariables = paintingVariables4DataSeries.get(dataSeriesIndex)
     return paintingVariables
   }
@@ -89,7 +89,7 @@ abstract class StripePainterPaintingVariables<DataSeriesIndexType : DataSeriesIn
    * This method is called once for *each* data series index.
    * Therefore, if there are multiple data series shown, this method is called multiple times per loop.
    */
-  @Hot
+  @HotPath
   open fun prepareLayout(paintingContext: LayerPaintingContext, height: @Zoomed Double, dataSeriesIndex: DataSeriesIndexType, historyConfiguration: HistoryConfiguration) {
     reset(paintingContext.loopIndex)
     this.historyConfiguration = historyConfiguration
@@ -100,7 +100,7 @@ abstract class StripePainterPaintingVariables<DataSeriesIndexType : DataSeriesIn
   /**
    * Reset all values
    */
-  @Hot
+  @HotPath
   fun reset(loopIndex: PaintingLoopIndex) {
     this.loopIndex = loopIndex
     this.historyConfiguration = HistoryConfiguration.empty

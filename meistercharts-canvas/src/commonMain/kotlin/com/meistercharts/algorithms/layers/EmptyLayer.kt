@@ -15,12 +15,12 @@
  */
 package com.meistercharts.algorithms.layers
 
-import it.neckar.open.annotations.Hot
+import it.neckar.open.annotations.HotPath
 
 object EmptyLayer : AbstractLayer() {
   override val type: LayerType = LayerType.Content
 
-  @Hot
+  @HotPath
   override fun paint(paintingContext: LayerPaintingContext) {
     //noop
   }

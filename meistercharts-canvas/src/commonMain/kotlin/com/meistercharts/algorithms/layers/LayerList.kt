@@ -21,8 +21,8 @@ import com.meistercharts.canvas.events.CanvasMouseEventHandler
 import com.meistercharts.canvas.events.CanvasPointerEventHandler
 import com.meistercharts.canvas.events.CanvasTouchEventHandler
 import com.meistercharts.canvas.saved
-import it.neckar.open.annotations.Hot
-import it.neckar.open.annotations.HotBoundary
+import it.neckar.open.annotations.HotPath
+import it.neckar.open.annotations.HotPathBoundary
 import it.neckar.open.kotlin.lang.consumeUntil
 import com.meistercharts.events.EventConsumption
 import com.meistercharts.events.EventConsumption.Consumed
@@ -68,45 +68,50 @@ class LayerList(
     layerType: LayerType = LayerType.Content
   ) : this(layers.asList(), layerType)
 
+  /**
+   * The layers in the order they process events: the layer painted last comes first, as in [Layers.layersOrderedForInteraction]
+   */
+  private val layersOrderedForInteraction: List<Layer> = layers.reversed()
+
   override val mouseEventHandler: CanvasMouseEventHandler = object : CanvasMouseEventHandler {
     override fun onClick(event: MouseClickEvent, chartSupport: ChartSupport): EventConsumption {
-      return layers.consumeUntil(Consumed) {
+      return layersOrderedForInteraction.consumeUntil(Consumed) {
         it.mouseEventHandler?.onClick(event, chartSupport)
       } ?: Ignored
     }
 
     override fun onDown(event: MouseDownEvent, chartSupport: ChartSupport): EventConsumption {
-      return layers.consumeUntil(Consumed) {
+      return layersOrderedForInteraction.consumeUntil(Consumed) {
         it.mouseEventHandler?.onDown(event, chartSupport)
       } ?: Ignored
     }
 
     override fun onUp(event: MouseUpEvent, chartSupport: ChartSupport): EventConsumption {
-      return layers.consumeUntil(Consumed) {
+      return layersOrderedForInteraction.consumeUntil(Consumed) {
         it.mouseEventHandler?.onUp(event, chartSupport)
       } ?: Ignored
     }
 
     override fun onDoubleClick(event: MouseDoubleClickEvent, chartSupport: ChartSupport): EventConsumption {
-      return layers.consumeUntil(Consumed) {
+      return layersOrderedForInteraction.consumeUntil(Consumed) {
         it.mouseEventHandler?.onDoubleClick(event, chartSupport)
       } ?: Ignored
     }
 
     override fun onMove(event: MouseMoveEvent, chartSupport: ChartSupport): EventConsumption {
-      return layers.consumeUntil(Consumed) {
+      return layersOrderedForInteraction.consumeUntil(Consumed) {
         it.mouseEventHandler?.onMove(event, chartSupport)
       } ?: Ignored
     }
 
     override fun onDrag(event: MouseDragEvent, chartSupport: ChartSupport): EventConsumption {
-      return layers.consumeUntil(Consumed) {
+      return layersOrderedForInteraction.consumeUntil(Consumed) {
         it.mouseEventHandler?.onDrag(event, chartSupport)
       } ?: Ignored
     }
 
     override fun onWheel(event: MouseWheelEvent, chartSupport: ChartSupport): EventConsumption {
-      return layers.consumeUntil(Consumed) {
+      return layersOrderedForInteraction.consumeUntil(Consumed) {
         it.mouseEventHandler?.onWheel(event, chartSupport)
       } ?: Ignored
     }
@@ -114,19 +119,19 @@ class LayerList(
 
   override val keyEventHandler: CanvasKeyEventHandler? = object : CanvasKeyEventHandler {
     override fun onDown(event: KeyDownEvent, chartSupport: ChartSupport): EventConsumption {
-      return layers.consumeUntil(Consumed) {
+      return layersOrderedForInteraction.consumeUntil(Consumed) {
         it.keyEventHandler?.onDown(event, chartSupport)
       } ?: Ignored
     }
 
     override fun onUp(event: KeyUpEvent, chartSupport: ChartSupport): EventConsumption {
-      return layers.consumeUntil(Consumed) {
+      return layersOrderedForInteraction.consumeUntil(Consumed) {
         it.keyEventHandler?.onUp(event, chartSupport)
       } ?: Ignored
     }
 
     override fun onType(event: KeyTypeEvent, chartSupport: ChartSupport): EventConsumption {
-      return layers.consumeUntil(Consumed) {
+      return layersOrderedForInteraction.consumeUntil(Consumed) {
         it.keyEventHandler?.onType(event, chartSupport)
       } ?: Ignored
     }
@@ -147,11 +152,11 @@ class LayerList(
     //Do nothing - we call layout for each layer
   }
 
-  @Hot
+  @HotPath
   override fun paint(paintingContext: LayerPaintingContext) {
     layers.forEach { layer ->
       paintingContext.gc.saved {
-        @HotBoundary("polymorphic layer delegation - each contained layer is colored where it is implemented")
+        @HotPathBoundary("polymorphic layer delegation - each contained layer is colored where it is implemented")
         layer.paint(paintingContext)
       }
     }
@@ -159,49 +164,49 @@ class LayerList(
 
   override val pointerEventHandler: CanvasPointerEventHandler? = object : CanvasPointerEventHandler {
     override fun onOver(event: PointerOverEvent, chartSupport: ChartSupport): EventConsumption {
-      return layers.consumeUntil(Consumed) {
+      return layersOrderedForInteraction.consumeUntil(Consumed) {
         it.pointerEventHandler?.onOver(event, chartSupport)
       } ?: Ignored
     }
 
     override fun onEnter(event: PointerEnterEvent, chartSupport: ChartSupport): EventConsumption {
-      return layers.consumeUntil(Consumed) {
+      return layersOrderedForInteraction.consumeUntil(Consumed) {
         it.pointerEventHandler?.onEnter(event, chartSupport)
       } ?: Ignored
     }
 
     override fun onDown(event: PointerDownEvent, chartSupport: ChartSupport): EventConsumption {
-      return layers.consumeUntil(Consumed) {
+      return layersOrderedForInteraction.consumeUntil(Consumed) {
         it.pointerEventHandler?.onDown(event, chartSupport)
       } ?: Ignored
     }
 
     override fun onMove(event: PointerMoveEvent, chartSupport: ChartSupport): EventConsumption {
-      return layers.consumeUntil(Consumed) {
+      return layersOrderedForInteraction.consumeUntil(Consumed) {
         it.pointerEventHandler?.onMove(event, chartSupport)
       } ?: Ignored
     }
 
     override fun onUp(event: PointerUpEvent, chartSupport: ChartSupport): EventConsumption {
-      return layers.consumeUntil(Consumed) {
+      return layersOrderedForInteraction.consumeUntil(Consumed) {
         it.pointerEventHandler?.onUp(event, chartSupport)
       } ?: Ignored
     }
 
     override fun onCancel(event: PointerCancelEvent, chartSupport: ChartSupport): EventConsumption {
-      return layers.consumeUntil(Consumed) {
+      return layersOrderedForInteraction.consumeUntil(Consumed) {
         it.pointerEventHandler?.onCancel(event, chartSupport)
       } ?: Ignored
     }
 
     override fun onOut(event: PointerOutEvent, chartSupport: ChartSupport): EventConsumption {
-      return layers.consumeUntil(Consumed) {
+      return layersOrderedForInteraction.consumeUntil(Consumed) {
         it.pointerEventHandler?.onOut(event, chartSupport)
       } ?: Ignored
     }
 
     override fun onLeave(event: PointerLeaveEvent, chartSupport: ChartSupport): EventConsumption {
-      return layers.consumeUntil(Consumed) {
+      return layersOrderedForInteraction.consumeUntil(Consumed) {
         it.pointerEventHandler?.onLeave(event, chartSupport)
       } ?: Ignored
     }
@@ -209,27 +214,32 @@ class LayerList(
 
   override val touchEventHandler: CanvasTouchEventHandler? = object : CanvasTouchEventHandler {
     override fun onStart(event: TouchStartEvent, chartSupport: ChartSupport): EventConsumption {
-      return layers.consumeUntil(Consumed) {
+      return layersOrderedForInteraction.consumeUntil(Consumed) {
         it.touchEventHandler?.onStart(event, chartSupport)
       } ?: Ignored
     }
 
     override fun onEnd(event: TouchEndEvent, chartSupport: ChartSupport): EventConsumption {
-      return layers.consumeUntil(Consumed) {
+      return layersOrderedForInteraction.consumeUntil(Consumed) {
         it.touchEventHandler?.onEnd(event, chartSupport)
       } ?: Ignored
     }
 
     override fun onMove(event: TouchMoveEvent, chartSupport: ChartSupport): EventConsumption {
-      return layers.consumeUntil(Consumed) {
+      return layersOrderedForInteraction.consumeUntil(Consumed) {
         it.touchEventHandler?.onMove(event, chartSupport)
       } ?: Ignored
     }
 
     override fun onCancel(event: TouchCancelEvent, chartSupport: ChartSupport): EventConsumption {
-      return layers.consumeUntil(Consumed) {
+      return layersOrderedForInteraction.consumeUntil(Consumed) {
         it.touchEventHandler?.onCancel(event, chartSupport)
       } ?: Ignored
     }
+  }
+
+  override fun removed() {
+    super.removed()
+    layers.forEach { it.removed() }
   }
 }

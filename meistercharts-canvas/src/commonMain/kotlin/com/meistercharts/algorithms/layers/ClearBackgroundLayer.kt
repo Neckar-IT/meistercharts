@@ -15,7 +15,7 @@
  */
 package com.meistercharts.algorithms.layers
 
-import it.neckar.open.annotations.Hot
+import it.neckar.open.annotations.HotPath
 
 /**
  * Clears the canvas
@@ -23,7 +23,7 @@ import it.neckar.open.annotations.Hot
 class ClearBackgroundLayer : AbstractLayer() {
   override val type: LayerType = LayerType.Background
 
-  @Hot
+  @HotPath
   override fun paint(paintingContext: LayerPaintingContext) {
     paintingContext.gc.clear()
   }

@@ -15,7 +15,6 @@
  */
 package com.meistercharts.calc
 
-import com.meistercharts.tile.TileIndex
 import com.meistercharts.annotations.ContentArea
 import com.meistercharts.annotations.ContentAreaRelative
 import com.meistercharts.annotations.DomainRelative
@@ -23,12 +22,14 @@ import com.meistercharts.annotations.Tile
 import com.meistercharts.annotations.TileRelative
 import com.meistercharts.annotations.TimeRelative
 import com.meistercharts.annotations.Window
+import com.meistercharts.state.ChartState
+import com.meistercharts.tile.TileIndex
+import com.meistercharts.time.TimeRange
 import it.neckar.geometry.Coordinates
 import it.neckar.geometry.Size
-import com.meistercharts.state.ChartState
-import com.meistercharts.time.TimeRange
 import it.neckar.open.annotations.Allocates
 import it.neckar.open.annotations.AllocationCost
+import it.neckar.open.annotations.AllocationFree
 import it.neckar.open.unit.other.px
 import it.neckar.open.unit.si.ms
 
@@ -51,11 +52,13 @@ class TileChartCalculator(
   val tileSize: @px Size
 ) : ChartCalculator(chartState) {
 
+  @AllocationFree
   val tileWidth: @px Double
     get() {
       return tileSize.width
     }
 
+  @AllocationFree
   val tileHeight: @px Double
     get() {
       return tileSize.height
@@ -64,6 +67,7 @@ class TileChartCalculator(
   /**
    * Returns the origin for the given tile index
    */
+  @AllocationFree
   fun tileOrigin2contentAreaX(): @ContentArea Double {
     return InternalCalculations.calculateTileOriginX(tileIndex, zoomed2contentAreaX(tileWidth))
   }
@@ -71,6 +75,7 @@ class TileChartCalculator(
   /**
    * Returns the origin for the given tile index
    */
+  @AllocationFree
   fun tileOrigin2contentAreaY(): @ContentArea Double {
     return InternalCalculations.calculateTileOriginY(tileIndex, zoomed2contentAreaY(tileHeight))
   }
@@ -78,10 +83,12 @@ class TileChartCalculator(
   /**
    * Returns the origin of the tile in content area relative
    */
+  @AllocationFree
   fun tileOrigin2contentAreaRelativeX(): @ContentAreaRelative Double {
     return contentArea2contentAreaRelativeX(tileOrigin2contentAreaX())
   }
 
+  @AllocationFree
   fun tileOrigin2contentAreaRelativeY(): @ContentAreaRelative Double {
     return contentArea2contentAreaRelativeY(tileOrigin2contentAreaY())
   }
@@ -89,10 +96,12 @@ class TileChartCalculator(
   /**
    * Returns the origin of the tile in content area relative
    */
+  @AllocationFree
   fun origin2contentAreaRelativeX(): @ContentAreaRelative Double {
     return contentArea2contentAreaRelativeX(tileOrigin2contentAreaX())
   }
 
+  @AllocationFree
   fun origin2contentAreaRelativeY(): @ContentAreaRelative Double {
     return contentArea2contentAreaRelativeY(tileOrigin2contentAreaY())
   }
@@ -100,31 +109,37 @@ class TileChartCalculator(
   /**
    * Returns the content are relative x value of the tile origin
    */
+  @AllocationFree
   fun tile2contentAreaRelativeX(tileX: @Tile Double): @ContentArea Double {
     @ContentArea val contentArea = tile2contentAreaX(tileX)
     return contentArea2contentAreaRelativeX(contentArea)
   }
 
+  @AllocationFree
   fun contentAreaRelative2tileX(contentAreaRelative: @ContentAreaRelative Double): @Tile Double {
     @ContentArea val contentArea = contentAreaRelative2contentAreaX(contentAreaRelative)
     return contentArea2tileX(contentArea)
   }
 
+  @AllocationFree
   fun tile2contentAreaRelativeY(tileY: @Tile Double): @ContentArea Double {
     @ContentArea val contentArea = tile2contentAreaY(tileY)
     return contentArea2contentAreaRelativeY(contentArea)
   }
 
+  @AllocationFree
   fun contentAreaRelative2tileY(contentAreaRelative: @ContentAreaRelative Double): @Tile Double {
     @ContentArea val contentArea = contentAreaRelative2contentAreaY(contentAreaRelative)
     return contentArea2tileY(contentArea)
   }
 
+  @AllocationFree
   fun domainRelative2tileX(domainRelative: @DomainRelative Double): @Tile Double {
     @ContentAreaRelative val contentAreaRelative = domainRelative2contentAreaRelativeX(domainRelative)
     return contentAreaRelative2tileX(contentAreaRelative)
   }
 
+  @AllocationFree
   fun domainRelative2tileY(domainRelative: @DomainRelative Double): @Tile Double {
     @ContentAreaRelative val contentAreaRelative = domainRelative2contentAreaRelativeY(domainRelative)
     return contentAreaRelative2tileY(contentAreaRelative)
@@ -133,10 +148,12 @@ class TileChartCalculator(
   /**
    * Returns a tile relative value
    */
+  @AllocationFree
   fun tile2tileRelativeX(tileX: @Tile Double): @TileRelative Double {
     return 1.0 / tileSize.width * tileX
   }
 
+  @AllocationFree
   fun tileRelative2tileX(tileRelative: @TileRelative Double): @Tile Double {
     return tileSize.width * tileRelative
   }
@@ -144,10 +161,12 @@ class TileChartCalculator(
   /**
    * Returns a tile relative value
    */
+  @AllocationFree
   fun tile2tileRelativeY(tileY: @Tile Double): @TileRelative Double {
     return 1.0 / tileSize.height * tileY
   }
 
+  @AllocationFree
   fun tileRelative2tileY(tileRelative: @TileRelative Double): @Tile Double {
     return tileSize.height * tileRelative
   }
@@ -155,6 +174,7 @@ class TileChartCalculator(
   /**
    * Returns the content area value
    */
+  @AllocationFree
   fun tile2contentAreaX(tileX: @Tile Double): @ContentArea Double {
     return tileOrigin2contentAreaX() + zoomed2contentAreaX(tileX)
   }
@@ -162,6 +182,7 @@ class TileChartCalculator(
   /**
    * Returns the time value at origin of the tile
    */
+  @AllocationFree
   fun tileOrigin2timeX(contentAreaTimeRange: TimeRange): @ms Double {
     @ContentAreaRelative val contentAreaRelative = origin2contentAreaRelativeX()
     @DomainRelative val domainRelative = contentAreaRelative2domainRelativeX(contentAreaRelative)
@@ -169,10 +190,12 @@ class TileChartCalculator(
     return contentAreaTimeRange.relative2time(domainRelative)
   }
 
+  @AllocationFree
   fun tile2timeX(tile: @Tile @px Double, contentAreaTimeRange: TimeRange): @ms Double {
-    return tileOrigin2timeX(contentAreaTimeRange) + zoomed2timeDeltaX(tile, contentAreaTimeRange)
+    return tileOrigin2timeX(contentAreaTimeRange) + contentAreaTimeRange.relative2timeDelta(zoomedDelta2domainRelativeX(tile))
   }
 
+  @AllocationFree
   fun time2tileX(time: @ms Double, contentAreaTimeRange: TimeRange): @Tile Double {
     @TimeRelative val timeRelative = contentAreaTimeRange.time2relative(time)
 
@@ -180,6 +203,7 @@ class TileChartCalculator(
     return contentAreaRelative2tileX(contentAreaRelative)
   }
 
+  @AllocationFree
   fun time2tileY(time: @ms Double, contentAreaTimeRange: TimeRange): @Tile Double {
     @TimeRelative val timeRelative = contentAreaTimeRange.time2relative(time)
 
@@ -187,6 +211,7 @@ class TileChartCalculator(
     return contentAreaRelative2tileY(contentAreaRelative)
   }
 
+  @AllocationFree
   fun tileOrigin2timeY(contentAreaTimeRange: TimeRange): @ms Double {
     @ContentAreaRelative val contentAreaRelative = origin2contentAreaRelativeY()
     @DomainRelative val domainRelative = contentAreaRelative2domainRelativeY(contentAreaRelative)
@@ -194,10 +219,12 @@ class TileChartCalculator(
     return contentAreaTimeRange.relative2time(domainRelative)
   }
 
+  @AllocationFree
   fun tile2timeY(tile: @px Double, contentAreaTimeRange: TimeRange): @ms Double {
-    return tileOrigin2timeY(contentAreaTimeRange) + zoomed2timeDeltaY(tile, contentAreaTimeRange)
+    return tileOrigin2timeY(contentAreaTimeRange) + contentAreaTimeRange.relative2timeDelta(zoomedDelta2domainRelativeY(tile))
   }
 
+  @AllocationFree
   fun tile2contentAreaY(tileY: @Tile Double): @ContentArea Double {
     return tileOrigin2contentAreaY() + zoomed2contentAreaY(tileY)
   }
@@ -205,6 +232,7 @@ class TileChartCalculator(
   /**
    * Converts a content area value to a tile value
    */
+  @AllocationFree
   fun contentArea2tileX(contentArea: @ContentArea Double): @Tile Double {
     return contentArea2zoomedX(contentArea - tileOrigin2contentAreaX())
   }
@@ -212,6 +240,7 @@ class TileChartCalculator(
   /**
    * Converts a content area value to a tile value
    */
+  @AllocationFree
   fun contentArea2tileY(contentArea: @ContentArea Double): @Tile Double {
     return contentArea2zoomedY(contentArea - tileOrigin2contentAreaY())
   }
@@ -256,6 +285,7 @@ class TileChartCalculator(
       )
   }
 
+  @Allocates(AllocationCost.Constant)
   fun visibleTimeRangeXinTile(contentAreaTimeRange: TimeRange): TimeRange {
     return TimeRange.fromUnsorted(
       tile2timeX(0.0, contentAreaTimeRange), //left side
@@ -263,6 +293,7 @@ class TileChartCalculator(
     )
   }
 
+  @Allocates(AllocationCost.Constant)
   fun visibleTimeRangeYinTile(contentAreaTimeRange: TimeRange): TimeRange {
     return TimeRange.fromUnsorted(
       tile2timeY(0.0, contentAreaTimeRange), //top

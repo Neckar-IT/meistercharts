@@ -18,6 +18,7 @@ package com.meistercharts.calc
 import com.meistercharts.annotations.Domain
 import com.meistercharts.annotations.DomainRelative
 import com.meistercharts.range.ValueRange
+import it.neckar.open.annotations.AllocationFree
 import it.neckar.open.unit.number.MayBeNegative
 import it.neckar.open.unit.si.rad
 
@@ -28,6 +29,7 @@ import it.neckar.open.unit.si.rad
  * The angle is calculated by converting the domain value to a relative position (0.0 to 1.0) within the value range,
  * then scaling it by the rotation extent and adding it to the start angle.
  */
+@AllocationFree
 fun domain2rad(
   value: @Domain Double,
   valueRange: ValueRange,

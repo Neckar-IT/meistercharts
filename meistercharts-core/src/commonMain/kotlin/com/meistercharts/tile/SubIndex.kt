@@ -15,6 +15,9 @@
  */
 package com.meistercharts.tile
 
+import it.neckar.open.annotations.Allocates
+import it.neckar.open.annotations.AllocationCost
+import it.neckar.open.annotations.AllocationFree
 import it.neckar.open.formatting.NumberFormat
 import it.neckar.open.formatting.intFormat
 import it.neckar.open.i18n.CurrentI18nConfiguration
@@ -34,38 +37,47 @@ value class SubIndex(val value: @PositiveOrZero Int) : Comparable<SubIndex> {
     }
   }
 
+  @Allocates(AllocationCost.Constant)
   fun format(format: NumberFormat = intFormat, i18nConfiguration: I18nConfiguration = CurrentI18nConfiguration): String {
     return format.format(value.toDouble(), i18nConfiguration)
   }
 
+  @AllocationFree
   fun increment(): SubIndex {
     return SubIndex((value + 1) % TileIndex.SubIndexFactor)
   }
 
+  @AllocationFree
   fun decrement(): SubIndex {
     return SubIndex(if (value - 1 >= 0) value - 1 else TileIndex.SubIndexFactor - 1)
   }
 
+  @AllocationFree
   fun atMin(): Boolean {
     return value == 0
   }
 
+  @AllocationFree
   fun atMax(): Boolean {
     return value == TileIndex.SubIndexFactor - 1
   }
 
+  @AllocationFree
   operator fun times(factor: Double): Double {
     return factor * value
   }
 
+  @AllocationFree
   override fun compareTo(other: SubIndex): Int {
     return this.value.compareTo(other.value)
   }
 
+  @Allocates(AllocationCost.Constant)
   override fun toString(): String {
     return value.toString()
   }
 
+  @AllocationFree
   operator fun minus(subtrahend: Int): SubIndex {
     return SubIndex(value - subtrahend)
   }
@@ -74,6 +86,7 @@ value class SubIndex(val value: @PositiveOrZero Int) : Comparable<SubIndex> {
     /**
      * Calculate the sub index from an exact index
      */
+    @AllocationFree
     fun calculateSubTileIndexPart(subIndexAsDouble: Double): Int {
       return (subIndexAsDouble.toIntFloor().rem(TileIndex.SubIndexFactor) + TileIndex.SubIndexFactor) % TileIndex.SubIndexFactor
     }

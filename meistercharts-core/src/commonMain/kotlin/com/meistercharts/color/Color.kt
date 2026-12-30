@@ -234,7 +234,7 @@ sealed interface Color : CanvasPaint, CanvasPaintProvider {
      */
     fun parseHexOrRgba(hexOrRgba: String): RgbaColor {
       return ColorConversionCache.parseHexOrRgbaCache.getOrStore(hexOrRgba) {
-        return when {
+        when {
           hexOrRgba.startsWith("#") -> {
             parseHex(hexOrRgba)
           }

@@ -42,7 +42,6 @@ import com.meistercharts.algorithms.layout.BoxIndex
 import com.meistercharts.algorithms.tooltip.balloon.BalloonTooltipLayer
 import com.meistercharts.algorithms.tooltip.balloon.CategoryBalloonTooltipPlacementSupport
 import com.meistercharts.algorithms.tooltip.balloon.CategorySeriesModelBalloonTooltipSupport
-import com.meistercharts.annotations.ContentArea
 import com.meistercharts.annotations.Domain
 import com.meistercharts.annotations.DomainRelative
 import com.meistercharts.annotations.Window
@@ -153,8 +152,8 @@ class CategoryLineChartGestalt @JvmOverloads constructor(
    */
   val crossWireLineLayer: CrossWireLayer = CrossWireLayer.onlyWire { paintingContext: LayerPaintingContext ->
     val activeCategoryIndex = categoryLinesLayer.configuration.activeCategoryIndex ?: throw IllegalStateException("no active category available")
-    @ContentArea val center = categoryLinesLayer.paintingVariables().layout.calculateCenter(BoxIndex(activeCategoryIndex.value))
-    paintingContext.chartCalculator.contentArea2windowX(center)
+    @Zoomed val center = categoryLinesLayer.paintingVariables().layout.calculateCenter(BoxIndex(activeCategoryIndex.value))
+    paintingContext.chartCalculator.zoomed2windowX(center)
   }
 
   /**

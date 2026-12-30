@@ -171,7 +171,8 @@ open class InMemoryHistoryStorage : HistoryStorage, WritableHistoryStorage, Obse
    * Attention: It is necessary to schedule down sampling *before* any data is added to the history storage
    */
   fun scheduleDownSampling() {
-    disposeSupport.onDispose(downSamplingService.scheduleDownSampling())
+    //The service is disposed together with this storage, which ends the timer
+    val _ = downSamplingService.scheduleDownSampling()
   }
 
   /**

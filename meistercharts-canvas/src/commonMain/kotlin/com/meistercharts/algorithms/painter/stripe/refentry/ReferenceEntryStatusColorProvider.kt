@@ -21,7 +21,7 @@ import com.meistercharts.history.HistoryConfiguration
 import com.meistercharts.history.HistoryEnumSet
 import com.meistercharts.history.ReferenceEntryDataSeriesIndex
 import com.meistercharts.history.ReferenceEntryId
-import it.neckar.open.annotations.Hot
+import it.neckar.open.annotations.HotPath
 
 /**
  * Provides the colors for the status
@@ -32,7 +32,7 @@ fun interface ReferenceEntryStatusColorProvider {
    *
    * Is called once per segment in the paint phase - implementations must not allocate.
    */
-  @Hot
+  @HotPath
   fun color(dataSeriesIndex: ReferenceEntryDataSeriesIndex, value: ReferenceEntryId, statusEnumSet: HistoryEnumSet, historyConfiguration: HistoryConfiguration): Color
 
   companion object {

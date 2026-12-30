@@ -17,23 +17,23 @@ package com.meistercharts.painter
 
 import com.meistercharts.annotations.Zoomed
 import com.meistercharts.canvas.CanvasRenderingContext
-import it.neckar.open.annotations.Hot
+import it.neckar.open.annotations.HotPath
 
 /**
  * A [LinePainter] that paints nothing
  */
 object NoLinePainter : LinePainter {
-  @Hot
+  @HotPath
   override fun begin(gc: CanvasRenderingContext) {
     // do nothing
   }
 
-  @Hot
+  @HotPath
   override fun addCoordinates(gc: CanvasRenderingContext, x: @Zoomed Double, y: @Zoomed Double) {
     // do nothing
   }
 
-  @Hot
+  @HotPath
   override fun paint(gc: CanvasRenderingContext) {
     // do nothing
   }

@@ -24,6 +24,7 @@ import it.neckar.geometry.Coordinates
 import it.neckar.geometry.Distance
 import it.neckar.open.annotations.Allocates
 import it.neckar.open.annotations.AllocationCost
+import it.neckar.open.annotations.AllocationFree
 import it.neckar.open.unit.other.px
 import it.neckar.open.unit.si.ms
 
@@ -49,14 +50,17 @@ class DomainChartCalculator(
 
   ) : ChartCalculator(chartState) {
 
+  @AllocationFree
   fun window2domainX(@px @Window value: Double): @Domain Double {
     return window2domainX(value, domainRangeX)
   }
 
+  @AllocationFree
   fun zoomed2domainDeltaX(@Zoomed @px x: Double): @Domain Double {
     return zoomed2domainDeltaX(x, domainRangeX)
   }
 
+  @AllocationFree
   fun domain2windowX(@Domain @ms domain: Double): @px @Window Double {
     return domain2windowX(domain, domainRangeX)
   }
@@ -66,14 +70,17 @@ class DomainChartCalculator(
     return domain2window(domain, domainRangeX, domainRangeY)
   }
 
+  @AllocationFree
   fun domain2contentAreaX(@Domain @ms domain: Double): @px @Window Double {
     return domain2contentAreaX(domain, domainRangeX)
   }
 
+  @Allocates(AllocationCost.Constant)
   fun visibleDomainRangeXinWindow(): LinearValueRange {
     return visibleDomainRangeXinWindow(domainRangeX)
   }
 
+  @AllocationFree
   fun window2domainY(@px @Window value: Double): @Domain Double {
     return window2domainY(value, domainRangeY)
   }
@@ -83,10 +90,12 @@ class DomainChartCalculator(
     return window2domain(value, domainRangeX, domainRangeY)
   }
 
+  @AllocationFree
   fun zoomed2domainDeltaY(@Zoomed @px x: Double): @Domain Double {
     return zoomed2domainDeltaY(x, domainRangeY)
   }
 
+  @AllocationFree
   fun domain2windowY(@Domain @ms domain: Double): @px @Window Double {
     return domain2windowY(domain, domainRangeY)
   }
@@ -101,6 +110,7 @@ class DomainChartCalculator(
     return zoomed2domainDelta(distance, domainRangeX, domainRangeY)
   }
 
+  @Allocates(AllocationCost.Constant)
   fun visibleDomainRangeYinWindow(): LinearValueRange {
     return visibleDomainRangeYinWindow(domainRangeY)
   }
@@ -109,6 +119,7 @@ class DomainChartCalculator(
 /**
  * Creates a new instance of the domain chart calculator
  */
+@Allocates(AllocationCost.Constant)
 fun ChartState.domainChartCalculator(
   domainRangeX: LinearValueRange,
   domainRangeY: LinearValueRange,

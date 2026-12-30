@@ -21,9 +21,9 @@ import com.meistercharts.algorithms.layers.crosswire.LabelPlacementStrategy
 import com.meistercharts.algorithms.layers.linechart.LineStyle
 import com.meistercharts.algorithms.layout.BoxIndex
 import com.meistercharts.algorithms.layout.EquisizedBoxLayout
-import com.meistercharts.annotations.ContentArea
 import com.meistercharts.annotations.Domain
 import com.meistercharts.annotations.Window
+import com.meistercharts.annotations.Zoomed
 import com.meistercharts.calc.ChartCalculator
 import com.meistercharts.canvas.ConfigurationDsl
 import com.meistercharts.canvas.saved
@@ -43,7 +43,7 @@ import com.meistercharts.range.ValueRange
 import com.meistercharts.whatsat.ResultElementType
 import com.meistercharts.whatsat.WhatsAtResultElement
 import it.neckar.geometry.Coordinates
-import it.neckar.open.annotations.Hot
+import it.neckar.open.annotations.HotPath
 import it.neckar.open.kotlin.lang.fastFor
 import it.neckar.open.provider.MultiProvider
 
@@ -88,14 +88,14 @@ class CategoryLinesLayer(
     paintingContext.chartSupport.whatsAt.registerResolverAsFirst { where, _, chartSupport ->
       val chartCalculator = chartSupport.chartCalculator
 
-      @ContentArea val contentAreaX = chartCalculator.window2contentAreaX(where.x)
+      @Zoomed val zoomedX = chartCalculator.window2zoomedX(where.x)
 
       val layout = paintingVariables.layout
 
       return@registerResolverAsFirst buildList<WhatsAtResultElement<*>> {
-        layout.boxIndexFor(contentAreaX)?.let { foundSegmentIndex ->
+        layout.boxIndexFor(zoomedX)?.let { foundSegmentIndex ->
 
-          val segmentCenterX = layout.calculateCenter(foundSegmentIndex)
+          @Window val segmentCenterX = chartCalculator.zoomed2windowX(layout.calculateCenter(foundSegmentIndex))
 
           add(
             WhatsAtResultElement(
@@ -132,13 +132,13 @@ class CategoryLinesLayer(
     }
   }
 
-  @Hot
+  @HotPath
   override fun paint(paintingContext: LayerPaintingContext) {
     paintLines(paintingContext)
     paintPoints(paintingContext)
   }
 
-  @Hot
+  @HotPath
   private fun paintLines(paintingContext: LayerPaintingContext) {
     val gc = paintingContext.gc
     val chartCalculator = paintingContext.chartCalculator
@@ -164,7 +164,7 @@ class CategoryLinesLayer(
     }
   }
 
-  @Hot
+  @HotPath
   private fun paintPoints(paintingContext: LayerPaintingContext) {
     val gc = paintingContext.gc
     val chartCalculator = paintingContext.chartCalculator

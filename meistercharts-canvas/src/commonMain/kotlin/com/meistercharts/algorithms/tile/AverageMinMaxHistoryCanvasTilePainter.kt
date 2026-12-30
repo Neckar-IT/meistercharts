@@ -114,10 +114,9 @@ class AverageMinMaxHistoryCanvasTilePainter(val configuration: Configuration) : 
         @ms val distanceToLastDataPoint = time - lastTime
         if (distanceToLastDataPoint > minGapDistance) {
           //We have a gap -> finish the current line and begin a new one
-          if (paintMinMaxArea) {
-            gc.fill(minMaxAreaColor)
-            minMaxAreaPainter?.paint(gc, false)
-          }
+          //The area can hold samples of the bucket before, even if this bucket has no min/max values
+          gc.fill(minMaxAreaColor)
+          minMaxAreaPainter?.paint(gc, false)
 
           //We have a gap -> finish the current line and begin a new one
           averageLineStyle.apply(gc)
@@ -143,10 +142,9 @@ class AverageMinMaxHistoryCanvasTilePainter(val configuration: Configuration) : 
 
         //The current value is NaN - this is an *explicit* gap
         if (value.isFinite().not() || domainRelative.isFinite().not()) {
-          if (paintMinMaxArea) {
-            gc.fill(minMaxAreaColor)
-            minMaxAreaPainter?.paint(gc, false)
-          }
+          //The area can hold samples of the bucket before, even if this bucket has no min/max values
+          gc.fill(minMaxAreaColor)
+          minMaxAreaPainter?.paint(gc, false)
 
           averageLineStyle.apply(gc)
           averageLinePainter.paint(gc)

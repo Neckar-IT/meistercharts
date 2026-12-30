@@ -28,7 +28,7 @@ import it.neckar.datetime.minimal.toMillis
 import it.neckar.datetime.minimal.toMillisAtStartOfDay
 import it.neckar.open.annotations.AllocationCost
 import it.neckar.open.annotations.Allocates
-import it.neckar.open.annotations.Hot
+import it.neckar.open.annotations.HotPath
 import it.neckar.open.collections.DoubleArrayList
 import it.neckar.open.collections.emptyIntArray
 import it.neckar.open.collections.fastForEach
@@ -125,7 +125,7 @@ sealed interface TimeTickDistance : Comparable<TimeTickDistance> {
    * Returns the smallest possible tick distance for this *offset* distance
    * @return null if all tick distances are supported
    */
-  @Hot
+  @HotPath
   fun smallestPossibleTickDistance(): TimeTickDistance
 
   /**
@@ -324,7 +324,7 @@ class DistanceYears(
     return GlobalTimeIndex(yearNumbering.tickIndex(localDate.year.value, distanceInYears).toGlobalIndexValue())
   }
 
-  @Hot
+  @HotPath
   override fun smallestPossibleTickDistance(): TimeTickDistance {
     return DistanceDays(EveryDay)
   }
@@ -332,6 +332,7 @@ class DistanceYears(
   /**
    * This distance with ticks at the years of [yearNumbering]
    */
+  @Allocates(AllocationCost.Constant)
   fun withYearNumbering(yearNumbering: YearNumbering): DistanceYears {
     return DistanceYears(distanceInYears, yearNumbering)
   }
@@ -400,7 +401,7 @@ class DistanceMonths(val distanceInMonths: Int) : TimeTickDistance {
     return GlobalTimeIndex(localDate.monthOfEpoche().floorDiv(distanceInMonths.toLong()).toGlobalIndexValue())
   }
 
-  @Hot
+  @HotPath
   override fun smallestPossibleTickDistance(): TimeTickDistance {
     return DistanceDays(EveryDay)
   }
@@ -562,6 +563,11 @@ class DistanceDays(val ticksPerMonth: TicksPerMonth) : TimeTickDistance {
 
   override fun calculateEstimatedIndex(millis: @ms Double, timeZone: TimeZone): GlobalTimeIndex {
     val localDate = LocalDate.fromMillisCurrentTimeZone(millis, timeZone)
+    if (ticksPerMonth == EveryDay) {
+      // Counted per month, the index would jump at the end of every month with fewer than 31 days.
+      return GlobalTimeIndex(localDate.toEpochDay().toGlobalIndexValue())
+    }
+
     val monthOfEpoche = localDate.monthOfEpoche()
     val dayOfMonth = localDate.dayOfMonth
 
@@ -570,7 +576,7 @@ class DistanceDays(val ticksPerMonth: TicksPerMonth) : TimeTickDistance {
     return GlobalTimeIndex(tickOfEpoche.toGlobalIndexValue())
   }
 
-  @Hot
+  @HotPath
   override fun smallestPossibleTickDistance(): TimeTickDistance {
     return DistanceMinutes(1)
   }
@@ -616,10 +622,11 @@ class DistanceHours(val distanceInHours: Int) : TimeTickDistance {
   }
 
   override fun calculateEstimatedIndex(millis: Double, timeZone: TimeZone): GlobalTimeIndex {
-    return GlobalTimeIndex(floor(millis / TimeConstants.MillisPerHour).toLong().toGlobalIndexValue())
+    val hourOfEpoch = floor(millis / TimeConstants.MillisPerHour).toLong()
+    return GlobalTimeIndex(hourOfEpoch.floorDiv(distanceInHours.toLong()).toGlobalIndexValue())
   }
 
-  @Hot
+  @HotPath
   override fun smallestPossibleTickDistance(): TimeTickDistance {
     return DistanceMillis.smallest
   }
@@ -664,7 +671,7 @@ class DistanceMinutes(val distanceInMinutes: @min Int) : TimeTickDistance {
     return GlobalTimeIndex(minuteOfEpoch.floorDiv(distanceInMinutes.toLong()).toGlobalIndexValue())
   }
 
-  @Hot
+  @HotPath
   override fun smallestPossibleTickDistance(): TimeTickDistance {
     return DistanceMillis.smallest
   }
@@ -709,7 +716,7 @@ class DistanceSeconds(val distanceInSeconds: @s Int) : TimeTickDistance {
     return GlobalTimeIndex(secondOfEpoch.floorDiv(distanceInSeconds.toLong()).toGlobalIndexValue())
   }
 
-  @Hot
+  @HotPath
   override fun smallestPossibleTickDistance(): TimeTickDistance {
     return DistanceMillis.smallest
   }
@@ -756,7 +763,7 @@ class DistanceMillis(val distanceInMillis: @ms Double) : TimeTickDistance {
     return GlobalTimeIndex(floor(millis / distanceInMillis).toLong().toGlobalIndexValue())
   }
 
-  @Hot
+  @HotPath
   override fun smallestPossibleTickDistance(): TimeTickDistance {
     return smallest
   }
@@ -790,13 +797,13 @@ enum class Factors(val values: DoubleArray) {
 
 
   /**
-   * Calculates a factor
+   * Returns the smallest of these factors that is not below [minValue]: 1.0, or one of [values] times a power of the last one
    */
   fun calculateFactor(minValue: Double): Double {
     var factor = 1.0
     while (factor < minValue) {
       values.fastForEach {
-        if (factor * it > minValue) {
+        if (factor * it >= minValue) {
           return factor * it
         }
       }
@@ -859,6 +866,7 @@ private fun Long.toGlobalIndexValue(): Int {
 /**
  * This distance with the ticks of [yearNumbering] if it is a [DistanceYears]
  */
+@Allocates(AllocationCost.Constant)
 fun TimeTickDistance.withYearNumbering(yearNumbering: YearNumbering): TimeTickDistance {
   return when (this) {
     is DistanceYears -> withYearNumbering(yearNumbering)

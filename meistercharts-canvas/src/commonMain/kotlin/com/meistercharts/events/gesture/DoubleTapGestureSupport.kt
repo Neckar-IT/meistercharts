@@ -129,22 +129,18 @@ class DoubleTapGestureSupport(
 
           //The delay between end of first tab and start
           @ms val delay = currentEnd0EventTime.elapsedNow().toDouble(DurationUnit.MILLISECONDS)
-          if (delay > maxDelayDuration) {
-            //Restart the gesture, save as *first* tap
+
+          val start1Coordinates = event.firstChanged.coordinates
+          val currentStart0Coordinates = start0Coordinates ?: return reset()
+          val distance = start1Coordinates.distanceTo(currentStart0Coordinates)
+
+          if (delay > maxDelayDuration || distance > maxDistanceBetweenTaps) {
+            //Too late or too far away for a second tap: restart the gesture, save as *first* tap
             reset()
-            start0Coordinates = event.firstChanged.coordinates
+            start0Coordinates = start1Coordinates
             start0EventTime = now
 
             return EventConsumption.Ignored
-          }
-
-          //check distance
-          val start1Coordinates = event.firstChanged.coordinates
-          val currentStart0Coordinates = start0Coordinates ?: return reset()
-
-          val distance = start1Coordinates.distanceTo(currentStart0Coordinates)
-          if (distance > maxDistanceBetweenTaps) {
-            return reset()
           }
 
           start1EventTime = now

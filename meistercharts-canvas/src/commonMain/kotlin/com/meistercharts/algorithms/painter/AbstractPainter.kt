@@ -22,7 +22,7 @@ import com.meistercharts.canvas.PaintingUtils
 import it.neckar.open.unit.other.px
 import kotlin.math.max
 import kotlin.math.min
-import it.neckar.open.annotations.Hot
+import it.neckar.open.annotations.HotPath
 
 /**
  * Abstract base class for painter
@@ -34,28 +34,28 @@ abstract class AbstractPainter(
 
   @px
   @Window
-  @Hot
+  @HotPath
   override fun snapXPosition(@px @Window xValue: Double): Double {
     return PaintingUtils.snapPosition(xValue, isSnapXValues)
   }
 
   @px
   @Window
-  @Hot
+  @HotPath
   override fun snapWidth(@px @Window xValue: Double): Double {
     return PaintingUtils.snapSize(xValue, isSnapXValues)
   }
 
   @px
   @Window
-  @Hot
+  @HotPath
   override fun snapYPosition(@px @Window yValue: Double): Double {
     return PaintingUtils.snapPosition(yValue, isSnapYValues)
   }
 
   @px
   @Window
-  @Hot
+  @HotPath
   override fun snapHeight(@px @Window yValue: Double): Double {
     return PaintingUtils.snapSize(yValue, isSnapYValues)
   }

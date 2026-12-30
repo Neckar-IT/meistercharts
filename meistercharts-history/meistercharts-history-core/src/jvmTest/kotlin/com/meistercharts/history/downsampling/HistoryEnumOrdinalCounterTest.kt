@@ -98,4 +98,21 @@ class HistoryEnumOrdinalCounterTest {
     //Tie
     assertThat(counter.winner()).isEqualTo(HistoryEnumOrdinal(3))
   }
+
+  @Test
+  fun `NoValue wins only without any ordinal and is forgotten by a reset`() {
+    val counter = HistoryEnumOrdinalCounter()
+
+    counter.add(HistoryEnumOrdinal.Pending)
+    assertThat(counter.winner()).isEqualTo(HistoryEnumOrdinal.Pending)
+
+    counter.add(HistoryEnumOrdinal.NoValue)
+    assertThat(counter.winner()).isEqualTo(HistoryEnumOrdinal.NoValue)
+
+    counter.add(HistoryEnumOrdinal(5))
+    assertThat(counter.winner()).isEqualTo(HistoryEnumOrdinal(5))
+
+    counter.reset()
+    assertThat(counter.winner()).isEqualTo(HistoryEnumOrdinal.Pending)
+  }
 }

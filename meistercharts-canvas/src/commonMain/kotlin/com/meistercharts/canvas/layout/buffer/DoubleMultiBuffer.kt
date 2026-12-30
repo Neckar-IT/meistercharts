@@ -15,7 +15,7 @@
  */
 package com.meistercharts.canvas.layout.buffer
 
-import it.neckar.open.annotations.Hot
+import it.neckar.open.annotations.HotPath
 import it.neckar.open.collections.DoubleArrayList
 import it.neckar.open.collections.IterationOrder
 import it.neckar.open.collections.fastAny
@@ -42,7 +42,7 @@ class DoubleMultiBuffer : LayoutVariableWithSize {
   override val size: Int
     get() = values.size
 
-  @Hot
+  @HotPath
   override fun reset() {
     values.fastForEachIndexed { index, _ ->
       values[index] = Double.NaN
@@ -52,7 +52,7 @@ class DoubleMultiBuffer : LayoutVariableWithSize {
   /**
    * Grows the array to the given size, leaving the values undefined
    */
-  @Hot
+  @HotPath
   override fun resize(size: Int) {
     values.size = size
   }
@@ -76,7 +76,7 @@ class DoubleMultiBuffer : LayoutVariableWithSize {
   /**
    * Returns the last value or the given fallback if the buffer is empty
    */
-  @Hot
+  @HotPath
   fun lastOr(fallback: Double): Double {
     if (values.isEmpty()) {
       return fallback
@@ -106,12 +106,12 @@ class DoubleMultiBuffer : LayoutVariableWithSize {
     return lastOr(Double.NaN)
   }
 
-  @Hot
+  @HotPath
   operator fun set(index: Int, value: Double) {
     values[index] = value
   }
 
-  @Hot
+  @HotPath
   operator fun get(index: Int): Double {
     return values[index]
   }
@@ -136,7 +136,7 @@ class DoubleMultiBuffer : LayoutVariableWithSize {
     return values.data.contentToString()
   }
 
-  @Hot
+  @HotPath
   inline fun fastAny(predicate: (Double) -> Boolean): Boolean {
     return values.fastAny(predicate)
   }

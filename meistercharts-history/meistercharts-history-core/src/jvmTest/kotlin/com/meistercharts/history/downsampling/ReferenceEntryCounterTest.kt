@@ -161,4 +161,15 @@ class ReferenceEntryCounterTest {
     assertThat(counter.containsNoValue).isTrue()
     assertThat(counter.winnerMostOfTheTime()).isEqualTo(ReferenceEntryId(17))
   }
+
+  @Test
+  fun `the first calculated count after a reset is taken unchanged`() {
+    val counter = ReferenceEntryCounter()
+    counter.addFromCalculated(ReferenceEntryId(37), ReferenceEntryDifferentIdsCount(4))
+
+    counter.reset()
+    counter.addFromCalculated(ReferenceEntryId(37), ReferenceEntryDifferentIdsCount(3))
+
+    assertThat(counter.differentIdsCount()).isEqualToReferenceEntryIdsCount(3)
+  }
 }

@@ -135,7 +135,7 @@ data class Matrix(
   fun pretranslate(dx: Double, dy: Double): Matrix = this.apply { tx += a * dx + c * dy; ty += b * dx + d * dy }
 
   /**
-   * Allocates a temporary [Matrix] per call - a `@Hot` caller acknowledges this with `@HotAllocation`.
+   * Allocates a temporary [Matrix] per call - a `@HotPath` caller acknowledges this with `@HotPathAllocation`.
    */
   @Allocates(AllocationCost.Constant)
   @IgnorableReturnValue
@@ -222,7 +222,7 @@ data class Matrix(
       } else {
         val cos = cos(rotation)
         val sin = sin(rotation)
-        this.setTo(cos * scaleX, sin * scaleY, -sin * scaleX, cos * scaleY, x, y)
+        this.setTo(cos * scaleX, sin * scaleX, -sin * scaleY, cos * scaleY, x, y)
       }
     } else {
       this.reset()

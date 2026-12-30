@@ -22,13 +22,13 @@ import com.meistercharts.annotations.Domain
 import com.meistercharts.annotations.Window
 import com.meistercharts.canvas.CanvasRenderingContext
 import com.meistercharts.style.Palette.getChartColor
-import it.neckar.open.annotations.Hot
+import it.neckar.open.annotations.HotPath
 
 /**
  * Paints points associated with a category
  */
 fun interface CategoryPointPainter {
-  @Hot
+  @HotPath
   fun paintPoint(
     gc: CanvasRenderingContext,
     x: @Window Double,
@@ -43,7 +43,7 @@ fun interface CategoryPointPainter {
  * A [CategoryPointPainter] that delegates calls to the given [delegate]
  */
 class DelegatingCategoryPointPainter(val delegate: PointPainter) : CategoryPointPainter {
-  @Hot
+  @HotPath
   override fun paintPoint(gc: CanvasRenderingContext, x: Double, y: Double, categoryIndex: CategoryIndex, seriesIndex: SeriesIndex, value: @Domain Double) {
     delegate.paintPoint(gc, x, y)
   }
@@ -68,7 +68,7 @@ class CircleCategoryPointPainter(
     pointSize = 15.0
   }
 
-  @Hot
+  @HotPath
   override fun paintPoint(gc: CanvasRenderingContext, x: Double, y: Double, categoryIndex: CategoryIndex, seriesIndex: SeriesIndex, value: @Domain Double) {
     circlePointPainter.paintPoint(gc, x, y)
   }
@@ -83,7 +83,7 @@ class DotCategoryPointPainter(
 ) : CategoryPointPainter {
   val pointStylePainter: PointStylePainter = PointStylePainter(PointStyle.Dot, snapXValues = snapXValues, snapYValues = snapYValues)
 
-  @Hot
+  @HotPath
   override fun paintPoint(gc: CanvasRenderingContext, x: Double, y: Double, categoryIndex: CategoryIndex, seriesIndex: SeriesIndex, value: @Domain Double) {
     pointStylePainter.paintPoint(gc, x, y)
   }
@@ -98,7 +98,7 @@ class CrossCategoryPointPainter(
 ) : CategoryPointPainter {
   val pointStylePainter: PointStylePainter = PointStylePainter(PointStyle.Cross, snapXValues = snapXValues, snapYValues = snapYValues)
 
-  @Hot
+  @HotPath
   override fun paintPoint(gc: CanvasRenderingContext, x: Double, y: Double, categoryIndex: CategoryIndex, seriesIndex: SeriesIndex, value: @Domain Double) {
     pointStylePainter.paintPoint(gc, x, y)
   }
@@ -113,7 +113,7 @@ class Cross45DegreesCategoryPointPainter(
 ) : CategoryPointPainter {
   val pointStylePainter: PointStylePainter = PointStylePainter(PointStyle.Cross45Degrees, snapXValues = snapXValues, snapYValues = snapYValues)
 
-  @Hot
+  @HotPath
   override fun paintPoint(gc: CanvasRenderingContext, x: Double, y: Double, categoryIndex: CategoryIndex, seriesIndex: SeriesIndex, value: @Domain Double) {
     pointStylePainter.paintPoint(gc, x, y)
   }

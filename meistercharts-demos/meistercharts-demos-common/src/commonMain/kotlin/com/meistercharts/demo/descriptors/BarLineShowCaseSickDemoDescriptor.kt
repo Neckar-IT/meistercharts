@@ -79,7 +79,7 @@ import it.neckar.open.provider.MultiProvider
 import it.neckar.open.provider.SizedProvider2
 import it.neckar.open.provider.asSizedProvider
 import it.neckar.open.unit.other.px
-import it.neckar.open.annotations.Hot
+import it.neckar.open.annotations.HotPath
 
 /**
  */
@@ -214,7 +214,7 @@ class BarLineShowCaseSickDemoDescriptor : MeisterchartsDemoDescriptor<Nothing> {
               this.pointSize = pointSize
             }
 
-            @Hot
+            @HotPath
             override fun paintPoint(gc: CanvasRenderingContext, x: Double, y: Double, categoryIndex: CategoryIndex, seriesIndex: SeriesIndex, value: Double) {
               if (value > 100.0 || value < 90.0) {
                 circlePointPainter.fill = errorColor

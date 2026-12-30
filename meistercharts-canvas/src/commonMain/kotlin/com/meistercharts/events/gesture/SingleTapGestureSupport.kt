@@ -100,6 +100,9 @@ class SingleTapGestureSupport(
       //Calculate the coordinates and notify the actions
       val coordinates = event.firstChanged.coordinates
 
+      //prepare for the next
+      reset()
+
       //Notify all actions, until the first action returns Consumed
       return tapActions.consumeUntil(EventConsumption.Consumed) {
         it(coordinates)

@@ -220,8 +220,8 @@ class BalloonTooltipPaintable(
           yTop = heightLow
           yBottom = heightHigh
 
-          radiusTopLeft = radiusTopLeft.coerceAtMost(heightLow.absoluteValue - noseWidthHalf - ArcPathWorkaroundEpsilon)
-          radiusBottomLeft = radiusBottomLeft.coerceAtMost(heightHigh.absoluteValue - noseWidthHalf - ArcPathWorkaroundEpsilon)
+          radiusTopLeft = limitBesideNose(radiusTopLeft, heightLow)
+          radiusBottomLeft = limitBesideNose(radiusBottomLeft, heightHigh)
         }
 
         Side.Right -> {
@@ -231,8 +231,8 @@ class BalloonTooltipPaintable(
           yTop = heightLow
           yBottom = heightHigh
 
-          radiusTopRight = radiusTopRight.coerceAtMost(heightLow.absoluteValue - noseWidthHalf - ArcPathWorkaroundEpsilon)
-          radiusBottomRight = radiusBottomRight.coerceAtMost(heightHigh.absoluteValue - noseWidthHalf - ArcPathWorkaroundEpsilon)
+          radiusTopRight = limitBesideNose(radiusTopRight, heightLow)
+          radiusBottomRight = limitBesideNose(radiusBottomRight, heightHigh)
         }
 
         Side.Top -> {
@@ -242,8 +242,8 @@ class BalloonTooltipPaintable(
           yTop = style.noseLength
           yBottom = style.noseLength + heightInclusiveContentPadding
 
-          radiusTopLeft = radiusTopLeft.coerceAtMost(widthLow.absoluteValue - noseWidthHalf - ArcPathWorkaroundEpsilon)
-          radiusTopRight = radiusTopRight.coerceAtMost(widthHigh.absoluteValue - noseWidthHalf - ArcPathWorkaroundEpsilon)
+          radiusTopLeft = limitBesideNose(radiusTopLeft, widthLow)
+          radiusTopRight = limitBesideNose(radiusTopRight, widthHigh)
         }
 
         Side.Bottom -> {
@@ -253,20 +253,28 @@ class BalloonTooltipPaintable(
           yTop = -style.noseLength - heightInclusiveContentPadding
           yBottom = -style.noseLength
 
-          radiusBottomLeft = radiusBottomLeft.coerceAtMost(widthLow.absoluteValue - noseWidthHalf - ArcPathWorkaroundEpsilon)
-          radiusBottomRight = radiusBottomRight.coerceAtMost(widthHigh.absoluteValue - noseWidthHalf - ArcPathWorkaroundEpsilon)
+          radiusBottomLeft = limitBesideNose(radiusBottomLeft, widthLow)
+          radiusBottomRight = limitBesideNose(radiusBottomRight, widthHigh)
         }
       }
 
       xCenter = (xRight + xLeft) / 2.0
       yCenter = (yTop + yBottom) / 2.0
 
-      boundingBox = Rectangle(-contentPadding.left, -contentPadding.top, widthInclusiveContentPadding, heightInclusiveContentPadding)
+      boundingBox = Rectangle(xLeft, yTop, widthInclusiveContentPadding, heightInclusiveContentPadding)
+    }
+
+    /**
+     * Leaves room for the nose; a canvas refuses a negative radius
+     */
+    private fun limitBesideNose(radius: @px Double, distanceToNose: @px Double): @px Double {
+      return radius.coerceAtMost(distanceToNose.absoluteValue - noseWidthHalf - ArcPathWorkaroundEpsilon).coerceAtLeast(0.0)
     }
   }
 
   override fun paintAfterLayout(paintingContext: LayerPaintingContext, x: Double, y: Double) {
     val gc = paintingContext.gc
+    gc.translate(x, y)
 
     gc.beginPath()
     //starting at nose tip

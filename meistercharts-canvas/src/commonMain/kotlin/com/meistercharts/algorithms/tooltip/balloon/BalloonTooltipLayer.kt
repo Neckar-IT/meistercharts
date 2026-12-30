@@ -66,10 +66,6 @@ class BalloonTooltipLayer(
 
       configuration.coordinates.fastForEachIndexed(paintingContext) { index, x, y ->
         coordinates.set(index, x, y)
-
-        val contentPainter = configuration.tooltipContent.valueAt(index, paintingContext)
-        tooltipPainter.style.content = contentPainter
-        tooltipPainter.layout(paintingContext, contentPainter)
       }
     }
   }
@@ -77,11 +73,14 @@ class BalloonTooltipLayer(
   override fun paint(paintingContext: LayerPaintingContext) {
     val gc = paintingContext.gc
 
-    paintingVariables.coordinates.fastForEachIndexed { _, x, y ->
+    paintingVariables.coordinates.fastForEachIndexed { index, x, y ->
       if (x.isFinite().not() || y.isFinite().not()) {
         //Skip
         return@fastForEachIndexed
       }
+
+      //All tooltips share the painter, so each one gets its layout right before it is painted
+      tooltipPainter.layout(paintingContext, configuration.tooltipContent.valueAt(index, paintingContext))
 
       gc.saved {
         gc.translate(x, y)

@@ -22,7 +22,7 @@ import com.meistercharts.color.Color
 import com.meistercharts.color.ColorProvider
 import com.meistercharts.color.ColorProviderNullable
 import com.meistercharts.range.BinaryValueRange
-import it.neckar.open.annotations.Hot
+import it.neckar.open.annotations.HotPath
 import it.neckar.open.kotlin.lang.asProvider
 import it.neckar.open.provider.BooleanValuesProvider
 
@@ -50,7 +50,7 @@ class BinaryLayer(
    */
   private val binaryPainter = BinaryPainter(false, false, 0.0, 0.0, 0.0)
 
-  @Hot
+  @HotPath
   override fun paint(paintingContext: LayerPaintingContext) {
     val gc = paintingContext.gc
     val chartCalculator = paintingContext.chartCalculator

@@ -31,7 +31,7 @@ import com.meistercharts.font.FontMetrics
 import it.neckar.geometry.Direction
 import it.neckar.geometry.Distance
 import it.neckar.geometry.Size
-import it.neckar.open.annotations.Hot
+import it.neckar.open.annotations.HotPath
 import it.neckar.open.unit.other.px
 import it.neckar.open.unit.si.rad
 
@@ -58,6 +58,18 @@ class MockCanvasRenderingContext : AbstractCanvasRenderingContext() {
     return FontDescriptor.Default
   }
 
+  private val savedFonts = mutableListOf<FontDescriptor>()
+
+  override fun save() {
+    super.save()
+    savedFonts.add(font)
+  }
+
+  override fun restore() {
+    super.restore()
+    font = savedFonts.removeLast()
+  }
+
   override fun currentFillDebug(): String {
     return "not implemented"
   }
@@ -72,27 +84,27 @@ class MockCanvasRenderingContext : AbstractCanvasRenderingContext() {
   override fun paintImagePixelPerfect(image: Image, x: Double, y: Double) {
   }
 
-  @Hot
+  @HotPath
   override fun strokeLine(startX: Double, startY: Double, endX: Double, endY: Double) {
   }
 
-  @Hot
+  @HotPath
   override fun fillRectInternal(x: Double, y: Double, width: Double, height: Double) {
   }
 
-  @Hot
+  @HotPath
   override fun ovalCenter(centerX: Double, centerY: Double, width: Double, height: Double) {
   }
 
-  @Hot
+  @HotPath
   override fun strokeRectInternal(x: Double, y: Double, width: Double, height: Double) {
   }
 
-  @Hot
+  @HotPath
   override fun strokeOvalCenter(x: Double, y: Double, width: Double, height: Double) {
   }
 
-  @Hot
+  @HotPath
   override fun fillOvalCenter(x: Double, y: Double, width: Double, height: Double) {
   }
 
@@ -108,50 +120,50 @@ class MockCanvasRenderingContext : AbstractCanvasRenderingContext() {
   override fun fillArcCenter(x: Double, y: Double, radius: Double, startAngle: Double, arcExtent: Double, arcType: ArcType) {
   }
 
-  @Hot
+  @HotPath
   override fun beginPath() {
   }
 
   override fun arcCenter(centerX: Double, centerY: Double, radius: Double, startAngle: Double, extend: Double) {
   }
 
-  @Hot
+  @HotPath
   override fun closePath() {
   }
 
-  @Hot
+  @HotPath
   override fun moveTo(x: Double, y: Double) {
   }
 
-  @Hot
+  @HotPath
   override fun lineTo(x: Double, y: Double) {
   }
 
-  @Hot
+  @HotPath
   override fun bezierCurveTo(controlX1: Double, controlY1: Double, controlX2: Double, controlY2: Double, x2: Double, y2: Double) {
   }
 
-  @Hot
+  @HotPath
   override fun quadraticCurveTo(controlX: Double, controlY: Double, x: Double, y: Double) {
   }
 
-  @Hot
+  @HotPath
   override fun arcTo(controlX: Double, controlY: Double, x: Double, y: Double, radius: Double) {
   }
 
-  @Hot
+  @HotPath
   override fun stroke() {
   }
 
-  @Hot
+  @HotPath
   override fun fill() {
   }
 
-  @Hot
+  @HotPath
   override fun shadow(color: Color, blurRadius: Double, offsetX: Double, offsetY: Double) {
   }
 
-  @Hot
+  @HotPath
   override fun clearShadow() {
   }
 
@@ -171,44 +183,44 @@ class MockCanvasRenderingContext : AbstractCanvasRenderingContext() {
   override fun strokeText(text: String, x: Double, y: Double, anchorDirection: Direction, gapHorizontal: Double, gapVertical: Double, maxWidth: Double?, maxHeight: Double?, stringShortener: CanvasStringShortener) {
   }
 
-  @Hot
+  @HotPath
   override fun getFontMetrics(): FontMetrics {
     return FontMetrics(10.0, 2.0, 15.0, 4.0)
   }
 
-  @Hot
+  @HotPath
   override fun clip(x: Double, y: Double, width: Double, height: Double) {
   }
 
-  @Hot
+  @HotPath
   override fun fillRule(fillRule: FillRule) {
   }
 
   @px
   var mockTextWidth: Double = 20.0
 
-  @Hot
+  @HotPath
   override fun calculateTextWidth(text: String): Double {
     return mockTextWidth
   }
 
-  @Hot
+  @HotPath
   override fun rect(x: Double, y: Double, width: Double, height: Double) {
   }
 
-  @Hot
+  @HotPath
   override fun clearRect(x: Double, y: Double, width: Double, height: Double) {
   }
 
-  @Hot
+  @HotPath
   override fun strokeStyle(color: CanvasPaint) {
   }
 
-  @Hot
+  @HotPath
   override fun fillStyle(color: CanvasPaint) {
   }
 
-  @Hot
+  @HotPath
   override fun setLineDash(vararg dashes: Double) {
   }
 

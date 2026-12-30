@@ -19,8 +19,8 @@ import com.meistercharts.time.TimeRange
 import com.meistercharts.algorithms.layers.LayerPaintingContext
 import com.meistercharts.algorithms.layout.BoxIndex
 import com.meistercharts.algorithms.layout.EquisizedBoxLayout
-import com.meistercharts.annotations.ContentArea
 import com.meistercharts.annotations.Window
+import com.meistercharts.annotations.Zoomed
 import com.meistercharts.history.ReferenceEntryData
 import com.meistercharts.history.ReferenceEntryDataSeriesIndex
 import it.neckar.geometry.Side
@@ -132,8 +132,8 @@ class DiscreteSeriesBalloonTooltipPlacementSupport(
     private fun calculateYForVerticalCategories(param1: LayerPaintingContext): Double {
       val layout: EquisizedBoxLayout = configuration.boxLayout()
 
-      @ContentArea val centerOfCategory = layout.calculateCenter(configuration.activeSegmentIndex())
-      @Window val center = param1.chartCalculator.contentArea2windowY(centerOfCategory)
+      @Zoomed val centerOfCategory = layout.calculateCenter(configuration.activeSegmentIndex())
+      @Window val center = param1.chartCalculator.zoomed2windowY(centerOfCategory)
 
       @px val categorySize = configuration.dataSeriesHeight()
 

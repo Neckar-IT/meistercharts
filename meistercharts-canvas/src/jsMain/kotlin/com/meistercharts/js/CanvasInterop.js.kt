@@ -15,7 +15,7 @@
  */
 package com.meistercharts.js
 
-import it.neckar.open.annotations.Hot
+import it.neckar.open.annotations.HotPath
 import org.w3c.dom.CanvasRenderingContext2D
 import org.w3c.dom.HTMLCanvasElement
 
@@ -24,7 +24,7 @@ internal actual fun HTMLCanvasElement.getContext2d(willReadFrequently: Boolean):
   return getContext("2d", arguments) as? CanvasRenderingContext2D
 }
 
-@Hot
+@HotPath
 internal actual fun CanvasRenderingContext2D.setLineDashWeb(dashes: DoubleArray) {
   setLineDash(dashes.toTypedArray())
 }
@@ -36,7 +36,7 @@ internal actual fun CanvasRenderingContext2D.setLineDashWeb(dashes: DoubleArray)
  */
 private val lineDashesConversionCache: HashMap<DoubleArray, Array<Double>> = HashMap()
 
-@Hot
+@HotPath
 internal actual fun CanvasRenderingContext2D.setLineDashesWeb(dashes: DoubleArray) {
   val converted = lineDashesConversionCache.getOrPut(dashes) {
     //Cache miss: boxes once per array instance instead of once per call
