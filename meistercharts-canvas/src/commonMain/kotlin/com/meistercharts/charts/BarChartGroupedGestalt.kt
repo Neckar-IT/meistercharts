@@ -99,6 +99,7 @@ import it.neckar.open.i18n.TextService
 import it.neckar.open.kotlin.lang.asProvider
 import it.neckar.open.kotlin.lang.asProvider1
 import it.neckar.open.kotlin.lang.fastFor
+import it.neckar.open.observable.ObservableBoolean
 import it.neckar.open.provider.DoublesProvider
 import it.neckar.open.provider.MultiProvider
 import it.neckar.open.provider.MultiProvider1
@@ -198,8 +199,10 @@ class BarChartGroupedGestalt constructor(
     orientation = { configuration.orientation.layoutDirection.orientation },
     layoutProvider = { categoryLayer.paintingVariables().layout },
     selectionSink = { newSelection, chartSupport ->
-      if (activeCategoryIndexOrNull != newSelection) {
-        activeCategoryIndexOrNull = newSelection
+      val changed = activeCategoryIndexOrNull != newSelection
+      //Always stored: the getter hides a category the model has lost, the mouse leaving has to reset it as well
+      activeCategoryIndexOrNull = newSelection
+      if (changed) {
         chartSupport.markAsDirty(DirtyReason.ActiveElementUpdated)
       }
     }
@@ -427,6 +430,16 @@ class BarChartGroupedGestalt constructor(
     categoryAxisLayer.configuration.size = it[categoryAxisLayer.configuration.side]
   }
 
+  /**
+   * Without tooltips no mouse move reaches the interaction layer, so the active category has to be reset here.
+   */
+  @Suppress("unused")
+  private val showTooltipSubscription: Disposable = configuration.showTooltipProperty.consumeImmediately { showTooltip ->
+    if (!showTooltip) {
+      activeCategoryIndexOrNull = null
+    }
+  }
+
   init {
     configuration.applyValueLabelsInWindowRespectingAxis()
 
@@ -597,7 +610,8 @@ class BarChartGroupedGestalt constructor(
     /**
      * Whether to show tooltips (using the cross wire)
      */
-    var showTooltip: Boolean = true
+    val showTooltipProperty: ObservableBoolean = ObservableBoolean(true)
+    var showTooltip: Boolean by showTooltipProperty
 
     /**
      * Format used for the labels of the cross wire

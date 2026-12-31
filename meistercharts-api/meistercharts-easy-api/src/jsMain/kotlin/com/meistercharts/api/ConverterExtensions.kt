@@ -20,6 +20,7 @@ import com.meistercharts.algorithms.layers.DomainRelativeGridLayer
 import com.meistercharts.algorithms.layers.GridLayer
 import com.meistercharts.algorithms.layers.axis.ConstantTicksProvider
 import com.meistercharts.algorithms.layers.axis.HudLabelsProvider
+import com.meistercharts.algorithms.layers.axis.MaxNumberOfTicksProvider
 import com.meistercharts.algorithms.layers.axis.TickProvider
 import com.meistercharts.algorithms.layers.axis.ValueAxisLayer
 import com.meistercharts.algorithms.layers.axis.time.TimeAxisLayer
@@ -456,8 +457,11 @@ fun CategoryAxisLayer.Configuration.applyCategoryAxisStyle(jsStyle: CategoryAxis
       JustifyTickContent.SpaceGreedily -> {
         if ((this.axisLabelPainter is DefaultCategoryAxisLabelPainter)) {
           //Copy images from old painter
-          val oldImagesProvider = (this.axisLabelPainter as DefaultCategoryAxisLabelPainter).style.imagesProvider
-          this.axisLabelPainter = GreedyCategoryAxisLabelPainter { imagesProvider = oldImagesProvider }
+          val oldStyle = (this.axisLabelPainter as DefaultCategoryAxisLabelPainter).style
+          this.axisLabelPainter = GreedyCategoryAxisLabelPainter {
+            imagesProvider = oldStyle.imagesProvider
+            imageSize = oldStyle.imageSize
+          }
         }
 
         require(this.axisLabelPainter is GreedyCategoryAxisLabelPainter) {
@@ -470,8 +474,11 @@ fun CategoryAxisLayer.Configuration.applyCategoryAxisStyle(jsStyle: CategoryAxis
       JustifyTickContent.SpaceEvenly -> {
         if (this.axisLabelPainter is GreedyCategoryAxisLabelPainter) {
           //Copy images from old painter
-          val oldImagesProvider = (this.axisLabelPainter as GreedyCategoryAxisLabelPainter).style.imagesProvider
-          this.axisLabelPainter = DefaultCategoryAxisLabelPainter { imagesProvider = oldImagesProvider }
+          val oldStyle = (this.axisLabelPainter as GreedyCategoryAxisLabelPainter).style
+          this.axisLabelPainter = DefaultCategoryAxisLabelPainter {
+            imagesProvider = oldStyle.imagesProvider
+            imageSize = oldStyle.imageSize
+          }
         }
 
         require(this.axisLabelPainter is DefaultCategoryAxisLabelPainter) {
@@ -484,8 +491,11 @@ fun CategoryAxisLayer.Configuration.applyCategoryAxisStyle(jsStyle: CategoryAxis
       JustifyTickContent.SpaceGreedilyPreferRoundIndices -> {
         if ((this.axisLabelPainter is DefaultCategoryAxisLabelPainter)) {
           //Copy images from old painter
-          val oldImagesProvider = (this.axisLabelPainter as DefaultCategoryAxisLabelPainter).style.imagesProvider
-          this.axisLabelPainter = GreedyCategoryAxisLabelPainter { imagesProvider = oldImagesProvider }
+          val oldStyle = (this.axisLabelPainter as DefaultCategoryAxisLabelPainter).style
+          this.axisLabelPainter = GreedyCategoryAxisLabelPainter {
+            imagesProvider = oldStyle.imagesProvider
+            imageSize = oldStyle.imageSize
+          }
         }
 
         require(this.axisLabelPainter is GreedyCategoryAxisLabelPainter) {
@@ -551,6 +561,10 @@ fun ValueAxisLayer.Configuration.applyValueAxisStyle(jsStyle: ValueAxisStyle?) {
     return
   }
 
+  //withMaxNumberOfTicks keeps the lower one of two limits, so the limit set before is taken off first
+  val previousLimit = this.ticks as? MaxNumberOfTicksProvider
+  this.ticks = previousLimit?.delegate ?: this.ticks
+
   jsStyle.presentationType?.sanitize()?.let {
     when (it) {
       ValueAxisPresentationType.Default -> {
@@ -582,7 +596,7 @@ fun ValueAxisLayer.Configuration.applyValueAxisStyle(jsStyle: ValueAxisStyle?) {
   //this.ticks = this.ticks.withMaxNumberOfTicks(0)
   //this.tickFormat = percentageFormat2digits
 
-  jsStyle.maxTickCount?.let {
+  (jsStyle.maxTickCount ?: previousLimit?.maxTickCount)?.let {
     this.ticks = this.ticks.withMaxNumberOfTicks(it)
   }
 
@@ -774,9 +788,13 @@ fun GridLayer.Configuration.applyLinesStyle(jsStyle: GridStyle?) {
 }
 
 /**
- * Turns the given JavaScript box-styles into a provider of colors
+ * Turns the given JavaScript box-styles into a provider of colors, or into null if there is no box style
  */
-fun <IndexContext> toColors(jsBoxStyles: Array<BoxStyle>): MultiProvider<IndexContext, Color> {
+fun <IndexContext> toColors(jsBoxStyles: Array<BoxStyle>): MultiProvider<IndexContext, Color>? {
+  if (jsBoxStyles.isEmpty()) {
+    return null
+  }
+
   val colors: List<Color> = jsBoxStyles.map { jsBoxStyle ->
     jsBoxStyle.color.toColor() ?: Color.white()
   }
@@ -784,9 +802,13 @@ fun <IndexContext> toColors(jsBoxStyles: Array<BoxStyle>): MultiProvider<IndexCo
 }
 
 /**
- * Turns the given JavaScript box-styles into a provider of model-box-styles
+ * Turns the given JavaScript box-styles into a provider of model-box-styles, or into null if there is no box style
  */
-fun <IndexContext> toBoxStyles(jsBoxStyles: Array<BoxStyle>): MultiProvider<IndexContext, com.meistercharts.style.BoxStyle> {
+fun <IndexContext> toBoxStyles(jsBoxStyles: Array<BoxStyle>): MultiProvider<IndexContext, com.meistercharts.style.BoxStyle>? {
+  if (jsBoxStyles.isEmpty()) {
+    return null
+  }
+
   val boxStyles = jsBoxStyles.map { jsBoxStyle ->
     jsBoxStyle.toModel()
   }

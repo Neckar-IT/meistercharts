@@ -18,6 +18,7 @@ package com.meistercharts.api.line
 import com.meistercharts.algorithms.layers.linechart.Dashes
 import com.meistercharts.algorithms.layers.linechart.LineStyle
 import com.meistercharts.algorithms.layers.linechart.PointStyle
+import com.meistercharts.algorithms.painter.DirectLinePainter
 import com.meistercharts.algorithms.painter.SimpleAreaBetweenLinesPainter
 import com.meistercharts.api.DataSeriesNumberFormat
 import com.meistercharts.api.PointConnectionStyle
@@ -38,6 +39,8 @@ import com.meistercharts.history.impl.HistoryChunk
 import com.meistercharts.history.impl.chunk
 import com.meistercharts.painter.AreaBetweenLinesPainter
 import com.meistercharts.painter.CirclePointPainter
+import com.meistercharts.painter.LinePainter
+import com.meistercharts.painter.NoLinePainter
 import com.meistercharts.painter.PointPainter
 import com.meistercharts.painter.PointStylePainter
 import com.meistercharts.range.ValueRange
@@ -82,8 +85,8 @@ object TimeLineChartConverter {
       lineStyle = lineStyle.copy(lineWidth = it)
     }
     jsLineStyle.type?.let {
-      lineStyle = when (it) {
-        PointConnectionStyle.None -> lineStyle // don't do anything; this line type must be handled separately elsewhere
+      lineStyle = when (it.sanitize()) {
+        PointConnectionStyle.None -> lineStyle // toLinePainters leaves out the line
         PointConnectionStyle.Continuous -> lineStyle.copy(dashes = null)
         PointConnectionStyle.Dotted -> lineStyle.copy(dashes = Dashes.Dotted)
         PointConnectionStyle.SmallDashes -> lineStyle.copy(dashes = Dashes.SmallDashes)
@@ -91,6 +94,24 @@ object TimeLineChartConverter {
       }
     }
     return lineStyle
+  }
+
+  /**
+   * Returns the painter that connects the points of each line; [PointConnectionStyle.None] leaves them unconnected
+   */
+  fun toLinePainters(jsLineStyles: Array<TimeLineChartLineStyle>): MultiProvider<DecimalDataSeriesIndex, LinePainter> {
+    val linePainters = jsLineStyles.map { jsLineStyle ->
+      toLinePainter(jsLineStyle.lineStyle)
+    }
+
+    return MultiProvider.forListModulo(linePainters, toLinePainter(null))
+  }
+
+  private fun toLinePainter(jsLineStyle: com.meistercharts.api.LineStyle?): LinePainter {
+    return when (jsLineStyle?.type?.sanitize()) {
+      PointConnectionStyle.None -> NoLinePainter
+      else -> DirectLinePainter(snapXValues = false, snapYValues = false)
+    }
   }
 
   /**

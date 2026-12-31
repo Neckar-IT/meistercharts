@@ -17,13 +17,19 @@ package com.meistercharts.fx
 
 import assertk.*
 import assertk.assertions.*
+import it.neckar.events.KeyCode
+import it.neckar.events.KeyStroke
+import it.neckar.events.ModifierCombination
 import it.neckar.events.MouseButton
 import javafx.event.EventTarget
+import javafx.event.EventType
 import javafx.scene.canvas.Canvas
+import javafx.scene.input.KeyEvent
 import javafx.scene.input.MouseEvent
 import javafx.scene.input.TouchEvent
 import javafx.scene.input.TouchPoint
 import org.junit.jupiter.api.Test
+import javafx.scene.input.KeyCode as FxKeyCode
 
 class ChartingUtilsFXTest {
   /**
@@ -78,6 +84,44 @@ class ChartingUtilsFXTest {
   @Test
   fun testExtractHeldButtonWithoutAnyButton() {
     assertThat(mouseEnteredEvent().extractHeldButton()).isNull()
+  }
+
+  /**
+   * [KeyCode] holds HTML codes. JavaFX gives several of these keys the HTML code of another key: its period has the code of the HTML delete key.
+   */
+  @Test
+  fun `a pressed or released key has its HTML key code`() {
+    val htmlCodes = mapOf(
+      FxKeyCode.A to 65,
+      FxKeyCode.ADD to 107,
+      FxKeyCode.ENTER to 13,
+      FxKeyCode.INSERT to 45,
+      FxKeyCode.DELETE to 46,
+      FxKeyCode.SEMICOLON to 186,
+      FxKeyCode.PLUS to 187,
+      FxKeyCode.EQUALS to 187,
+      FxKeyCode.COMMA to 188,
+      FxKeyCode.MINUS to 189,
+      FxKeyCode.PERIOD to 190,
+      FxKeyCode.SLASH to 191,
+      FxKeyCode.OPEN_BRACKET to 219,
+      FxKeyCode.BACK_SLASH to 220,
+      FxKeyCode.CLOSE_BRACKET to 221,
+    )
+
+    assertThat(htmlCodes.mapValues { (key, _) -> keyEvent(KeyEvent.KEY_PRESSED, key).convertDown().keyStroke.keyCode.code }).isEqualTo(htmlCodes)
+    assertThat(htmlCodes.mapValues { (key, _) -> keyEvent(KeyEvent.KEY_RELEASED, key).convertUp().keyStroke.keyCode.code }).isEqualTo(htmlCodes)
+  }
+
+  @Test
+  fun `a pressed key keeps its modifiers`() {
+    val converted = keyEvent(KeyEvent.KEY_PRESSED, FxKeyCode.D, control = true).convertDown()
+
+    assertThat(converted.keyStroke).isEqualTo(KeyStroke(KeyCode('D'), ModifierCombination.Control))
+  }
+
+  private fun keyEvent(type: EventType<KeyEvent>, code: FxKeyCode, control: Boolean = false): KeyEvent {
+    return KeyEvent(type, "", "", code, false, control, false, false)
   }
 
   private fun mouseEnteredEvent(

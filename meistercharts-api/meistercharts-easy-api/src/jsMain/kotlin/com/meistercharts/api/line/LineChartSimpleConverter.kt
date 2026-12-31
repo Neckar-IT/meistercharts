@@ -139,6 +139,9 @@ object LineChartSimpleConverter {
 
   fun <IndexContext> toLinePainters(oldLinePainters: MultiProvider<IndexContext, CategoryLinePainter>, jsLineStyles: Array<LineChartLineStyle?>): MultiProvider<IndexContext, CategoryLinePainter> {
     val linePainters = jsLineStyles.mapIndexed { index, jsLineStyle ->
+      if (jsLineStyle?.lineStyle?.type?.sanitize() == PointConnectionStyle.None) {
+        return@mapIndexed emptyCategoryLinePainter
+      }
 
       // The JavaScript side passes the enum as string.
       val pointConnectionType: PointConnectionType? = jsLineStyle?.pointConnectionType?.let {
@@ -152,6 +155,6 @@ object LineChartSimpleConverter {
       }
     }
 
-    return MultiProvider.forListModulo(linePainters)
+    return MultiProvider.forListModulo(linePainters, emptyCategoryLinePainter)
   }
 }

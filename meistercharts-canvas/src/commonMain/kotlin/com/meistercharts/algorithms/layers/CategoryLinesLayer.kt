@@ -271,9 +271,11 @@ class CategoryLinesLayer(
 
     /**
      * The index of the category that is active (e.g. mouse over).
-     * This information can be used to highlight this category
+     * This information can be used to highlight this category.
+     * Is null as soon as the model does not contain the category (anymore).
      */
     var activeCategoryIndex: CategoryIndex? = null
+      get() = field?.takeIf { it.value < categorySeriesModel.numberOfCategories }
 
     /**
      * Where to place the labels

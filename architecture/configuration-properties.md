@@ -49,8 +49,10 @@ default.
 
 ## Real examples
 
-- Plain inbound flag: `showGrid` / `showTooltips` in
+- Plain inbound flag: `showGrid` in
   [`BarChartGroupedGestalt`][barChartGrouped] — set by the caller, read via `visibleIf { … }`.
+- Flag with a reaction inside the gestalt: `showTooltipProperty` in [`BarChartGroupedGestalt`][barChartGrouped] — switching the
+  tooltips off resets the active category.
 - Provider: `valueRangeProvider`, `lineStyles: (Double) -> LineStyle` — pulled per paint.
 - Derived **and** outbound: `contentAreaTimeRangeProperty` in [`TimeLineChartGestalt`][timeLine] is
   `contentAreaDurationProperty.map { duration -> TimeRange.fromStartAndDuration(…, duration) }` — a

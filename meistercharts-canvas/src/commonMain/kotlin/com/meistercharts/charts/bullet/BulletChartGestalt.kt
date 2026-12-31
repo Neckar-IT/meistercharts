@@ -66,12 +66,14 @@ import com.meistercharts.resize.ResetToDefaultsOnWindowResize
 import it.neckar.geometry.Orientation
 import it.neckar.geometry.Side
 import it.neckar.geometry.Size
+import it.neckar.open.dispose.Disposable
 import it.neckar.open.formatting.CachedNumberFormat
 import it.neckar.open.formatting.decimalFormat
 import it.neckar.open.i18n.I18nConfiguration
 import it.neckar.open.i18n.TextService
 import it.neckar.open.kotlin.lang.asProvider
 import it.neckar.open.kotlin.lang.asProvider1
+import it.neckar.open.observable.ObservableBoolean
 import it.neckar.open.provider.DoublesProvider
 import it.neckar.open.provider.MultiProvider
 import it.neckar.open.provider.MultiProvider1
@@ -257,8 +259,10 @@ class BulletChartGestalt constructor(
     orientation = { configuration.orientation.layoutDirection.orientation },
     layoutProvider = { categoryLayer.paintingVariables().layout },
     selectionSink = { newSelection, chartSupport ->
-      if (configuration.activeCategoryIndexOrNull != newSelection) {
-        configuration.activeCategoryIndexOrNull = newSelection
+      val changed = configuration.activeCategoryIndexOrNull != newSelection
+      //Always stored: the getter hides a category the model has lost, the mouse leaving has to reset it as well
+      configuration.activeCategoryIndexOrNull = newSelection
+      if (changed) {
         chartSupport.markAsDirty(DirtyReason.ActiveElementUpdated)
       }
     }
@@ -299,6 +303,16 @@ class BulletChartGestalt constructor(
     categoryAxisLayer.configuration.size = it[categoryAxisLayer.configuration.side]
   }
 
+  /**
+   * Without tooltips no mouse move reaches the interaction layer, so the active category has to be reset here.
+   */
+  @Suppress("unused")
+  private val showTooltipsSubscription: Disposable = configuration.showTooltipsProperty.consumeImmediately { showTooltips ->
+    if (!showTooltips) {
+      configuration.activeCategoryIndexOrNull = null
+    }
+  }
+
   init {
 
     configureBuilder { meisterChartBuilder: MeisterchartBuilder ->
@@ -333,7 +347,7 @@ class BulletChartGestalt constructor(
         categoryAxisSupport.addLayers(this)
 
         layers.addLayer(balloonTooltipLayer.visibleIf {
-          configuration.showTooltips && configuration.activeCategoryIndexOrNull != null
+          configuration.activeCategoryIndexOrNull != null
         })
       }
     }
@@ -507,7 +521,11 @@ class BulletChartGestalt constructor(
     val orientation: CategoryChartOrientation
       get() = categoryLayer.configuration.orientation
 
-    var showTooltips: Boolean = true
+    /**
+     * Whether to show tooltips
+     */
+    val showTooltipsProperty: ObservableBoolean = ObservableBoolean(true)
+    var showTooltips: Boolean by showTooltipsProperty
 
     /**
      * Applies the updated balloon tooltip sizes

@@ -232,9 +232,11 @@ class CategoryLayer<T : CategoryModel>(
     var orientation: CategoryChartOrientation = CategoryChartOrientation.VerticalLeft
 
     /**
-     * The index of the category that is highlighted (mouse over)
+     * The index of the category that is highlighted (mouse over).
+     * Is null as soon as the model does not contain the category (anymore).
      */
     var activeCategoryIndex: CategoryIndex? = null
+      get() = field?.takeIf { it.value < modelProvider().numberOfCategories }
 
     /**
      * The background color for the highlighted category (mouse over)

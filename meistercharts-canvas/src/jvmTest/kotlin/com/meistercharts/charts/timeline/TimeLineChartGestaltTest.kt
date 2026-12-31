@@ -20,6 +20,10 @@ import assertk.assertions.*
 import com.meistercharts.Meistercharts
 import com.meistercharts.algorithms.layers.PaintingPropertyKey
 import com.meistercharts.algorithms.layers.crosswire.CrossWireLayer
+import com.meistercharts.algorithms.tile.TileIdentifier
+import com.meistercharts.canvas.CanvasRenderingContext
+import com.meistercharts.canvas.MeisterchartBuilder
+import com.meistercharts.canvas.MockCanvas
 import com.meistercharts.canvas.mock.MockCanvasRenderingContext
 import com.meistercharts.canvas.mock.MockChartFactory
 import com.meistercharts.canvas.mock.MockLayerPaintingContext
@@ -40,7 +44,11 @@ import com.meistercharts.history.historyConfiguration
 import com.meistercharts.history.impl.HistoryChunkBuilder
 import com.meistercharts.history.impl.historyChunk
 import com.meistercharts.model.Insets
+import com.meistercharts.model.Zoom
+import com.meistercharts.painter.LinePainter
+import com.meistercharts.painter.NoLinePainter
 import com.meistercharts.range.ValueRange
+import com.meistercharts.tile.TileIndex
 import com.meistercharts.time.TimeRange
 import it.neckar.datetime.minimal.TimeConstants
 import it.neckar.geometry.AxisOrientationX
@@ -51,6 +59,7 @@ import it.neckar.open.provider.MultiProvider
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import kotlin.math.roundToInt
 
 /**
  * The window is 1000 px wide and 500 px high and shows the one minute of the content area. The cross wire at 0.7 therefore stands at 42 s.
@@ -261,6 +270,46 @@ class TimeLineChartGestaltTest {
     gestalt.historyEnumLayerTransformed.layout(paintingContext)
 
     assertThat(gestalt.crossWireLayerEnumValues.labels().map { it.first }).containsExactly(Double.NaN, 419.0)
+  }
+
+  @Test
+  fun `each line is painted by the line painter of its data series`() {
+    store(twoDecimals) {
+      addDecimalValues(start + 1_000.0, 2.0, 7.0)
+      addDecimalValues(start + 2_000.0, 4.0, 9.0)
+    }
+    val gestalt = TimeLineChartGestalt(storage, twoDecimals) { lineValueRanges = MultiProvider.always(ValueRange.linear(0.0, 10.0)) }
+    val yOfSecondLine = mutableListOf<Int>()
+    val recordingPainter = object : LinePainter {
+      override fun begin(gc: CanvasRenderingContext) = Unit
+      override fun addCoordinates(gc: CanvasRenderingContext, x: Double, y: Double) {
+        yOfSecondLine.add(y.roundToInt())
+      }
+
+      override fun paint(gc: CanvasRenderingContext) = Unit
+    }
+
+    gestalt.configuration.linePainters = MultiProvider.modulo(NoLinePainter, recordingPainter)
+    val creationInfo = gestalt.tilePainter.paint(TileIdentifier(chartSupport.chartId, TileIndex.Origin, Zoom.default), paintingContext, Size(1000.0, 500.0))
+
+    assertThat(creationInfo.isEmpty).isFalse()
+    assertThat(yOfSecondLine).containsExactly(150, 50)
+  }
+
+  @Test
+  fun `other line painters remove the tiles painted before`() {
+    val gestalt = TimeLineChartGestalt(storage, twoDecimals)
+    val builder = object : MeisterchartBuilder("test", meisterchartFactory = MockChartFactory) {}
+    gestalt.configure(builder)
+    val configuredChartSupport = builder.createChartSupport(MockCanvas())
+    val identifier = TileIdentifier(configuredChartSupport.chartId, TileIndex.Origin, Zoom.default)
+    val tile = gestalt.tileProvider.getTile(identifier)
+    assertThat(gestalt.tileProvider.getTileFromCache(identifier)).isNotNull().isSameInstanceAs(tile)
+
+    gestalt.configuration.linePainters = MultiProvider.always(NoLinePainter)
+
+    assertThat(gestalt.tileProvider.getTileFromCache(identifier)).isNull()
+    configuredChartSupport.dispose()
   }
 
   private fun store(configuration: HistoryConfiguration, samples: HistoryChunkBuilder.() -> Unit) {

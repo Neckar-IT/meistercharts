@@ -138,6 +138,7 @@ import com.meistercharts.model.BorderRadius
 import com.meistercharts.model.Insets
 import com.meistercharts.model.Vicinity
 import com.meistercharts.painter.AreaBetweenLinesPainter
+import com.meistercharts.painter.LinePainter
 import com.meistercharts.painter.PointPainter
 import com.meistercharts.provider.SizedLabelsProvider
 import com.meistercharts.range.LinearValueRange
@@ -266,7 +267,7 @@ class TimeLineChartGestalt
 
         averageLineStyles = configuration::lineStyles.delegate(),
 
-        averageLinePainters = MultiProvider.always(DirectLinePainter(snapXValues = false, snapYValues = false)),
+        averageLinePainters = configuration::linePainters.delegate(),
         pointPainters = configuration::pointPainters.delegate(),
 
         minMaxAreaPainters = configuration::minMaxAreaPainters.delegate(),
@@ -1048,6 +1049,9 @@ class TimeLineChartGestalt
     configuration.lineStylesProperty.consumeImmediately {
       tileProvider.clear()
     },
+    configuration.linePaintersProperty.consumeImmediately {
+      tileProvider.clear()
+    },
     configuration.pointPaintersProperty.consumeImmediately {
       tileProvider.clear()
     },
@@ -1298,6 +1302,15 @@ class TimeLineChartGestalt
       }
     )
     var lineStyles: MultiProvider<DecimalDataSeriesIndex, LineStyle> by lineStylesProperty
+
+    /**
+     * Connects the points of each line (decimal values).
+     * [com.meistercharts.painter.NoLinePainter] leaves the points unconnected.
+     */
+    val linePaintersProperty: ObservableObject<MultiProvider<DecimalDataSeriesIndex, LinePainter>> = ObservableObject(
+      MultiProvider.always(DirectLinePainter(snapXValues = false, snapYValues = false))
+    )
+    var linePainters: MultiProvider<DecimalDataSeriesIndex, LinePainter> by linePaintersProperty
 
     /**
      * The (optional) point painters

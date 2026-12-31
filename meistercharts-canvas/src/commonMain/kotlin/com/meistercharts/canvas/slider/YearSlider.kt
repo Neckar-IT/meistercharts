@@ -96,7 +96,7 @@ class YearSlider(
     Slider.Configuration(
       width = { 300.0 },
       handlePosition = {
-        if (selectedYearIndex == YearIndex.None) {
+        if (years.isEmpty() || selectedYearIndex == YearIndex.None) {
           0.0
         } else {
           yearToPercentage(years.valueAt(selectedYearIndex.value))

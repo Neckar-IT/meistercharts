@@ -359,6 +359,17 @@ private fun KeyCode.convert(): it.neckar.events.KeyCode {
   //Mapping with different key codes
   return when (this) {
     KeyCode.DELETE -> it.neckar.events.KeyCode.Delete
+    KeyCode.PLUS, KeyCode.EQUALS -> it.neckar.events.KeyCode.Plus
+    KeyCode.MINUS -> it.neckar.events.KeyCode.Minus
+    KeyCode.SEMICOLON -> it.neckar.events.KeyCode.Semicolon
+    KeyCode.ENTER -> it.neckar.events.KeyCode(13)
+    KeyCode.INSERT -> it.neckar.events.KeyCode(45)
+    KeyCode.COMMA -> it.neckar.events.KeyCode(188)
+    KeyCode.PERIOD -> it.neckar.events.KeyCode(190)
+    KeyCode.SLASH -> it.neckar.events.KeyCode(191)
+    KeyCode.OPEN_BRACKET -> it.neckar.events.KeyCode(219)
+    KeyCode.BACK_SLASH -> it.neckar.events.KeyCode(220)
+    KeyCode.CLOSE_BRACKET -> it.neckar.events.KeyCode(221)
     else -> it.neckar.events.KeyCode(this.code)
   }
 }

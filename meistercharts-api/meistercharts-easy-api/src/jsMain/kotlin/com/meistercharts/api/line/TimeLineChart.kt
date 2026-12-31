@@ -284,12 +284,12 @@ class TimeLineChart internal constructor(
     }
 
     jsStyle.crossWireDecimalsLabelBoxStyles?.let { jsBoxStyles ->
-      this.configuration.crossWireDecimalsLabelBoxStyles = toBoxStyles(jsBoxStyles)
-      this.configuration.crossWireDecimalsLabelTextColors = toColors(jsBoxStyles)
+      toBoxStyles<DecimalDataSeriesIndex>(jsBoxStyles)?.let { this.configuration.crossWireDecimalsLabelBoxStyles = it }
+      toColors<DecimalDataSeriesIndex>(jsBoxStyles)?.let { this.configuration.crossWireDecimalsLabelTextColors = it }
     }
 
     jsStyle.crossWireEnumsLabelBoxStyles?.let { jsBoxStyles ->
-      val boxStyles = toBoxStyles<EnumDataSeriesIndex>(jsBoxStyles)
+      val boxStyles = toBoxStyles<EnumDataSeriesIndex>(jsBoxStyles) ?: return@let
 
       this.configuration.crossWireEnumsLabelBoxStyles = MultiProvider2 { dataSeriesIndexAsInt, firstSetOrdinal, historyEnum ->
         val guessedFillColor = historyEnumLayer.guessFillColor(EnumDataSeriesIndex(dataSeriesIndexAsInt), firstSetOrdinal, historyEnum)
@@ -302,7 +302,7 @@ class TimeLineChart internal constructor(
           .withBorderColorIfNull(borderColor.asProvider())
       }
 
-      this.configuration.crossWireEnumsLabelTextColors = toColors(jsBoxStyles)
+      toColors<EnumDataSeriesIndex>(jsBoxStyles)?.let { this.configuration.crossWireEnumsLabelTextColors = it }
     }
 
     jsStyle.visibleLines?.let { jsVisibleLines ->
@@ -419,6 +419,7 @@ class TimeLineChart internal constructor(
     jsStyle.lineStyles?.let { jsLineStyles ->
       this.configuration.lineStyles = TimeLineChartConverter.toLineStyles(jsLineStyles)
 
+      this.configuration.linePainters = TimeLineChartConverter.toLinePainters(jsLineStyles)
       this.configuration.pointPainters = TimeLineChartConverter.toPointPainters(jsLineStyles)
       this.configuration.minMaxAreaPainters = TimeLineChartConverter.toMinMaxAreaPainters(jsLineStyles)
       this.configuration.minMaxAreaColors = TimeLineChartConverter.toMinMaxAreaColors(jsLineStyles)

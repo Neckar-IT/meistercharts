@@ -74,6 +74,7 @@ import com.meistercharts.range.ValueRange
 import it.neckar.geometry.Orientation
 import it.neckar.geometry.Side
 import it.neckar.geometry.Size
+import it.neckar.open.dispose.Disposable
 import it.neckar.open.formatting.CachedNumberFormat
 import it.neckar.open.formatting.decimalFormat
 import it.neckar.open.formatting.intFormat
@@ -82,6 +83,7 @@ import it.neckar.open.i18n.TextKey
 import it.neckar.open.i18n.TextService
 import it.neckar.open.kotlin.lang.asProvider
 import it.neckar.open.kotlin.lang.fastFor
+import it.neckar.open.observable.ObservableBoolean
 import it.neckar.open.provider.DoubleProvider
 import it.neckar.open.provider.DoublesProvider
 import it.neckar.open.provider.MultiProvider
@@ -141,8 +143,10 @@ class CategoryLineChartGestalt @JvmOverloads constructor(
     orientation = { Orientation.Horizontal },
     layoutProvider = { categoryLinesLayer.paintingVariables().layout },
     selectionSink = { newCategoryIndex, chartSupport: ChartSupport ->
-      if (categoryLinesLayer.configuration.activeCategoryIndex != newCategoryIndex) {
-        categoryLinesLayer.configuration.activeCategoryIndex = newCategoryIndex
+      val changed = categoryLinesLayer.configuration.activeCategoryIndex != newCategoryIndex
+      //Always stored: the getter hides a category the model has lost, the mouse leaving has to reset it as well
+      categoryLinesLayer.configuration.activeCategoryIndex = newCategoryIndex
+      if (changed) {
         chartSupport.markAsDirty(DirtyReason.ActiveElementUpdated)
       }
     })
@@ -321,6 +325,16 @@ class CategoryLineChartGestalt @JvmOverloads constructor(
     categoryAxisLayer.configuration.size = it[categoryAxisLayer.configuration.side]
   }
 
+  /**
+   * Without tooltips no mouse move reaches the interaction layer, so the active category has to be reset here.
+   */
+  @Suppress("unused")
+  private val showTooltipSubscription: Disposable = configuration.showTooltipProperty.consumeImmediately { showTooltip ->
+    if (!showTooltip) {
+      activeCategoryIndexOrNull = null
+    }
+  }
+
   init {
     configureBuilder { meisterChartBuilder: MeisterchartBuilder ->
       fixedChartGestalt.configure(meisterChartBuilder)
@@ -471,7 +485,8 @@ class CategoryLineChartGestalt @JvmOverloads constructor(
     /**
      * Whether to show tooltips
      */
-    var showTooltip: Boolean = true
+    val showTooltipProperty: ObservableBoolean = ObservableBoolean(true)
+    var showTooltip: Boolean by showTooltipProperty
 
     /**
      * Whether to show the grid lines for the value axis

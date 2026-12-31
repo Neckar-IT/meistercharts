@@ -53,6 +53,7 @@ import it.neckar.open.unit.number.MayBeNaN
 import it.neckar.open.unit.other.pct
 import it.neckar.open.unit.other.px
 import kotlin.math.max
+import kotlin.math.min
 
 /**
  * Base class for all sliders.
@@ -96,7 +97,7 @@ class Slider(
       sliderLocationX = width * configuration.handlePosition()
 
 
-      val top = max(configuration.sliderAreaHeight / 2.0, handleBoundingBox.top)
+      val top = min(-configuration.sliderAreaHeight / 2.0, handleBoundingBox.top)
       val bottom = max(configuration.sliderAreaHeight / 2.0, handleBoundingBox.bottom)
 
       boundingBox = Rectangle.withLTRB(left = 0.0, top = top, right = width, bottom = bottom)
@@ -180,10 +181,12 @@ class Slider(
         updateSliderPositionFromMouseEvent(event.x)
 
         updateStateWhileMouseUp(chartSupport, event.coordinates)
+        forgetMouseDown()
         return EventConsumption.Consumed
       } else {
         //No dragging, possibly a click
         val distanceFromDown = state.mouseLocationOnMouseDown?.distanceTo(event.coordinates) ?: Double.MAX_VALUE
+        forgetMouseDown()
 
         if (distanceFromDown < 20) {
           val deltaFromLastX = event.x - state.lastX
@@ -195,13 +198,17 @@ class Slider(
         }
       }
 
-      state.mouseLocationOnMouseDown = null
-      state.handlePositionOnMouseDown = Double.NaN
-
       return super.onUp(event, chartSupport)
     }
 
+    /**
+     * A move over the canvas has no pressed button, so it also ends a press whose release never arrived.
+     * A move without coordinates is the pointer leaving the canvas, which says nothing about the buttons.
+     */
     override fun onMove(event: MouseMoveEvent, chartSupport: ChartSupport): EventConsumption {
+      if (event.coordinates != null) {
+        forgetMouseDown()
+      }
       updateStateWhileMouseUp(chartSupport, event.coordinates)
       return super.onMove(event, chartSupport)
     }
@@ -213,6 +220,11 @@ class Slider(
       }
 
       return super.onDrag(event, chartSupport)
+    }
+
+    private fun forgetMouseDown() {
+      state.mouseLocationOnMouseDown = null
+      state.handlePositionOnMouseDown = Double.NaN
     }
 
     fun updateSliderPositionFromMouseEvent(x: @MayBeNaN Double) {
@@ -294,8 +306,7 @@ class Slider(
 
     @px val height = configuration.sliderAreaHeight
 
-    // Center the slider around the provided y value.
-    gc.translate(x, y + height / 2.0) //Translate to the left center of the slider area
+    gc.translate(x, y) //Translate to the left center of the slider area
 
     paintingContext.ifDebug(DebugFeature.ShowAnchors) {
       gc.paintLocation(label = "origin", color = Color.cadetblue())

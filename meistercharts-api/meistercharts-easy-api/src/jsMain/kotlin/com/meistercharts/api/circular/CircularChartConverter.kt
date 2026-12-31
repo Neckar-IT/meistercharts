@@ -24,40 +24,29 @@ import it.neckar.open.i18n.TextKey
 import it.neckar.open.provider.MultiProvider
 
 /**
- * Converts the circular chart data
+ * Converts the circular chart data.
+ *
+ * A segment without value is left out of the values, colors, labels and images, so one index names the same segment in all of them.
  */
 object CircularChartConverter {
   fun toSegmentsColorProvider(data: CircularChartData): MultiProvider<CircleSegmentIndex, Color> {
-    val segments = data.segments ?: return MultiProvider.always(Color.silver())
-    val colors: List<Color> = segments
-      .map { it.color?.let { color -> Color.web(color) } ?: Color.silver() }
-      .toList()
+    val colors: List<Color> = data.segmentsWithValue().map { it.color?.let { color -> Color.web(color) } ?: Color.silver() }
     return MultiProvider.forListModulo(colors, Color.silver())
   }
 
   fun toSegmentsLabelProvider(data: CircularChartData): MultiProvider<CircleSegmentIndex, TextKey?> {
-    val segments = data.segments ?: return MultiProvider.alwaysNull()
-    val labels = segments
-      .map { it.caption ?: "?" }
-      .map { TextKey.simple(it) }
-      .toList()
-    return MultiProvider.Companion.forListModulo(labels)
+    return MultiProvider.forListOrNull(data.segmentsWithValue().map { TextKey.simple(it.caption ?: "?") })
   }
 
   fun toSegmentsImageProvider(data: CircularChartData): MultiProvider<CircleSegmentIndex, Paintable?> {
-    val segments = data.segments ?: return MultiProvider.alwaysNull()
-    val images = segments
-      .map { it.icon?.let { iconUrlAsString -> UrlPaintable.naturalSize(Url.parse(iconUrlAsString)) } }
-      .toList()
-    return MultiProvider.Companion.forListModulo(images)
+    return MultiProvider.forListOrNull(data.segmentsWithValue().map { it.icon?.let { icon -> UrlPaintable.naturalSize(Url.parse(icon)) } })
   }
 
   fun toValues(data: CircularChartData): List<Double> {
-    val segments = data.segments ?: return listOf()
+    return data.segmentsWithValue().mapNotNull { it.value }
+  }
 
-    return segments
-      .filter { it.value != null }
-      .map { it.value!! }
-      .toList()
+  private fun CircularChartData.segmentsWithValue(): List<CircularChartSegment> {
+    return segments.orEmpty().filter { it.value != null }
   }
 }

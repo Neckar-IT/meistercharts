@@ -140,8 +140,8 @@ fun CategoryLineChartGestalt.applyStyle(jsStyle: LineChartSimpleStyle) {
       this.balloonTooltipSupport.tooltipContentPaintable.delegate.configuration.maxLabelWidth = it
     }
 
-    jsTooltipStyle.symbolSizes?.toModelSizes()?.let {
-      this.configuration.applyBalloonTooltipSymbolSize(it.first())
+    jsTooltipStyle.symbolSizes?.toModelSizes()?.firstOrNull()?.let {
+      this.configuration.applyBalloonTooltipSymbolSize(it)
     }
 
     jsTooltipStyle.symbolLabelGap?.let {
