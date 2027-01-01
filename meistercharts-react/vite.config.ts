@@ -30,6 +30,6 @@ export default defineConfig({
     ...sharedVitestTestOptions,
     globals: true,
     environment: "jsdom",
-    setupFiles: ["@neckar-hub/vite-config/vitest-jsdom-setup", "./src/__tests__/setup.ts"],
+    setupFiles: [...sharedVitestTestOptions.setupFiles, "@neckar-hub/vite-config/vitest-jsdom-setup", "./src/__tests__/setup.ts"],
   },
 });

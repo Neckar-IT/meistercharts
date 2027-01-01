@@ -31,29 +31,29 @@ object TextBoundsFX {
   private val TEXT = Text()
 
   /**
-   * Holds cached values for the width
+   * The measured widths by the hash of text and font
    */
-  private val widthCache = cache<Int, Double>("FxTextBounds-width", 500)
+  private val widthCache = cache<Int, MeasuredWidth>("FxTextBounds-width", 500)
 
   /**
    * Calculates the width of the string [text] with the given font [font] when painted in a [Text]
    */
   @px
   @JvmStatic
-  @Allocates(AllocationCost.Constant) //cache miss allocates - hit path boxes only the cached Double (explicit get-then-store)
+  @Allocates(AllocationCost.Constant) //cache miss allocates - hit path is allocation-free (explicit get-then-store)
   fun calculateWidth(text: String, font: Font): Double {
     val key = 31 * text.hashCode() + 17 * font.hashCode()
 
     //Do *NOT* use #getOrStore: its capturing lambda would allocate on every call - even on cache hits
     val found = widthCache[key]
-    if (found != null) {
-      return found
+    if (found != null && found.text == text && found.font == font) {
+      return found.width
     }
 
     TEXT.text = text
     TEXT.font = font
     val width = TEXT.layoutBounds.width
-    widthCache.store(key, width)
+    widthCache.store(key, MeasuredWidth(text, font, width))
     return width
   }
 
@@ -64,4 +64,9 @@ object TextBoundsFX {
     TEXT.font = font
     return TEXT.layoutBounds
   }
+
+  /**
+   * A width with the text and the font it was measured for, because two texts can have the same hash.
+   */
+  private class MeasuredWidth(val text: String, val font: Font, val width: @px Double)
 }

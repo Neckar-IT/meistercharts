@@ -62,9 +62,11 @@ class NativeComponentsFX(
         registerPlattformComponent(comboBox, ChoiceBox<Choice>()) { choiceBox ->
 
           //Bind the choices
-          comboBox.choicesProperty.consumeImmediately {
-            choiceBox.items.clear()
-            choiceBox.items.addAll(it)
+          comboBox.choicesProperty.consumeImmediately { choices ->
+            val selected = comboBox.selected
+            choiceBox.items.setAll(choices)
+            // The choice box selects by index, so new items drop or keep a selection regardless of its value.
+            choiceBox.value = selected.takeIf { it in choices }
           }
 
           choiceBox.valueProperty().bindBidirectional(comboBox.selectedProperty.toJavaFx())

@@ -55,7 +55,9 @@ import it.neckar.open.unit.number.Positive
 import it.neckar.open.unit.number.PositiveOrZero
 import it.neckar.open.unit.other.px
 import it.neckar.open.unit.si.rad
+import javafx.scene.SnapshotParameters
 import javafx.scene.canvas.GraphicsContext
+import javafx.scene.paint.Color
 import javafx.scene.paint.ImagePattern
 import javafx.scene.paint.Paint
 import javafx.scene.shape.StrokeLineCap
@@ -594,7 +596,8 @@ class CanvasRenderingContextFX(
     val primitiveCanvas = (patternCanvas as CanvasFX).canvas
 
     //TODO maybe cache the image
-    val image = primitiveCanvas.screenshot()
+    // The default fill of a snapshot is white and would hide what lies below the pattern.
+    val image = primitiveCanvas.snapshot(SnapshotParameters().apply { fill = Color.TRANSPARENT }, null)
     //context.fill = ImagePattern(image, 0.0, 0.0, 1.0, 1.0, true)
     //TODO device pixel ratio!
     context.fill = ImagePattern(image, 0.0, 0.0, image.width, image.height, false)

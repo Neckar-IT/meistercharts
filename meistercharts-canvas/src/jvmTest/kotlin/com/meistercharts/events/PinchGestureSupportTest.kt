@@ -21,7 +21,9 @@ import assertk.*
 import assertk.assertions.*
 import it.neckar.geometry.Coordinates
 import com.meistercharts.events.gesture.GestureState
+import com.meistercharts.events.gesture.PinchGesture
 import com.meistercharts.events.gesture.PinchGestureSupport
+import com.meistercharts.model.Zoom
 import it.neckar.events.Pointer
 import it.neckar.events.PointerCancelEvent
 import it.neckar.events.PointerDownEvent
@@ -223,6 +225,58 @@ class PinchGestureSupportTest {
     assertThat(scaleX).isEqualTo(2.0 / 3.0)
     assertThat(scaleY).isEqualTo(0.5)
   }
+
+  @Test
+  fun testPinchBothPointersOnSameCoordinate() {
+    val pointerEvents = DefaultPointerEventBroker()
+    val pinchHandler = PinchGestureSupport(pointerEvents)
+    val gestures = mutableListOf<PinchGesture>()
+    pinchHandler.onPinched {
+      gestures.add(it)
+    }
+
+    pointerEvents.notifyDown(PointerDownEvent(1.0, Pointer(PointerId(1), Coordinates(10.0, 10.0))))
+    pointerEvents.notifyDown(PointerDownEvent(1.0, Pointer(PointerId(2), Coordinates(50.0, 90.0))))
+    pointerEvents.notifyMove(PointerMoveEvent(1.0, Pointer(PointerId(1), Coordinates(50.0, 90.0))))
+
+    assertThat(gestures.last().gestureState).isEqualTo(GestureState.Changed)
+    assertThat(gestures.last().zoom).isEqualTo(Zoom(1.0 / 40.0, 1.0 / 80.0))
+    assertThat(gestures.last().center).isEqualTo(Coordinates(50.0, 90.0))
+
+    pointerEvents.notifyMove(PointerMoveEvent(1.0, Pointer(PointerId(1), Coordinates(30.0, 50.0))))
+    assertThat(gestures.last().zoom).isEqualTo(Zoom(0.5, 0.5))
+  }
+
+  @Test
+  fun testPinchStartSpanZeroOnOneAxis() {
+    val pointerEvents = DefaultPointerEventBroker()
+    val pinchHandler = PinchGestureSupport(pointerEvents)
+    val zooms = mutableListOf<Zoom>()
+    pinchHandler.onPinched {
+      zooms.add(it.zoom)
+    }
+
+    // both pointers on the same horizontal line: the start span on the y-axis is zero
+    pointerEvents.notifyDown(PointerDownEvent(1.0, Pointer(PointerId(1), Coordinates(10.0, 40.0))))
+    pointerEvents.notifyDown(PointerDownEvent(1.0, Pointer(PointerId(2), Coordinates(30.0, 40.0))))
+    pointerEvents.notifyMove(PointerMoveEvent(1.0, Pointer(PointerId(2), Coordinates(50.0, 100.0))))
+
+    assertThat(zooms.last()).isEqualTo(Zoom(2.0, 1.0))
+  }
+
+  @Test
+  fun testPinchStartOnSameCoordinate() {
+    val pointerEvents = DefaultPointerEventBroker()
+    val pinchHandler = PinchGestureSupport(pointerEvents)
+    val zooms = mutableListOf<Zoom>()
+    pinchHandler.onPinched {
+      zooms.add(it.zoom)
+    }
+
+    pointerEvents.notifyDown(PointerDownEvent(1.0, Pointer(PointerId(1), Coordinates(20.0, 20.0))))
+    pointerEvents.notifyDown(PointerDownEvent(1.0, Pointer(PointerId(2), Coordinates(20.0, 20.0))))
+    pointerEvents.notifyMove(PointerMoveEvent(1.0, Pointer(PointerId(2), Coordinates(60.0, 80.0))))
+
+    assertThat(zooms.last()).isEqualTo(Zoom(1.0, 1.0))
+  }
 }
-
-

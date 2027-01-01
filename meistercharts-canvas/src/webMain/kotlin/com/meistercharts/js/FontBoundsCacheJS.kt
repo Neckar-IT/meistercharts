@@ -25,9 +25,9 @@ import it.neckar.open.unit.other.px
  */
 object FontBoundsCacheJS {
   /**
-   * Holds cached values for the width
+   * The measured widths by the hash of text and font
    */
-  private val widthCache = cache<Int, Double>("HtmlFontBoundsCache-width", 500)
+  private val widthCache = cache<Int, MeasuredWidth>("HtmlFontBoundsCache-width", 500)
 
   /**
    * Subscription on font-loaded events. Lives for the lifetime of this singleton object.
@@ -43,6 +43,19 @@ object FontBoundsCacheJS {
   @px
   fun calculateWidth(text: String, font: FontDescriptor, calculate: () -> @px Double): @px Double {
     val key = 31 * text.hashCode() + 17 * font.hashCode()
-    return widthCache.getOrStore(key, calculate)
+
+    val found = widthCache[key]
+    if (found != null && found.text == text && found.font == font) {
+      return found.width
+    }
+
+    val width = calculate()
+    widthCache.store(key, MeasuredWidth(text, font, width))
+    return width
   }
+
+  /**
+   * A width with the text and the font it was measured for, because two texts can have the same hash.
+   */
+  private class MeasuredWidth(val text: String, val font: FontDescriptor, val width: @px Double)
 }

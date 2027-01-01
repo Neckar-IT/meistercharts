@@ -27,9 +27,9 @@ import javafx.scene.effect.DropShadow
  */
 object ShadowFxCache {
   /**
-   * The tiles cache
+   * The shadows by the hash of their values
    */
-  internal val cache: Cache<Int, DropShadow> = cache("ShadowFxCache", 200)
+  private val cache: Cache<Int, CachedShadow> = cache("ShadowFxCache", 200)
 
 
   /**
@@ -37,16 +37,31 @@ object ShadowFxCache {
    */
   @Allocates(AllocationCost.Constant) //cache miss allocates - hit path is allocation-free (explicit get-then-store)
   fun shadow(blurRadius: Double, offsetX: Double, offsetY: Double, color: com.meistercharts.color.Color): DropShadow {
-    val hashCode = (blurRadius.hashCode() + offsetX * 1000 + offsetY * 100000 + color.hashCode()).toInt()
+    val hashCode = 31 * (31 * (31 * blurRadius.hashCode() + offsetX.hashCode()) + offsetY.hashCode()) + color.hashCode()
 
     //Do *NOT* use #getOrStore: its capturing lambda would allocate on every call - even on cache hits
     val found = cache[hashCode]
-    if (found != null) {
-      return found
+    if (found != null && found.isFor(blurRadius, offsetX, offsetY, color)) {
+      return found.dropShadow
     }
 
     val created = DropShadow(blurRadius, offsetX, offsetY, color.toJavaFx())
-    cache.store(hashCode, created)
+    cache.store(hashCode, CachedShadow(blurRadius, offsetX, offsetY, color, created))
     return created
+  }
+
+  /**
+   * A shadow with the values it was requested for, because two shadows can have the same hash.
+   */
+  private class CachedShadow(
+    val blurRadius: Double,
+    val offsetX: Double,
+    val offsetY: Double,
+    val color: com.meistercharts.color.Color,
+    val dropShadow: DropShadow,
+  ) {
+    fun isFor(blurRadius: Double, offsetX: Double, offsetY: Double, color: com.meistercharts.color.Color): Boolean {
+      return this.blurRadius == blurRadius && this.offsetX == offsetX && this.offsetY == offsetY && this.color == color
+    }
   }
 }

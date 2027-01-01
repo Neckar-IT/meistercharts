@@ -27,7 +27,12 @@ import com.meistercharts.font.FontFamily
 import com.meistercharts.font.FontSize
 import com.meistercharts.fx.CanvasFX
 import com.meistercharts.fx.CanvasRenderingContextFX
+import com.meistercharts.fx.ShadowFxCache
+import it.neckar.open.javafx.JavaFxTimer
 import it.neckar.open.javafx.test.JavaFxTest
+import javafx.scene.canvas.Canvas
+import javafx.scene.effect.DropShadow
+import javafx.scene.paint.ImagePattern
 import org.junit.jupiter.api.Test
 
 @JavaFxTest
@@ -107,5 +112,60 @@ internal class CanvasRenderingContextFXTest {
 
     //Restore --> Font is restored
     assertThat(context.font).isEqualTo(font1)
+  }
+
+  @Test
+  fun `shadows that differ in one value stay apart`() {
+    val context = CanvasFX(type = CanvasType.OffScreen).gc
+
+    fun paintedShadow(color: Color, blurRadius: Double, offsetX: Double, offsetY: Double): DropShadow {
+      context.shadow(color, blurRadius, offsetX, offsetY)
+      return context.context.getEffect(null) as DropShadow
+    }
+
+    val black = paintedShadow(Color.black(), 10.0, 100.0, 0.0)
+    val moved = paintedShadow(Color.black(), 10.0, 0.0, 1.0)
+    val red = paintedShadow(Color.red(), 10.0, 0.0, 1.0)
+    val blurred = paintedShadow(Color.red(), 20.0, 0.0, 1.0)
+
+    assertThat(listOf(black, moved, red, blurred).map { listOf(it.color, it.radius, it.offsetX, it.offsetY) }).containsExactly(
+      listOf(javafx.scene.paint.Color.BLACK, 10.0, 100.0, 0.0),
+      listOf(javafx.scene.paint.Color.BLACK, 10.0, 0.0, 1.0),
+      listOf(javafx.scene.paint.Color.RED, 10.0, 0.0, 1.0),
+      listOf(javafx.scene.paint.Color.RED, 20.0, 0.0, 1.0),
+    )
+  }
+
+  @Test
+  fun `the same shadow is created once`() {
+    val shadow = ShadowFxCache.shadow(7.0, 2.0, 3.0, Color.blue())
+
+    assertThat(ShadowFxCache.shadow(7.0, 2.0, 3.0, Color.blue())).isSameAs(shadow)
+  }
+
+  @Test
+  fun `two texts with one hash code have their own widths`() {
+    val context = CanvasFX(type = CanvasType.OffScreen).gc
+    val wide = "Aa".repeat(4)
+    val narrow = "BB".repeat(4)
+    assertThat(wide.hashCode()).isEqualTo(narrow.hashCode())
+
+    assertThat(context.calculateTextWidth(wide)).isEqualTo(context.calculateTextSize(wide).width)
+    assertThat(context.calculateTextWidth(narrow)).isEqualTo(context.calculateTextSize(narrow).width)
+    assertThat(context.calculateTextWidth(wide)).isNotEqualTo(context.calculateTextWidth(narrow))
+  }
+
+  @Test
+  fun `the unpainted part of a pattern stays transparent`() {
+    val patternCanvas = CanvasFX(Canvas(4.0, 2.0), CanvasType.OffScreen)
+    patternCanvas.gc.fill(Color.red)
+    patternCanvas.gc.fillRect(0.0, 0.0, 2.0, 2.0)
+
+    val context = CanvasFX(type = CanvasType.OffScreen).gc
+    JavaFxTimer.runAndWait { context.pattern(patternCanvas) }
+
+    val pixels = (context.fill as ImagePattern).image.pixelReader
+    assertThat(pixels.getColor(0, 0)).isEqualTo(javafx.scene.paint.Color.RED)
+    assertThat(pixels.getColor(3, 0)).isEqualTo(javafx.scene.paint.Color.TRANSPARENT)
   }
 }

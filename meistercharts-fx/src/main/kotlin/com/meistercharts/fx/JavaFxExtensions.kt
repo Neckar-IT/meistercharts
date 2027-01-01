@@ -139,7 +139,7 @@ fun com.meistercharts.canvas.ArcType.toFx(): ArcType? {
  * Converts the color to a color descriptor
  */
 fun Color.toColor(): com.meistercharts.color.Color {
-  return com.meistercharts.color.Color.color(red, green, blue)
+  return com.meistercharts.color.Color.color(red, green, blue, opacity)
 }
 
 /**

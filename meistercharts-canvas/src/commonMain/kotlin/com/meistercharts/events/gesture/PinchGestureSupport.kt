@@ -72,26 +72,23 @@ class PinchGestureSupport(pointerEvents: PointerEventBroker) {
 
   /**
    * The zoom computed from the current span between [pinchPointer1st] and [pinchPointer2nd] (aka [pinchDistance])
+   * relative to [startDistance], one factor per axis.
+   *
+   * Each factor is finite and positive:
+   * - an axis whose start span is below [MinPinchSpan] has no reference length and reports 1.0
+   * - an axis whose current span is below [MinPinchSpan] counts as [MinPinchSpan], so two pointers on the same coordinate report the largest zoom out
    */
   private val pinchZoom: Zoom
     get() {
       if (pinchPointer1st == null || pinchPointer2nd == null) {
         return Zoom.default
       }
-      if (startDistance == Distance.zero) {
-        return Zoom.default
-      }
 
-      if (pinchDistance.isZero()) {
-        throw UnsupportedOperationException("uups")
-      }
-
-      return pinchDistance.let { pinchDistance ->
-        Zoom(
-          pinchDistance.x / startDistance.x,
-          pinchDistance.y / startDistance.y
-        )
-      }
+      val currentDistance = pinchDistance
+      return Zoom(
+        axisZoom(startSpan = startDistance.x, currentSpan = currentDistance.x),
+        axisZoom(startSpan = startDistance.y, currentSpan = currentDistance.y)
+      )
     }
 
   /**
@@ -274,6 +271,24 @@ class PinchGestureSupport(pointerEvents: PointerEventBroker) {
     startDistance = Distance.zero
     pinchPointer1st = null
     pinchPointer2nd = null
+  }
+
+  companion object {
+    /**
+     * The smallest span between the two pointers on one axis that a zoom factor is computed from
+     */
+    @px
+    private const val MinPinchSpan: Double = 1.0
+
+    /**
+     * The zoom factor of one axis: [currentSpan] relative to [startSpan], see [pinchZoom]
+     */
+    private fun axisZoom(@px startSpan: Double, @px currentSpan: Double): Double {
+      if (startSpan < MinPinchSpan) {
+        return 1.0
+      }
+      return maxOf(currentSpan, MinPinchSpan) / startSpan
+    }
   }
 }
 

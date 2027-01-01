@@ -27,4 +27,9 @@ class JavaFxColorTest {
     assertThat(Color.web("rgba(255, 0, 0, 0.3)").toJavaFx().toString()).isEqualTo("0xff00004d")
     assertThat(Color.web("rgb(255, 0, 0)").toJavaFx().toString()).isEqualTo("0xff0000ff")
   }
+
+  @Test
+  fun `a JavaFX color keeps its opacity`() {
+    assertThat(javafx.scene.paint.Color.rgb(255, 0, 0, 0.25).toColor()).isEqualTo(Color.rgba(255, 0, 0, 0.25))
+  }
 }

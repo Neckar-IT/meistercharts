@@ -96,9 +96,16 @@ data class RgbaColor(
   fun withAlpha(newAlpha: @pct Double): RgbaColor {
     val key = 31 * newAlpha.hashCode() + 17 * this.hashCode()
 
-    return alphaColorsCache.getOrStore(key) {
-      RgbaColor(red, green, blue, newAlpha)
+    //Do *NOT* use #getOrStore: its capturing lambda would allocate on every call - even on cache hits.
+    val found = alphaColorsCache[key]
+    // Two colors can have the same hash.
+    if (found != null && found.red == red && found.green == green && found.blue == blue && found.alpha == newAlpha) {
+      return found
     }
+
+    val created = RgbaColor(red, green, blue, newAlpha)
+    alphaColorsCache.store(key, created)
+    return created
   }
 
   override fun equals(other: Any?): Boolean {
@@ -118,7 +125,7 @@ data class RgbaColor(
 
   companion object {
     /**
-     * Contains the cached alpha colors - extract from a color
+     * The colors created by [withAlpha], by the hash of color and alpha
      */
     private val alphaColorsCache = cache<Int, RgbaColor>(description = "alphaColorsCache", maxSize = 100)
 
